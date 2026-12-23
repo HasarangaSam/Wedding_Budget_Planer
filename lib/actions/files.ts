@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
-import { logActivity } from "@/lib/activity";
+import { logActivity, paymentLabel } from "@/lib/activity";
 import { destroyFile, signUpload, uploadsReady, verifyUpload } from "@/lib/cloudinary";
 import { ALLOWED_FORMATS, ALLOWED_TYPES, FILE_KINDS, KIND_LABEL, MAX_BYTES, MAX_PER_PAYMENT, checkUpload, ownsPublicId } from "@/lib/files";
 import { Attachment, Payment, Vendor } from "@/lib/models";
@@ -68,9 +68,10 @@ export async function finishUpload(
     return { ok: false, error: "That upload couldn't be checked. Please try again." };
   }
   await connectDb();
+  let payment: { label: string; vendorId?: unknown; categoryId?: unknown } | null = null;
   if (paymentId) {
-    const ok = await Payment.exists({ _id: paymentId, weddingId, deletedAt: null });
-    if (!ok) return { ok: false, error: "We couldn't find that payment." };
+    payment = await Payment.findOne({ _id: paymentId, weddingId, deletedAt: null }).select("label vendorId categoryId").lean();
+    if (!payment) return { ok: false, error: "We couldn't find that payment." };
     const count = await Attachment.countDocuments({ paymentId, deletedAt: null });
     if (count >= MAX_PER_PAYMENT) return { ok: false, error: `Up to ${MAX_PER_PAYMENT} files per payment.` };
   }
@@ -92,7 +93,8 @@ export async function finishUpload(
     uploadedBy: user.id,
   });
   if (paymentId) await recount(paymentId);
-  await logActivity(weddingId, user.id, "attachment.added", { type: "attachment", id: doc._id.toString(), label: name });
+  const label = payment ? await paymentLabel(payment) : name;
+  await logActivity(weddingId, user.id, "attachment.added", { type: "attachment", id: doc._id.toString(), label });
   revalidatePath(`/w/${weddingId}`, "layout");
   return { ok: true, data: { id: doc._id.toString(), kind, name } };
 }

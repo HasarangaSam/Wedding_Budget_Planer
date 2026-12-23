@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { Category, Payment, Vendor, Wedding } from "@/lib/models";
-import { logActivity } from "@/lib/activity";
+import { logActivity, paymentLabel } from "@/lib/activity";
 import { linkUploads } from "@/lib/attachments";
 import { SHARED, splitEqually } from "@/lib/budget";
 import { formatDate, localDate, parseLocalDate } from "@/lib/dates";
@@ -26,17 +26,7 @@ export async function markPaid(weddingId: string, paymentId: string): Promise<Ac
     { $set: { status: "paid", paidAt: localDate(), paidMarkedBy: user.id } },
   ).lean();
   if (!payment) return { ok: false, error: "That payment is already paid or was removed." };
-  const [vendor, category] = await Promise.all([
-    payment.vendorId ? Vendor.findById(payment.vendorId).select("name").lean() : null,
-    Category.findById(payment.categoryId).select("name").lean(),
-  ]);
-  await logActivity(
-    weddingId,
-    user.id,
-    "payment.paid",
-    { type: "payment", id: paymentId, label: `${vendor?.name ?? category?.name ?? "Payment"} · ${payment.label}` },
-    payment.amountCents,
-  );
+  await logActivity(weddingId, user.id, "payment.paid", { type: "payment", id: paymentId, label: await paymentLabel(payment) }, payment.amountCents);
   revalidatePath(`/w/${weddingId}`, "layout");
   return { ok: true, data: undefined };
 }
@@ -102,7 +92,7 @@ export async function snoozePayment(weddingId: string, paymentId: string, days: 
     { $set: { snoozedUntil: until } },
   ).lean();
   if (!payment) return { ok: false, error: "That payment is already paid or was removed." };
-  await logActivity(weddingId, user.id, "payment.snoozed", { type: "payment", id: paymentId, label: payment.label }, payment.amountCents);
+  await logActivity(weddingId, user.id, "payment.snoozed", { type: "payment", id: paymentId, label: await paymentLabel(payment) }, payment.amountCents);
   revalidatePath(`/w/${weddingId}`, "layout");
   return { ok: true, data: { message: `Okay, we'll remind you again on ${formatDate(until)}.` } };
 }

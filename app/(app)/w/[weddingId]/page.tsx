@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { BudgetRing } from "@/components/money/BudgetRing";
 import { UpNext, type UpNextItem } from "@/components/app/UpNext";
 import { budgetTotals, categorySummaries, milestones, payerTotals, upNext } from "@/lib/budget";
+import { activityHref, activityText, whenAgo } from "@/lib/activity-text";
+import { getRecentActivity } from "@/lib/data/activity";
 import { getBudgetData } from "@/lib/data/budget";
 import { daysUntil, formatDate, monthShort, relativeDue } from "@/lib/dates";
 import { formatLKR, toLakhs } from "@/lib/money";
@@ -26,7 +28,7 @@ const card = "min-w-0 rounded-[28px] border border-gold-line bg-white p-6 shadow
 export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
   const { weddingId } = await props.params;
   const { member } = await requireMember(weddingId);
-  const data = await getBudgetData(weddingId);
+  const [data, activity] = await Promise.all([getBudgetData(weddingId), getRecentActivity(weddingId)]);
   if (!data) notFound();
   const { wedding, categories, payments, events } = data;
   const editor = canEdit(member.role);
@@ -150,6 +152,32 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
             </>
           ) : (
             <p className="text-[15px] text-muted-ink">Add an expense and pick who&apos;s paying. The split shows here.</p>
+          )}
+        </section>
+
+        <section aria-label="Recent activity" className={`${card} flex flex-[1_1_340px] flex-col gap-3`}>
+          <h2 className="font-display text-[22px] font-bold text-ink">Recent activity</h2>
+          {activity.length ? (
+            <ul className="flex flex-col divide-y divide-gold-line">
+              {activity.map((a) => {
+                const href = activityHref(weddingId, a);
+                const text = activityText(a);
+                return (
+                  <li key={a.id} className="flex flex-col gap-0.5 py-2.5 text-sm">
+                    {href ? (
+                      <Link href={href} className="font-bold hover:underline">
+                        {text}
+                      </Link>
+                    ) : (
+                      <span className="font-bold">{text}</span>
+                    )}
+                    <span className="text-xs text-muted-ink">{whenAgo(a.at, new Date(), formatDate)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-[15px] text-muted-ink">When you or your partner add or pay something, it shows here.</p>
           )}
         </section>
 
