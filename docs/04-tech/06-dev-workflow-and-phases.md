@@ -170,10 +170,17 @@ Notes from the build:
 - Home event cards now open the event page.
 
 ### Phase 4: Reminders & sharing (≈ 2 weeks)
-- [ ] `emailLog`, planner + tests, sender with idempotency, cron routes
-- [ ] React Email templates (daily, digest, alert, milestone, invite, password reset)
-- [ ] Signed action links + confirm page; one-click unsubscribe
-- [ ] Invites (owner), roles, member list, per-person reminder settings
+- [x] `emailLog`, planner + tests, sender with idempotency, cron route (`/api/cron/reminders`, 02:00 UTC)
+- [x] React Email templates: one daily email (payments, over-plan, receipts, milestones, Sunday week ahead), invite, password reset
+- [x] Signed action links + confirm page; one-click unsubscribe
+- [x] Invites (owner), roles, member list, per-person reminder settings (Settings page)
+
+Notes from the build:
+- One email per person per wedding per day; the Sunday digest is part of it, and there's no cleanup job (D16).
+- Email action links work without signing in, but never for a different signed-in person (D17).
+- React Email is now one package, `react-email` (render + components); `pnpm email:dev` previews templates on port 3001.
+- In dry run, `EMAIL_OUTBOX_DIR` also writes emails to a file; only the Playwright server sets it, so tests can open invite and reminder links.
+- Playwright covers: reminder email → "Mark as paid" → confirm; a second run the same day sends nothing; the cron route refuses a missing secret; invite → sign up → join as a viewer (no "Add" button).
 
 ### Phase 5: Landing, polish & launch (≈ 1–2 weeks)
 - [ ] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); "Made for Sri Lankan weddings" (lakhs, Poruwa, homecoming, both families); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers

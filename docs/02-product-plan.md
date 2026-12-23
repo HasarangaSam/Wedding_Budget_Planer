@@ -110,7 +110,7 @@ Two families paying means everyone wants to *see* what was paid. Every payment c
 - **Attach:** receipt photos (camera), bank transfer screenshots, deposit slips, e-receipts and PDF contracts. Up to 5 files per payment, images compressed on upload.
 - **Where:** in Add expense, on each instalment of a vendor's payment schedule ("Add proof" appears on paid instalments without proof), and on the Receipts page.
 - **Receipts page:** a gallery filtered by bank transfers, receipts and contracts, a viewer showing amount, date, who paid and who uploaded, plus download and replace.
-- **Missing proof nudge:** "3 paid payments have no proof yet", shown on Receipts and Payments, and in the weekly digest email.
+- **Missing proof nudge:** "3 paid payments have no proof yet", shown on Receipts and Payments, and in the Sunday week-ahead email.
 - **Private:** files are stored in Cloudinary as private (authenticated) files. Only members of that wedding can open them: the app checks membership, then hands out a signed link. Never public URLs.
 - **Later:** read the amount from the photo automatically and check that it matches the payment.
 
@@ -227,7 +227,7 @@ Templates for Tamil Hindu, Muslim and Christian weddings rename or swap categori
 | **Payment coming up** | 7 days and 1 day before a due date (couple can change these) | "Rs. 150,000 to Shiran Photography is due next Tuesday" |
 | **Payment due today** | 8:00 AM Sri Lanka time on the due date | "Today: balance for Cinnamon Grand" |
 | **Overdue nudge** | 1 day and 3 days after, then weekly | "Did you pay Rose Décor? Tap to mark it paid" |
-| **Weekly digest** | Sunday 9:00 AM | "Your week ahead: 2 payments, Rs. 210,000" |
+| **Week ahead** | Sunday, inside that day's 7:30 AM email (D16) | "Your week ahead: 2 payments, Rs. 210,000" |
 | **Budget alert** | When a category goes over plan | "Décor is Rs. 80,000 over plan. Here's how to rebalance" |
 | **Milestones** | 180 / 100 / 30 / 7 days before the wedding | "100 days to go! You've paid 58% of your budget" |
 | **Invites** | When someone is invited | "Kasun invited you to plan your wedding budget" |
@@ -238,7 +238,7 @@ Templates for Tamil Hindu, Muslim and Christian weddings rename or swap categori
 - **Time zone:** Asia/Colombo for every send time
 - **Quiet hours:** nothing between 9 PM and 7 AM
 - **One email per day at most** for non-urgent reminders: several payments on the same day go into one email
-- **Who gets it:** each member chooses in Settings (e.g. the partner gets payment reminders, parents only the weekly digest)
+- **Who gets it:** each member chooses in Settings (e.g. the partner gets payment reminders, parents only the Sunday week ahead)
 - **Per-payment control:** the couple can switch reminders off for a single payment
 - **One-click actions in the email:** "Mark as paid" (a signed, expiring link that opens the app and confirms) and "Snooze 3 days"
 - **Unsubscribe link** in every email (per type and all), as email providers and good manners require

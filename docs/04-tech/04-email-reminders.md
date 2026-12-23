@@ -10,13 +10,14 @@
 | Piece | Tool | File |
 |---|---|---|
 | Scheduler | Vercel Cron (`vercel.json`) | `vercel.json` |
-| Job endpoints | Route Handlers, protected by `CRON_SECRET` | `app/api/cron/*/route.ts` |
+| Job endpoint | Route Handler, protected by `CRON_SECRET` (constant-time check) | `app/api/cron/reminders/route.ts`, `lib/cron-auth.ts` |
+| Job | Loads weddings, members, payments; runs the planner; sends | `lib/reminders/job.tsx` |
 | Planner (who gets what today) | Pure TypeScript, unit tested | `lib/reminders/plan.ts` |
-| Sender | Nodemailer over **Gmail SMTP** (the couple's own Gmail + App Password) | `lib/email/send.ts`, `lib/reminders/send.ts` |
-| Ledger | `emailLog` collection (unique `idempotencyKey`) | `lib/models/email-log.ts` |
-| Templates | React Email, rendered to HTML + text with `@react-email/render` | `emails/*.tsx` |
+| Sender | Nodemailer over **Gmail SMTP** (the couple's own Gmail + App Password) | `lib/email/send.ts` |
+| Ledger + "send once" | `emailLog` collection (unique `idempotencyKey`) | `lib/email/deliver.ts`, `lib/models/email-log.ts` |
+| Templates | React Email (`react-email` package), rendered to HTML + text | `emails/*.tsx` |
 | Signed links | HMAC tokens (`EMAIL_ACTION_SECRET`) | `lib/reminders/tokens.ts` |
-| Action page | Confirm page + Server Action | `app/email/action/page.tsx` |
+| Action + unsubscribe pages | Confirm page + Server Action | `app/(email)/email/action`, `app/(email)/email/unsubscribe`, `lib/reminders/email-links.ts` |
 
 ---
 
@@ -27,48 +28,26 @@ Vercel Cron runs in **UTC only**. Sri Lanka is **UTC+5:30**. On the free Hobby p
 ```json
 // vercel.json
 {
-  "crons": [
-    { "path": "/api/cron/reminders", "schedule": "0 2 * * *" },
-    { "path": "/api/cron/digest",    "schedule": "0 3 * * 0" },
-    { "path": "/api/cron/cleanup",   "schedule": "0 20 * * *" }
-  ]
+  "regions": ["bom1"],
+  "crons": [{ "path": "/api/cron/reminders", "schedule": "0 2 * * *" }]
 }
 ```
 
 | Job | UTC | Sri Lanka | Does |
 |---|---|---|---|
-| `reminders` | 02:00–02:59 daily | **07:30–08:29** | Payment coming up (7 days / 1 day), due today, overdue nudges, budget alerts, milestones, missing-proof nudges |
-| `digest` | 03:00–03:59 Sunday | **08:30–09:29** | Weekly digest to members who want it |
-| `cleanup` | 20:00–20:59 daily | 01:30–02:29 | Delete abandoned uploads, hard-delete soft-deleted items older than 30 days, release `queued` emails stuck > 1 hour |
+| `reminders` | 02:00–02:59 daily | **07:30–08:29** | Payment coming up (7 days / 1 day), due today, overdue nudges, over-plan alerts, milestones, receipt nudges, and **on Sundays the week ahead** (D16) |
 
-All send windows sit outside quiet hours (9 PM–7 AM). Invites and password-reset emails are sent **immediately** from Server Actions, not by cron.
+There is no separate digest or cleanup job (D16). The send window sits outside quiet hours (9 PM–7 AM). Invites and password-reset emails are sent **immediately** from Server Actions, not by cron.
 
-**Upgrade path:** if couples want a chosen send time (e.g. 6 PM), move to Vercel Pro (per-minute cron) or Vercel Schedules (any IANA timezone, every 15 minutes on Hobby), run hourly, and let the planner pick members whose preferred hour is now. The planner and ledger don't change.
+**Upgrade path:** if couples want a chosen send time (e.g. 6 PM), move to Vercel Pro (per-minute cron) or Vercel Schedules, run hourly, and let the planner pick members whose preferred hour is now. The planner and ledger don't change.
 
 Cron jobs only run on **production** deployments. Test locally by calling the endpoint yourself (see §8).
 
 ---
 
-## 3. Protecting the job endpoints
+## 3. Protecting the job endpoint
 
-Vercel sends `Authorization: Bearer <CRON_SECRET>` to cron paths.
-
-```ts
-// app/api/cron/reminders/route.ts
-import { runReminderJob } from "@/lib/reminders/job";
-
-export const maxDuration = 60;            // seconds; raise if weddings grow
-export const dynamic = "force-dynamic";
-
-export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-  const report = await runReminderJob({ now: new Date() });
-  return Response.json(report);          // { planned, sent, skipped, failed }
-}
-```
+Vercel sends `Authorization: Bearer <CRON_SECRET>` to cron paths. `isCronRequest()` compares it in constant time and refuses everything when `CRON_SECRET` isn't set. The route returns and logs counts only (`{ day, weddings, planned, sent, skipped, failed, ms }`), never names or addresses.
 
 ---
 
@@ -117,55 +96,30 @@ Rules it applies:
 Then:
 1. Drop members who switched that type off, or unsubscribed from all.
 2. Drop payments with `snoozedUntil > today` or reminders switched off for that payment.
-3. **Merge** everything for one member into **one email** ("3 payments need you this week"). Due-today and overdue items make it urgent (urgent emails still send even if a digest went out today).
-4. Viewers get the digest and milestones only, never payment nudges (they can't mark anything paid).
+3. Drop one-off items already emailed (receipt nudge per payment, over-plan per category per month, each milestone), using `emailLog.items`.
+4. **Merge** everything for one member into **one email** per wedding per day. On Sundays the week ahead (due in the next 7 days, late, paid this week, missing receipts, days to go) is added, and sent even when nothing else is due, if the person wants it.
+5. Viewers get the week ahead and milestones only, never payment nudges, over-plan alerts or receipt nudges (they can't change anything).
+6. The safety cushion never triggers an over-plan alert: it's meant to be spent from.
 
 ### 4.2 Idempotency: never send twice
 
 Two layers:
 
 1. **Our ledger:** `emailLog.idempotencyKey` has a **unique index**. The key describes the *decision*, not the attempt:
-   - Single item: `payment-due/<paymentId>/<offset>/<userId>`
-   - Merged daily email: `daily/<weddingId>/<userId>/<yyyy-mm-dd>`
-   - Digest: `digest/<weddingId>/<userId>/<yyyy-Www>`
+   - The daily email: `daily/<weddingId>/<userId>/<yyyy-mm-dd>` (the Sunday week ahead is inside it)
+   - Invite: `invite/<inviteId>` · Password reset: `reset/<sha256 of the reset token>`
+   - Items inside a daily email are listed in `emailLog.items` (e.g. `pay/<paymentId>/m7`, `proof/<paymentId>`).
    If the cron fires twice, or a run is retried, the insert fails with a duplicate-key error and we skip.
 2. **Send once, at most.** Gmail SMTP has no idempotency keys, so the ledger is the only guard. The row is written as `queued` **before** sending and set to `sent` or `failed` after. A row left `queued` (the function died mid-send) is **never resent automatically**: a missed reminder is better than a double one, and the next day's email repeats anything still due.
 
-```ts
-// lib/reminders/send.ts
-import { sendMail } from "@/lib/email/send";      // Nodemailer + Gmail SMTP
-import { render } from "@react-email/render";
+`deliver()` in `lib/email/deliver.ts` does exactly that: insert `queued` (duplicate key → `skipped`), render HTML + plain text, send through `sendMail()`, then mark `sent` with the Message-ID or `failed` with a short error (addresses removed).
 
-export async function deliver(email: PlannedEmail) {
-  try {
-    await EmailLog.create({ idempotencyKey: email.key, status: "queued", /* … */ });
-  } catch (e) {
-    if (isDuplicateKey(e)) return "skipped";
-    throw e;
-  }
-  try {
-    const html = await render(email.template);
-    const text = await render(email.template, { plainText: true });
-    const { id } = await sendMail({ to: email.to, subject: email.subject, html, text,
-      headers: {
-        "List-Unsubscribe": `<${email.unsubscribeUrl}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      } });
-    await EmailLog.updateOne({ idempotencyKey: email.key }, { status: "sent", messageId: id, sentAt: new Date() });
-    return "sent";
-  } catch (e) {
-    await EmailLog.updateOne({ idempotencyKey: email.key }, { status: "failed", error: String(e) });
-    return "failed";
-  }
-}
-```
-
-Send **one at a time** (Nodemailer reuses the connection). Gmail allows about **500 recipients a day** on a personal account; one wedding sends a handful. A `failed` row is retried next run by deleting it first **only if** the reminder is still relevant (e.g. the payment is still unpaid).
+Send **one at a time** (Nodemailer reuses the connection). Gmail allows about **500 recipients a day** on a personal account; one wedding sends a handful. A `failed` daily email isn't retried the same day; its items aren't counted as sent, so they return in the next day's email if still relevant.
 
 ### 4.3 Quiet hours & "one per day"
 
-- Cron windows are already inside 07:30–09:30, so quiet hours only matter for emails sent **on demand** (budget alerts triggered by a late-night expense). Those are written to `emailLog` with `sendAfter = next 07:30` and sent by the next `reminders` run.
-- "At most one non-urgent email per day" = the planner checks `alreadySentToday` (from `emailLog`, by userId, today in Colombo) and holds non-urgent items until tomorrow's merged email.
+- The only scheduled send is 07:30–08:29 in Colombo. Over-plan alerts are found by the daily job, not sent the moment a late-night expense is saved, so nothing reminder-like goes out at night.
+- "At most one email per day" is the daily key itself: one per person, wedding and day. Invites and password resets are the only on-demand emails, and only because someone just asked for them.
 
 ---
 
@@ -181,7 +135,8 @@ Email security scanners (Outlook Safe Links, Gmail) **open every link** in an em
    It expires after **7 days** and only works for that one action, payment and person.
 3. The page (GET) **only shows**: "Mark **Rs. 150,000** to **Shiran Photography** as paid?" with the payment details, an optional "Add proof" upload, and a big **Confirm** button.
 4. **Confirm** (POST, Server Action) verifies the token again, checks the user is still an editor/owner of that wedding, then updates the payment. Using it twice is harmless (already paid → "Already marked paid on 10 Sep").
-5. If the person is signed in as a different user, show a friendly "This link was for Kasun" message.
+5. The token is the permission for that one action, so it works without signing in (D17). If a **different** person is signed in, show "This link was for Kasun" and change nothing. The token's person must still be an editor or owner of that wedding.
+6. After confirming, the page says "It's paid!" and offers "Add the receipt", which opens Receipts with that payment's upload box.
 
 Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 
@@ -189,8 +144,9 @@ Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 
 ## 6. Unsubscribe
 
-- Every email footer: "Email settings" (opens Settings → Reminders) · "Unsubscribe from payment reminders" · "Unsubscribe from all".
-- One-click (RFC 8058): `List-Unsubscribe` + `List-Unsubscribe-Post` headers point to `POST /api/email/unsubscribe?t=<token>`, which sets the preference and returns 200. Gmail and Yahoo expect this for bulk senders.
+- Every reminder footer: "Email settings" (opens Settings → Your emails) · "Stop payment reminders" (editors) · "Unsubscribe from all". The links open `/email/unsubscribe?t=…`, which asks before changing anything.
+- One-click (RFC 8058): `List-Unsubscribe` + `List-Unsubscribe-Post` headers point to `POST /api/email/unsubscribe?t=<token>`, which sets the preference and returns 200 (a GET there redirects to the confirm page). Gmail and Yahoo expect this for bulk senders.
+- Settings → Your emails has a switch per type and "All emails"; turning things back on there clears an unsubscribe.
 - Unsubscribe tokens don't expire (people find old emails), but only change email preferences.
 - Password-reset and invite emails are transactional and have no unsubscribe link.
 
@@ -200,35 +156,34 @@ Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 
 | File | Used for |
 |---|---|
-| `DailyReminder.tsx` | Merged payments due / coming up / overdue (matches the EmailReminder board in the design) |
-| `WeeklyDigest.tsx` | Week ahead, spent this week, missing proof, days to go |
-| `BudgetAlert.tsx` | Category over plan, with "Rebalance" button |
-| `Milestone.tsx` | 180 / 100 / 30 / 7 days, progress ring as an image-free table |
-| `Invite.tsx` | "Kasun invited you to plan your wedding budget" |
+| `DailyReminder.tsx` | The one daily email: payments (with "Mark as paid" / "Snooze 3 days" for editors), over-plan notes, milestone, receipt nudge, and the Sunday week ahead |
+| `Invite.tsx` | "Nimali invited you to plan Nimali & Kasun's wedding budget" |
 | `ResetPassword.tsx` | "Choose a new password" link (1 hour) |
-| `components/EmailShell.tsx` | Ivory background, Liyawela band (as a small PNG, since email clients don't support SVG reliably), lotus divider, footer |
+| `components/EmailShell.tsx` | Ivory background, logo (PNG), red-and-gold band, white card, footer |
 
 Email design rules:
 - Max width 600 px, one column, buttons ≥ 44 px tall, Kandyan red (#8C1C13) buttons with white text.
 - Web fonts are not reliable in email: Cormorant Garamond → fallback `Georgia, serif`; Plus Jakarta Sans → `Arial, sans-serif`.
-- Always include a plain-text version (React Email `render(..., { plainText: true })`).
-- Subject lines lead with the amount and vendor: "Rs. 150,000 to Shiran Photography is due next Tuesday".
-- Preview locally with `pnpm email:dev` (React Email preview server).
+- Always include a plain-text version (`render(..., { plainText: true })` from `react-email`).
+- Subject lines lead with the amount and who it's for: "Rs. 150,000 to Shiran Photography is due tomorrow".
+- Preview locally with `pnpm email:dev` (React Email preview server on port 3001; each template has `PreviewProps`).
 
 ---
 
 ## 8. Testing & running locally
 
 ```bash
-# Unit tests for the planner with fixed dates (most important tests in the app)
-pnpm test lib/reminders
+# Planner and token tests with fixed dates (the most important tests in the app)
+pnpm vitest run tests/unit/reminders-plan.test.ts tests/unit/reminder-tokens.test.ts
 
 # Run the job against your local DB (emails print in the server log while EMAIL_DRY_RUN=true)
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/reminders
 ```
 
-- In development, keep `EMAIL_DRY_RUN=true` to log emails instead of sending them. To try a real send, set the Gmail variables, turn dry run off, and send only to your own address.
-- Planner test cases to cover: 7-day / 1-day / day-of / overdue chain; snoozed; reminders off; viewer gets no nudges; two payments merged into one email; job run twice → second run sends 0; wedding-day milestone; time-zone edge (02:00 UTC = 07:30 Colombo, same calendar day).
+- In development, keep `EMAIL_DRY_RUN=true` to log emails instead of sending them. To try a real send, turn dry run off and send only to your own address.
+- With dry run on, setting `EMAIL_OUTBOX_DIR` also appends each email to `<dir>/outbox.jsonl`. Only the Playwright server sets it (`.e2e-outbox/`, git-ignored), so the e2e test can open invite and "Mark as paid" links.
+- Planner tests cover: 7-day / 1-day / day-of / overdue chain; the wedding's own reminder days; snoozed; reminders off; viewers get no nudges; two payments merged into one email; items already sent aren't repeated; over-plan once a month (not the cushion); receipt nudge window; 100-day milestone; Sunday week ahead; time-zone edge (02:00 UTC = 07:30 Colombo, same calendar day).
+- Playwright covers: the cron route refuses a missing secret; a payment due tomorrow → email → "Mark as paid" → "It's paid!"; a second run the same day sends nothing.
 
 ---
 

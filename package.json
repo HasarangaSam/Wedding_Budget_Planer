@@ -14,7 +14,8 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "check": "pnpm lint && pnpm typecheck && vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "email:dev": "email dev --dir emails --port 3001"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -28,11 +29,13 @@
     "nodemailer": "^10.6.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "6.11.21",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@react-email/ui": "6.11.21",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",

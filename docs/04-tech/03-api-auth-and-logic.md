@@ -181,8 +181,9 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 | Vendors | `addVendor` (with optional schedule: advance + instalments + balance → creates planned payments), `updateVendor`, `deleteVendor` |
 | Proof | `linkAttachment`, `unlinkAttachment`, `setAttachmentKind`, `deleteAttachment` |
 | Events | `addEvent`, `updateEvent` (moving the wedding day also moves the wedding date), `deleteEvent` (not the wedding day; its payments stay, untagged), `tagPayment`. `addPayment` takes an optional `eventId`, checked against the wedding |
-| Sharing | `createInvite`, `revokeInvite`, `acceptInvite`, `changeRole`, `removeMember` |
-| Settings | `updateReminderPrefs`, `updatePayers` |
+| Sharing (`lib/actions/sharing.tsx`) | `createInvite` (owner; sends the invite email at once), `revokeInvite`, `acceptInvite` (signed in with the invited email), `changeRole` (editor ↔ viewer; owners stay owners), `removeMember` (not owners; their past expenses stay) |
+| Settings | `updateMyReminders` (each person's own email switches, viewers too), `updatePayers` (Phase 5) |
+| Email links (`lib/actions/email-links.ts`) | `confirmEmailAction` (Mark as paid / Snooze 3 days), `confirmUnsubscribe` |
 
 ---
 
@@ -193,8 +194,10 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 | `/api/auth/[...all]` | GET/POST | Better Auth | Better Auth |
 | `/api/cron/reminders` | GET | Daily reminder job | `Authorization: Bearer ${CRON_SECRET}` |
 | `/api/files/[fileId]?v=thumb\|full\|download` | GET | Redirects to a signed Cloudinary URL for that size | Signed in + member of the file's wedding (else 401 / 404) |
-| `/api/email/unsubscribe` | POST | One-click unsubscribe (`List-Unsubscribe-Post`) | Signed token |
-| `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze" from email | Signed token **+** confirm button |
+| `/api/email/unsubscribe` | POST | One-click unsubscribe (`List-Unsubscribe-Post`); GET redirects to the confirm page | Signed token |
+| `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze 3 days" from email | Signed token **+** confirm button; refused if someone else is signed in (D17) |
+| `/email/unsubscribe` (page) | GET shows, POST does | Footer links "Stop payment reminders" / "Unsubscribe from all" | Signed token + confirm button |
+| `/invite/[token]` (page) | GET shows, POST does | Join a wedding from an invite email | Token hash + signed in with the invited email + "Join" button |
 | `/api/export/[weddingId]` | GET | CSV / PDF / receipts ZIP | `requireMember(…, "owner")` |
 
 ---

@@ -1,4 +1,6 @@
 import "server-only";
+import { appendFile, mkdir } from "node:fs/promises";
+import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 
 /**
@@ -25,6 +27,12 @@ type Mail = { to: string; subject: string; html: string; text: string; headers?:
 export async function sendMail(mail: Mail): Promise<{ id: string }> {
   if (dryRun()) {
     console.info(`\n[email dry run] to=${mail.to}\nsubject: ${mail.subject}\n${mail.text}\n`);
+    // Playwright reads links from here. Only with dry run on and EMAIL_OUTBOX_DIR set (the e2e server sets it).
+    const outbox = process.env.EMAIL_OUTBOX_DIR;
+    if (outbox) {
+      await mkdir(outbox, { recursive: true });
+      await appendFile(path.join(outbox, "outbox.jsonl"), JSON.stringify({ to: mail.to, subject: mail.subject, text: mail.text }) + "\n");
+    }
     return { id: "dry-run" };
   }
   const info = await smtp().sendMail({
@@ -36,22 +44,4 @@ export async function sendMail(mail: Mail): Promise<{ id: string }> {
     headers: mail.headers,
   });
   return { id: info.messageId };
-}
-
-const escapeHtml = (v: string) =>
-  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** Password reset email. Replaced by the React Email template in Phase 4. */
-export async function sendResetPasswordEmail({ to, firstName, url }: { to: string; firstName?: string; url: string }) {
-  const hi = firstName ? `Hi ${firstName}!` : "Hi!";
-  await sendMail({
-    to,
-    subject: "Reset your MangalaMate password",
-    text: `${hi} Tap this link to choose a new MangalaMate password. It works for 1 hour.\n\n${url}\n\nIf you didn't ask for this, you can ignore this email. Your password stays the same.`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#FBF6EC;color:#2B1A12">
-<h1 style="font-family:Georgia,serif;color:#8C1C13;margin:0 0 12px">Choose a new password</h1>
-<p style="font-size:16px;line-height:1.5">${escapeHtml(hi)} Tap the button to choose a new password. The link works for 1 hour.</p>
-<p><a href="${escapeHtml(url)}" style="display:inline-block;background:#8C1C13;color:#fff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Choose a new password</a></p>
-<p style="font-size:13px;color:#6B5444">If you didn't ask for this, you can ignore this email. Your password stays the same.</p></div>`,
-  });
 }

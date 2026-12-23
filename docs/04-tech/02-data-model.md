@@ -106,9 +106,9 @@ Indexes: `{ weddingId: 1, userId: 1 }` **unique**; `{ userId: 1 }`.
 ### 3.3 `invites`
 
 ```ts
-{ _id, weddingId, email, role: "editor" | "viewer", tokenHash, invitedBy, expiresAt, acceptedAt?, revokedAt? }
+{ _id, weddingId, email, role: "editor" | "viewer", side?: "bride" | "groom" | "couple" | "planner", tokenHash, invitedBy, expiresAt, acceptedAt?, revokedAt? }
 ```
-Store only a **SHA-256 hash** of the token; the raw token is in the email link. Indexes: `{ tokenHash: 1 }` unique; `{ expiresAt: 1 }` TTL with `expireAfterSeconds: 0` (only on un-accepted invites via a partial filter).
+Store only a **SHA-256 hash** of the token; the raw token is in the email link (`/invite/<token>`). The link works for 7 days, once, and only for the invited email address. A new invite to the same email revokes the old one; at most 10 can wait at once. Indexes: `{ tokenHash: 1 }` unique; `{ weddingId: 1, email: 1 }`. Expired rows are harmless and stay.
 
 ### 3.4 `events`
 
@@ -258,17 +258,17 @@ One row per email we decide to send. It is what makes reminders **idempotent** (
 ```ts
 {
   _id,
-  idempotencyKey: "payment-due/6650…/minus7/user_abc",
+  idempotencyKey: "daily/<weddingId>/<userId>/2026-12-23",   // or "invite/<inviteId>", "reset/<hash>"
   weddingId, userId, to: "…",
-  type: "payment-due" | "payment-overdue" | "digest" | "budget-alert" | "milestone" | "invite" | "missing-proof",
+  type: "daily" | "invite" | "password-reset",
   refId?: ObjectId,
+  items?: ["pay/<paymentId>/m7", "proof/<paymentId>", "over/<categoryId>/2026-12", "m100/<weddingId>"],
   status: "queued" | "sent" | "failed" | "skipped",
-  messageId?: string, error?: string,   // SMTP Message-ID from Gmail
-  sendAfter?: Date,             // for quiet hours
+  messageId?: string, error?: string,   // SMTP Message-ID from Gmail; errors have addresses removed
   createdAt, sentAt?
 }
 ```
-Indexes: `{ idempotencyKey: 1 }` **unique** (the database itself blocks duplicates); `{ userId: 1, createdAt: -1 }` (one non-urgent email per day rule); TTL 180 days.
+`items` lists what a daily email contained, so one-off notes (receipt nudges, over-plan alerts, milestones) are never repeated; rows that `failed` don't count, so their items come back the next day. Indexes: `{ idempotencyKey: 1 }` **unique** (the database itself blocks duplicates); `{ userId: 1, createdAt: -1 }`; `{ userId: 1, items: 1 }`; TTL 180 days.
 
 ---
 

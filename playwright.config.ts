@@ -6,6 +6,10 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
+/** Dry-run emails land here so tests can open invite and reminder links (a git-ignored folder). */
+export const E2E_OUTBOX_DIR = ".e2e-outbox";
+/** Test-only secrets for the e2e server. Not used anywhere else. */
+export const E2E_CRON_SECRET = "e2e-cron-secret-only-for-tests";
 export const E2E_MONGODB_URI = process.env.E2E_MONGODB_URI ?? "mongodb://localhost:27017/mangalamate_e2e";
 
 export default defineConfig({
@@ -30,6 +34,9 @@ export default defineConfig({
       BETTER_AUTH_URL: BASE_URL,
       NEXT_PUBLIC_APP_URL: BASE_URL,
       EMAIL_DRY_RUN: "true",
+      EMAIL_OUTBOX_DIR: E2E_OUTBOX_DIR,
+      CRON_SECRET: E2E_CRON_SECRET,
+      EMAIL_ACTION_SECRET: "e2e-email-action-secret-only-for-tests",
     },
   },
 });

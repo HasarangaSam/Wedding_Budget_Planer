@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { E2E_CRON_SECRET, E2E_OUTBOX_DIR } from "../../playwright.config";
 
 // Local test-only password for throwaway e2e accounts.
 const PASSWORD = "e2e-Only-pass-2027";
@@ -14,6 +17,26 @@ function inDays(n: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** The newest dry-run email to `to` whose subject matches. */
+async function lastEmail(to: string, subject: RegExp) {
+  let found: { to: string; subject: string; text: string } | undefined;
+  await expect
+    .poll(async () => {
+      const lines = (await readFile(path.join(E2E_OUTBOX_DIR, "outbox.jsonl"), "utf8").catch(() => "")).split("\n").filter(Boolean);
+      found = lines.map((l) => JSON.parse(l)).filter((m) => m.to === to && subject.test(m.subject)).at(-1);
+      return Boolean(found);
+    })
+    .toBe(true);
+  return found!;
+}
+
+/** In the plain-text email a button reads "Label https://…". */
+function linkAfter(text: string, label: string) {
+  const m = new RegExp(`${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} (https?://\\S+)`).exec(text);
+  if (!m) throw new Error(`No "${label}" link in the email`);
+  return m[1];
+}
+
 async function register(page: Page, project: string) {
   const email = `e2e-${project}-${Date.now()}@mangalamate.test`;
   await open(page, "/register");
@@ -23,6 +46,7 @@ async function register(page: Page, project: string) {
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding/);
+  return email;
 }
 
 async function onboard(page: Page) {
@@ -66,8 +90,8 @@ async function addExpense(page: Page, o: { amount: string; category: string; sta
 }
 
 // One sign-up per device: the app allows only a few sign-ups a minute from one address.
-test("register, set up the wedding, add expenses, mark one paid", async ({ page }, info) => {
-  await register(page, info.project.name);
+test("register, set up the wedding, add expenses, mark one paid", async ({ page, browser }, info) => {
+  const ownerEmail = await register(page, info.project.name);
   await onboard(page);
   const home = page.url();
 
@@ -183,4 +207,60 @@ test("register, set up the wedding, add expenses, mark one paid", async ({ page 
   await page.getByRole("link", { name: /Wedding day/ }).click();
   await expect(page.getByRole("heading", { name: /Wedding day/, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove event" })).toHaveCount(0);
+
+  // Phase 4. A payment due tomorrow → the 7:30 reminder email → its "Mark as paid" link → confirm.
+  await open(page, home);
+  await page.getByRole("link", { name: "Add expense" }).click();
+  const add = page.getByRole("dialog", { name: "Add an expense" });
+  await add.getByPlaceholder("0").fill("75k");
+  await add.getByRole("button", { name: "Décor & Poruwa", exact: true }).click();
+  await add.getByRole("button", { name: "Due later", exact: true }).click();
+  await add.getByLabel("Due date").fill(inDays(1));
+  await add.getByRole("button", { name: "Save expense" }).click();
+  await expect(add.getByText("Saved!")).toBeVisible();
+  await add.getByRole("button", { name: "Done" }).click();
+
+  expect((await page.request.get("/api/cron/reminders")).status()).toBe(401);
+  const run = await page.request.get("/api/cron/reminders", { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } });
+  expect(run.status()).toBe(200);
+  const reminder = await lastEmail(ownerEmail, /Rs\. 75,000 to Décor & Poruwa/);
+  await page.goto(linkAfter(reminder.text, "Mark as paid"));
+  await expect(page.getByRole("heading", { name: "Mark this as paid?" })).toBeVisible();
+  await page.getByRole("button", { name: "Yes, mark as paid" }).click();
+  await expect(page.getByRole("heading", { name: "It's paid!" })).toBeVisible();
+  // Running the job again the same day sends nothing new.
+  const again = await (await page.request.get("/api/cron/reminders", { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } })).json();
+  expect(again.sent).toBe(0);
+
+  // Invite a parent who can view; they sign up from the email link and join.
+  await open(page, `${home}/settings`);
+  const guestEmail = `e2e-guest-${info.project.name}-${Date.now()}@mangalamate.test`;
+  await page.getByPlaceholder("e.g. kasun@gmail.com").fill(guestEmail);
+  await page.getByRole("button", { name: /^Can view/ }).click();
+  await page.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByText(`Invite sent to ${guestEmail}.`)).toBeVisible();
+  const invite = await lastEmail(guestEmail, /invited you/);
+
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = info.project.use;
+  const guestContext = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
+  const guest = await guestContext.newPage();
+  await guest.goto(linkAfter(invite.text, "Join the wedding"));
+  await guest.waitForLoadState("networkidle");
+  await expect(guest.getByText("Join Nimali & Kasun's wedding")).toBeVisible();
+  await guest.getByRole("link", { name: "Create an account" }).click();
+  await guest.waitForLoadState("networkidle");
+  await guest.getByLabel("First name").fill("Amma");
+  await guest.getByLabel("Last name").fill("Perera");
+  await guest.getByLabel("Email").fill(guestEmail);
+  await guest.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await guest.getByRole("button", { name: "Create account" }).click();
+  await expect(guest).toHaveURL(/\/invite\//);
+  await guest.waitForLoadState("networkidle");
+  await guest.getByRole("button", { name: "Join the wedding" }).click();
+  await expect(guest).toHaveURL(/\/w\/[a-f0-9]{24}$/);
+  await expect(guest.getByRole("link", { name: "Add expense" })).toHaveCount(0); // viewers can't add
+  await guestContext.close();
+
+  await page.reload();
+  await expect(page.getByRole("region", { name: "People" })).toContainText("Amma");
 });

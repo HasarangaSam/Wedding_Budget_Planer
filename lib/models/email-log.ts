@@ -9,10 +9,12 @@ const EmailLogSchema = new Schema(
     to: { type: String, required: true },
     type: {
       type: String,
-      enum: ["payment-due", "payment-overdue", "daily", "digest", "budget-alert", "milestone", "invite", "missing-proof"],
+      enum: ["daily", "invite", "password-reset"],
       required: true,
     },
     refId: Schema.Types.ObjectId,
+    /** Item keys inside a daily email (e.g. "proof/<paymentId>"), so one-off notes are never repeated. */
+    items: { type: [String], default: undefined },
     status: { type: String, enum: ["queued", "sent", "failed", "skipped"], default: "queued" },
     messageId: String,
     error: String,
@@ -24,6 +26,7 @@ const EmailLogSchema = new Schema(
 
 EmailLogSchema.index({ idempotencyKey: 1 }, { unique: true });
 EmailLogSchema.index({ userId: 1, createdAt: -1 });
+EmailLogSchema.index({ userId: 1, items: 1 });
 EmailLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 180 });
 
 export type EmailLogDoc = InferSchemaType<typeof EmailLogSchema>;

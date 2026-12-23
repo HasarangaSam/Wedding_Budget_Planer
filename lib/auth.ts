@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { authDb } from "@/lib/mongo-client";
-import { sendResetPasswordEmail } from "@/lib/email/send";
+import { sendResetPasswordEmail } from "@/lib/email/reset";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/validation/auth";
 
 export const auth = betterAuth({
@@ -18,8 +18,8 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60, // 1 hour
     revokeSessionsOnPasswordReset: true, // a reset signs out every other device
-    sendResetPassword: async ({ user, url }) => {
-      await sendResetPasswordEmail({ to: user.email, firstName: (user as { firstName?: string }).firstName, url });
+    sendResetPassword: async ({ user, url, token }) => {
+      await sendResetPasswordEmail({ to: user.email, userId: user.id, firstName: (user as { firstName?: string }).firstName, url, token });
     },
   },
   user: {
