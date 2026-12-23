@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Add expense" };
 /** "+ Add" opened from inside the app: the form pops up over the page you were on. */
 export default async function AddModal(props: PageProps<"/w/[weddingId]/add">) {
   const { weddingId } = await props.params;
-  const { category } = await props.searchParams;
+  const { category, vendor } = await props.searchParams;
   const { member } = await requireMember(weddingId, "editor");
-  const data = await getAddExpenseData(weddingId, member.side, category);
+  const data = await getAddExpenseData(weddingId, member.side, category, vendor);
   if (!data) notFound();
   return (
     <Modal label="Add an expense">

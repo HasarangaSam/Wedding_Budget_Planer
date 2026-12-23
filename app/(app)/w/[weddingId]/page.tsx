@@ -5,7 +5,7 @@ import { BudgetRing } from "@/components/money/BudgetRing";
 import { UpNext, type UpNextItem } from "@/components/app/UpNext";
 import { budgetTotals, categorySummaries, milestones, payerTotals, upNext } from "@/lib/budget";
 import { getBudgetData } from "@/lib/data/budget";
-import { daysUntil, formatDate, relativeDue } from "@/lib/dates";
+import { daysUntil, formatDate, monthShort, relativeDue } from "@/lib/dates";
 import { formatLKR, toLakhs } from "@/lib/money";
 import { requireMember } from "@/lib/permissions";
 import { canEdit } from "@/lib/roles";
@@ -44,7 +44,7 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
     title: p.vendorName ?? categoryName.get(p.categoryId) ?? "Payment",
     label: p.label,
     amountText: formatLKR(p.amountCents),
-    mon: new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(p.dueDate!),
+    mon: monthShort(p.dueDate!),
     day: String(p.dueDate!.getUTCDate()).padStart(2, "0"),
     state: p.state,
     when: relativeDue(p.dueDate!),

@@ -17,9 +17,15 @@ export function daysUntil(date: Date, now: Date = new Date(), timeZone = TZ): nu
 }
 
 /** "14 May 2027" */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "10 Sep 2026" (fixed month names: some browsers say "Sept"). */
 export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
+
+/** "Sep" for a stored date. */
+export const monthShort = (date: Date) => MONTHS[date.getUTCMonth()];
 
 export type DueState = "paid" | "late" | "today" | "soon" | "later";
 

@@ -16,16 +16,19 @@ type Props = {
   payers: Payer[];
   defaultPayer: string;
   initialCategoryId?: string;
+  /** Opened from a vendor page: the payment belongs to this vendor. */
+  initialVendor?: { id: string; name: string };
   /** In the pop-up, "close" goes back to the page underneath. */
   inModal?: boolean;
 };
 
 /** Add an expense: amount, category, status, who's paying. Mobile first. */
-export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, inModal }: Props) {
+export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, initialVendor, inModal }: Props) {
   const router = useRouter();
   const today = toInputDate(localDate());
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(initialCategoryId ?? "");
+  const [vendor, setVendor] = useState(initialVendor);
   const [status, setStatus] = useState<AddStatus>("paid");
   const [paidOn, setPaidOn] = useState(today);
   const [dueOn, setDueOn] = useState(toInputDate(addDays(localDate(), 30)));
@@ -54,6 +57,7 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
     start(async () => {
       const res = await addPayment(weddingId, {
         categoryId,
+        vendorId: vendor?.id,
         amountCents: cents,
         status,
         date: status === "due" ? dueOn : paidOn,
@@ -107,7 +111,7 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
           </span>
           <b className="font-display text-2xl font-bold text-green-ink">Saved!</b>
           <span className="text-[15px] leading-normal">
-            {amountText} added to <b>{categoryName}</b> as <b>{statusLabel}</b>.
+            {amountText} added to <b>{vendor?.name ?? categoryName}</b> as <b>{statusLabel}</b>.
           </span>
           <div className="flex flex-wrap justify-center gap-2.5">
             <button type="button" onClick={again} className="min-h-12 rounded-full border-2 border-betel-green bg-white px-5 text-[15px] font-extrabold text-betel-green">
@@ -158,7 +162,22 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
             </span>
           </label>
 
-          <div className="flex flex-col gap-2">
+          {vendor && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-ivory px-3.5 py-2">
+              <span className="text-sm">
+                For <b>{vendor.name}</b> · {categoryName}
+              </span>
+              <button
+                type="button"
+                onClick={() => setVendor(undefined)}
+                className="inline-flex min-h-11 items-center text-sm font-bold text-kandyan-red underline"
+              >
+                Not this vendor
+              </button>
+            </div>
+          )}
+
+          <div className={vendor ? "hidden" : "flex flex-col gap-2"}>
             <span className="text-[13px] font-extrabold text-muted-ink">Category</span>
             <ChipRow label="Category">
               {categories.map((c) => (

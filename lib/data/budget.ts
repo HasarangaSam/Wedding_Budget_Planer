@@ -64,16 +64,34 @@ export const getBudgetData = cache(async (weddingId: string) => {
 export type BudgetData = NonNullable<Awaited<ReturnType<typeof getBudgetData>>>;
 
 /** Props for the Add expense form (page and pop-up). Default payer is your own side when it's one of the payers. */
-export async function getAddExpenseData(weddingId: string, side: string | null | undefined, category?: string | string[]) {
+export async function getAddExpenseData(
+  weddingId: string,
+  side: string | null | undefined,
+  category?: string | string[],
+  vendor?: string | string[],
+) {
   const data = await getBudgetData(weddingId);
   if (!data) return null;
   const payers = data.wedding.payers;
-  const pick = typeof category === "string" ? category : undefined;
+  const vendorRow =
+    typeof vendor === "string" && /^[a-f0-9]{24}$/.test(vendor)
+      ? await Vendor.findOne({ _id: vendor, weddingId, deletedAt: null }).select("name categoryId").lean()
+      : null;
+  const pick = vendorRow ? vendorRow.categoryId.toString() : typeof category === "string" ? category : undefined;
+  // For a vendor, whoever paid it last is the best guess; otherwise your own side.
+  const lastPayer = vendorRow
+    ? data.payments.filter((p) => p.vendorId === vendorRow._id.toString()).at(-1)?.payerKey
+    : undefined;
   return {
+    initialVendor: vendorRow ? { id: vendorRow._id.toString(), name: vendorRow.name } : undefined,
     weddingId,
-    categories: data.categories.map((c) => ({ id: c.id, name: c.name })),
+    categories: data.categories.map((c) => ({ id: c.id, name: c.name, key: c.key })),
     payers,
-    defaultPayer: payers.find((p) => p.key === side)?.key ?? payers[0]?.key ?? "couple",
+    defaultPayer:
+      (lastPayer && (lastPayer === "shared" || payers.some((p) => p.key === lastPayer)) ? lastPayer : undefined) ??
+      payers.find((p) => p.key === side)?.key ??
+      payers[0]?.key ??
+      "couple",
     initialCategoryId: data.categories.some((c) => c.id === pick) ? pick : undefined,
   };
 }

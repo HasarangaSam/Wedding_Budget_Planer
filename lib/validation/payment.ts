@@ -19,6 +19,7 @@ const dateText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
 export const addPaymentSchema = z
   .object({
     categoryId: z.string().regex(/^[a-f0-9]{24}$/, "Pick a category."),
+    vendorId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
     amountCents: z
       .number({ message: "Type the amount." })
       .int()

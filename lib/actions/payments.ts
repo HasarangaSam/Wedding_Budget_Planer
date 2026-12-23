@@ -4,7 +4,8 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { connectDb } from "@/lib/db";
-import { Category, Payment, Wedding } from "@/lib/models";
+import { Category, Payment, Vendor, Wedding } from "@/lib/models";
+import { logActivity } from "@/lib/activity";
 import { SHARED, splitEqually } from "@/lib/budget";
 import { localDate, parseLocalDate } from "@/lib/dates";
 import { formatLKR } from "@/lib/money";
@@ -18,11 +19,22 @@ export async function markPaid(weddingId: string, paymentId: string): Promise<Ac
   const { user } = await requireMember(weddingId, "editor");
   if (!isValidObjectId(paymentId)) return { ok: false, error: "We couldn't find that payment." };
   await connectDb();
-  const res = await Payment.updateOne(
+  const payment = await Payment.findOneAndUpdate(
     { _id: paymentId, weddingId, deletedAt: null, status: "planned" },
     { $set: { status: "paid", paidAt: localDate(), paidMarkedBy: user.id } },
+  ).lean();
+  if (!payment) return { ok: false, error: "That payment is already paid or was removed." };
+  const [vendor, category] = await Promise.all([
+    payment.vendorId ? Vendor.findById(payment.vendorId).select("name").lean() : null,
+    Category.findById(payment.categoryId).select("name").lean(),
+  ]);
+  await logActivity(
+    weddingId,
+    user.id,
+    "payment.paid",
+    { type: "payment", id: paymentId, label: `${vendor?.name ?? category?.name ?? "Payment"} · ${payment.label}` },
+    payment.amountCents,
   );
-  if (res.matchedCount === 0) return { ok: false, error: "That payment is already paid or was removed." };
   revalidatePath(`/w/${weddingId}`, "layout");
   return { ok: true, data: undefined };
 }
@@ -37,9 +49,12 @@ export async function addPayment(
   if (!parsed.success) return { ok: false, error: "Please check the highlighted parts.", fields: fieldErrors(parsed.error) };
   const v = parsed.data;
   await connectDb();
+  const vendor = v.vendorId ? await Vendor.findOne({ _id: v.vendorId, weddingId, deletedAt: null }).select("name categoryId").lean() : null;
+  if (v.vendorId && !vendor) return { ok: false, error: "We couldn't find that vendor." };
+  const categoryId = vendor ? vendor.categoryId.toString() : v.categoryId; // a vendor's payments stay in its category
   const [wedding, category] = await Promise.all([
     Wedding.findById(weddingId).select("payers").lean(),
-    Category.findOne({ _id: v.categoryId, weddingId }).select("name").lean(),
+    Category.findOne({ _id: categoryId, weddingId }).select("name").lean(),
   ]);
   if (!wedding || !category) return { ok: false, error: "We couldn't find that category.", fields: { categoryId: "Pick a category." } };
   const payerKeys = wedding.payers.map((p) => p.key);
@@ -48,9 +63,10 @@ export async function addPayment(
   }
   const date = parseLocalDate(v.date)!;
   const paid = v.status !== "due";
-  await Payment.create({
+  const created = await Payment.create({
     weddingId,
-    categoryId: v.categoryId,
+    categoryId,
+    vendorId: vendor?._id,
     label: v.label || DEFAULT_LABEL[v.status],
     amountCents: v.amountCents,
     status: paid ? "paid" : "planned",
@@ -60,6 +76,8 @@ export async function addPayment(
     note: v.note || undefined,
     createdBy: user.id,
   });
+  const label = `${vendor?.name ?? category.name} · ${created.label}`;
+  await logActivity(weddingId, user.id, paid ? "payment.paid" : "payment.created", { type: "payment", id: created._id.toString(), label }, v.amountCents);
   revalidatePath(`/w/${weddingId}`, "layout");
   const amount = formatLKR(v.amountCents);
   return {
