@@ -110,7 +110,7 @@ For the build (Step 3), the matching Tailwind breakpoints are `sm 640`, `md 768`
 
 | Screen | Key decisions |
 |---|---|
-| **Landing** | Lead with the promise ("Your wedding budget's best mate."), then Sri Lankan proof points. A live-looking guest-slider demo sells the per-plate feature. A reminder email preview sells the reminders. |
+| **Landing** | Lead with the promise ("Your wedding budget's best mate."), then Sri Lankan proof points. The built page drops the guest-slider demo (D15) and the parents' PDF (V1); an animated phone "how it works" (D18) and a reminder email preview sell the app. |
 | **Onboarding** | One question per screen, a progress bar, and Mate the mascot speaking. Lakh shortcuts (25L, 35L, 50L, 75L, 1 crore). Ends with "Build our budget" → a filled-in dashboard. |
 | **Home** | Budget ring (36% paid), "Left to pay", a warm over-budget nudge with a fix, *Up next* payments with one-tap "Mark paid", who's paying split, milestones, and event cards. |
 | **Budget** | 15 category cards with icon, paid / planned and a progress bar, plus a status chip (x% paid · Fully paid · Booked over plan · Nothing paid yet). Filters by event and by family. |

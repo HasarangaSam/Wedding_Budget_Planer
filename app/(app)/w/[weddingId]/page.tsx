@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -70,6 +71,27 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
           {days > 0 ? `${days} days to go` : days === 0 ? "It's today!" : "Married!"} · {formatDate(wedding.weddingDate)}
         </span>
       </div>
+
+      {!anyMoney && editor && (
+        <section aria-label="Getting started" className="flex flex-wrap items-center gap-5 rounded-[28px] border-2 border-dashed border-gold-line-strong bg-gold-soft/50 p-5 sm:p-6">
+          <Image src="/images/mate-start.webp" alt="" width={120} height={120} className="mate size-[100px] flex-none sm:size-[120px]" loading="eager" />
+          <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2">
+            <h2 className="font-display text-[26px] leading-tight font-bold text-kandyan-red">Let&apos;s add your first expense</h2>
+            <p className="text-[15px] leading-relaxed text-muted-ink">
+              Start with something already paid, like the astrologer or the hotel advance. Or add a vendor with their advance and balance, and
+              we&apos;ll remind you before each one.
+            </p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <Link href={`/w/${weddingId}/add`} className="inline-flex min-h-12 items-center rounded-full bg-kandyan-red px-6 font-bold text-white no-underline">
+                Add an expense
+              </Link>
+              <Link href={`/w/${weddingId}/vendors/new`} className="inline-flex min-h-12 items-center rounded-full border-2 border-kandyan-red px-5 font-bold text-kandyan-red no-underline">
+                Add a vendor
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-stretch gap-5">
         <section aria-label="Budget overview" className={`${card} flex flex-[1_1_340px] flex-col gap-[18px]`}>

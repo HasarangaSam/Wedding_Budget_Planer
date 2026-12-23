@@ -166,7 +166,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
         {/* Mate and the speech bubble */}
         <div className="flex min-w-0 flex-[1_1_340px] flex-wrap items-end gap-4">
           <div className="rounded-arch relative hidden aspect-[4/5] w-full max-w-[380px] overflow-hidden bg-sandal outline-2 outline-offset-8 outline-antique-gold sm:block">
-            <Image key={step} src={MATE[step].src} alt={MATE[step].alt} fill priority sizes="380px" className="mate object-contain object-bottom p-4" />
+            <Image key={step} src={MATE[step].src} alt={MATE[step].alt} fill loading="eager" sizes="380px" className="mate object-contain object-bottom p-4" />
           </div>
           <div className="flex w-full items-end gap-3 sm:w-auto">
             <div className="relative size-16 flex-none overflow-hidden rounded-t-full border-2 border-antique-gold bg-sandal sm:hidden">

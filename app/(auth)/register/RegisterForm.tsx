@@ -86,6 +86,17 @@ export function RegisterForm({ next }: { next: string }) {
         <SubmitButton busy={busy} busyText="Creating your account…">
           Create account
         </SubmitButton>
+        <p className="text-center text-[14px] text-muted-ink">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="font-bold text-kandyan-red underline">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-bold text-kandyan-red underline">
+            privacy policy
+          </Link>
+          .
+        </p>
       </form>
 
       <p className="text-center text-[16px] text-muted-ink">

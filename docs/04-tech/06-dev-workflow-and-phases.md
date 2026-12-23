@@ -183,13 +183,22 @@ Notes from the build:
 - Playwright covers: reminder email → "Mark as paid" → confirm; a second run the same day sends nothing; the cron route refuses a missing secret; invite → sign up → join as a viewer (no "Add" button).
 
 ### Phase 5: Landing, polish & launch (≈ 1–2 weeks)
-- [ ] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); "Made for Sri Lankan weddings" (lakhs, Poruwa, homecoming, both families); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers
-- [ ] Animated "how it works" on the landing page (add an expense → see the ring fill → get a reminder → snap a receipt). Three.js or a lighter option, chosen then; it must stay fast on phones and respect reduced motion
-- [ ] Empty / loading / error states with Mate; celebrations
-- [ ] Settings: wedding details, payers, delete wedding, export CSV
-- [ ] Privacy policy & terms (receipts are financial data: say who can see them and how long they're kept)
-- [ ] Accessibility pass, Lighthouse mobile ≥ 90, real-phone testing (Android Chrome + iPhone Safari)
+- [x] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); "Made for Sri Lankan weddings" (lakhs, Poruwa, homecoming, both families); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers
+- [x] Animated "how it works" on the landing page (add an expense → see the ring fill → get a reminder → snap a receipt). Three.js or a lighter option, chosen then; it must stay fast on phones and respect reduced motion
+- [x] Empty / loading / error states with Mate; celebrations
+- [x] Settings: wedding details, payers, delete wedding, export CSV
+- [x] Privacy policy & terms (receipts are financial data: say who can see them and how long they're kept)
+- [x] Accessibility pass (axe in Playwright, WCAG 2.1 AA) · [x] Lighthouse mobile ≥ 90 · [ ] real-phone testing (Android Chrome + iPhone Safari)
 - [ ] **Launch checklist** (§7)
+
+Notes from the build:
+- "How it works" is CSS/SVG in a phone frame, not Three.js (D18). Scroll reveals use CSS scroll-driven animations and are skipped with reduced motion or in browsers without them.
+- Landing copy matches what's built: no "++", guest slider or parents' PDF.
+- Settings (owner): wedding details, payers, CSV export, delete wedding (D19). Home shows a first-expense card for a new wedding; Payments has a Mate empty state.
+- Next 16 deprecates `Image priority`: use `loading="eager"` (+ `fetchPriority="high"` for the header logo, the phone LCP).
+- Axe found a name/label mismatch on the header avatar link (fixed); small chips, header tabs and Snooze are now 44 px tall.
+- One Lighthouse mobile run on the production build (23 Dec 2026): landing 90 / 100 / 100 / 100 (performance, accessibility, best practices, SEO); privacy 95; sign-in 91. Not part of CI.
+- Playwright: landing, privacy, terms, sign-in and forgot-password scanned with axe; the main journey adds settings, export and delete, and scans Home, Payments and Settings.
 
 ### V1 (after launch)
 Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · bounce webhook · Sinhala & Tamil · PWA install · reading amounts from receipt photos.

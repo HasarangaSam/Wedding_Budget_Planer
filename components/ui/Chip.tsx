@@ -20,7 +20,7 @@ export function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`flex-none rounded-full border-2 font-bold transition-colors ${size === "sm" ? "min-h-10 px-3.5 text-sm" : "min-h-11 px-4 text-[15px]"} ${
+      className={`flex-none rounded-full border-2 font-bold transition-colors ${size === "sm" ? "min-h-11 px-3.5 text-sm" : "min-h-11 px-4 text-[15px]"} ${
         pressed ? on : "border-gold-line-strong bg-white text-ink hover:border-antique-gold"
       }`}
     >

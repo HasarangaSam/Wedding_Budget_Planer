@@ -5,7 +5,7 @@ import { updateMyReminders } from "@/lib/actions/sharing";
 import type { RemindersInput, ReminderKey } from "@/lib/validation/sharing";
 
 const ROWS: { key: ReminderKey; label: string; help: string; editorsOnly?: boolean }[] = [
-  { key: "payments", label: "Payment reminders", help: "7 days and 1 day before, on the day, and if it's late", editorsOnly: true },
+  { key: "payments", label: "Payment reminders", help: "Before, on the day, and if it's late", editorsOnly: true },
   { key: "digest", label: "Sunday week ahead", help: "What's due in the next 7 days and what was paid" },
   { key: "budgetAlerts", label: "Over-plan alerts", help: "When a category is booked over its plan, once a month", editorsOnly: true },
   { key: "missingProof", label: "Receipt nudges", help: "A few days after a payment with no receipt", editorsOnly: true },
@@ -29,18 +29,31 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
 }
 
 /** Your own emails for this wedding. Saves on every tap. */
-export function ReminderSettings({ weddingId, initial, canEdit, email }: { weddingId: string; initial: RemindersInput; canEdit: boolean; email: string }) {
+export function ReminderSettings({
+  weddingId,
+  initial,
+  canEdit,
+  email,
+  reminderDays,
+}: {
+  weddingId: string;
+  initial: RemindersInput;
+  canEdit: boolean;
+  email: string;
+  reminderDays: number[];
+}) {
+  const before = reminderDays.map((d) => (d === 1 ? "1 day" : `${d} days`)).join(", ").replace(/, ([^,]*)$/, " and $1");
   const [prefs, setPrefs] = useState(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
   function save(next: RemindersInput) {
-    const before = prefs;
+    const prev = prefs;
     setPrefs(next);
     start(async () => {
       const res = await updateMyReminders(weddingId, next);
       if (!res.ok) {
-        setPrefs(before);
+        setPrefs(prev);
         setMsg({ ok: false, text: res.error });
       } else setMsg({ ok: true, text: res.data.message });
     });
@@ -62,7 +75,7 @@ export function ReminderSettings({ weddingId, initial, canEdit, email }: { weddi
         <div key={r.key} className={`flex min-h-14 items-center justify-between gap-3 py-2 ${prefs.allOff ? "opacity-50" : ""}`}>
           <span className="flex min-w-0 flex-col">
             <b>{r.label}</b>
-            <span className="text-[13px] text-muted-ink">{r.help}</span>
+            <span className="text-[13px] text-muted-ink">{r.key === "payments" ? `${before} before, on the day, and if it's late` : r.help}</span>
           </span>
           <Switch on={!prefs.allOff && prefs[r.key]} label={r.label} disabled={pending || prefs.allOff} onChange={(v) => save({ ...prefs, [r.key]: v })} />
         </div>

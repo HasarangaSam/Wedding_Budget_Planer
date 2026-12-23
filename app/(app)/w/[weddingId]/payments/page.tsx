@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -106,9 +107,11 @@ export default async function PaymentsPage(props: PageProps<"/w/[weddingId]/paym
     return (
       <div className="flex flex-col gap-6">
         {t.late.length === 0 && t.months.length === 0 && (
-          <p className="rounded-card border border-gold-line bg-white p-5 text-muted-ink shadow-gold">
-            Nothing left to pay. Add a vendor with a payment plan, or a &quot;Due later&quot; expense, and it shows here.
-          </p>
+          <div className="flex flex-col items-center gap-2 rounded-card border border-gold-line bg-white px-5 py-8 text-center shadow-gold">
+            <Image src="/images/mate-till.webp" alt="" width={112} height={140} className="mate h-[140px] w-auto" />
+            <h2 className="font-display text-2xl font-bold">{paid.length ? "Nothing left to pay" : "No payments yet"}</h2>
+            <p className="max-w-[420px] text-muted-ink">Add a vendor with a payment plan, or a &quot;Due later&quot; expense, and it shows here with its reminders.</p>
+          </div>
         )}
         {t.late.length > 0 && (
           <section className={section} aria-label="Late">

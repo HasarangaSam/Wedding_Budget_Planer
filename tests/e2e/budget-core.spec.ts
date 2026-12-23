@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_CRON_SECRET, E2E_OUTBOX_DIR } from "../../playwright.config";
 
@@ -15,6 +16,16 @@ async function open(page: Page, path: string) {
 function inDays(n: number) {
   const d = new Date(Date.now() + n * 86_400_000);
   return d.toISOString().slice(0, 10);
+}
+
+/** Signed-in app pages: WCAG A/AA via axe, with motion reduced so nothing is mid-fade. */
+async function expectAccessibleApp(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Let the reduced-motion styles land (two frames) so nothing is scanned mid-fade.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+  await page.emulateMedia({ reducedMotion: null });
 }
 
 /** The newest dry-run email to `to` whose subject matches. */
@@ -91,6 +102,7 @@ async function addExpense(page: Page, o: { amount: string; category: string; sta
 
 // One sign-up per device: the app allows only a few sign-ups a minute from one address.
 test("register, set up the wedding, add expenses, mark one paid", async ({ page, browser }, info) => {
+  test.setTimeout(120_000); // one long journey through every phase
   const ownerEmail = await register(page, info.project.name);
   await onboard(page);
   const home = page.url();
@@ -166,6 +178,9 @@ test("register, set up the wedding, add expenses, mark one paid", async ({ page,
   // The home feed shows what happened.
   await open(page, home);
   await expect(page.getByRole("region", { name: "Recent activity" })).toContainText("Nimali added a vendor: Test Photography");
+  await expectAccessibleApp(page);
+  await open(page, `${home}/payments`);
+  await expectAccessibleApp(page);
 
   // Phase 3. Add a pre-shoot event, add an expense for it, tag an older payment, then remove the event.
   await open(page, `${home}/events`);
@@ -263,4 +278,36 @@ test("register, set up the wedding, add expenses, mark one paid", async ({ page,
 
   await page.reload();
   await expect(page.getByRole("region", { name: "People" })).toContainText("Amma");
+
+  // Phase 5. Owner settings: details, payers, spreadsheet, then delete the wedding.
+  const details = page.getByRole("region", { name: "Wedding details" });
+  await details.getByLabel("About how many guests?").fill("280");
+  await details.getByRole("button", { name: "3 days before" }).click();
+  await details.getByRole("button", { name: "Save details" }).click();
+  await expect(details.getByText("Saved.")).toBeVisible();
+
+  const payers = page.getByRole("region", { name: "Who's paying" });
+  await payers.getByRole("button", { name: "+ Add a payer" }).click();
+  await payers.getByRole("textbox").last().fill("Uncle Sunil");
+  await payers.getByRole("button", { name: "Save payers" }).click();
+  await expect(payers.getByText("Payers saved.")).toBeVisible();
+
+  const csv = await page.context().request.get(`${home.replace(/\/w\//, "/api/export/")}`);
+  const text = await csv.text();
+  expect(csv.status()).toBe(200);
+  expect(text).toContain("Status,Due date,Paid on,Category");
+  expect(text).toContain("75000.00");
+  expect(csv.headers()["content-disposition"]).toMatch(/nimali-kasun-budget-\d{4}-\d{2}-\d{2}\.csv/);
+
+  await page.reload();
+  await expectAccessibleApp(page);
+
+  const data = page.getByRole("region", { name: "Your data" });
+  await data.getByRole("button", { name: "Delete this wedding…" }).click();
+  const forever = data.getByRole("button", { name: "Delete forever" });
+  await expect(forever).toBeDisabled();
+  await data.getByLabel("Type delete to confirm").fill("delete");
+  await forever.click();
+  await expect(page).toHaveURL(/\/onboarding/);
+  expect((await page.request.get(home)).status()).toBe(404);
 });

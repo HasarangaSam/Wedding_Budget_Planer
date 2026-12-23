@@ -53,11 +53,13 @@ export function AppHeader({
               Add
             </Link>
           )}
-          <Link href={`${base}/settings`} aria-label={`${coupleLabel}, account and settings`} className="flex">
-            <span className="flex size-9 items-center justify-center rounded-full border-2 border-white bg-sandal text-sm font-extrabold text-kandyan-red">
+          {/* The initials are a picture; the link's name is the text people hear. 44 px tall to tap. */}
+          <Link href={`${base}/settings`} className="flex min-h-11 min-w-11 items-center justify-center">
+            <span className="sr-only">Settings for {coupleLabel}</span>
+            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border-2 border-white bg-sandal text-sm font-extrabold text-kandyan-red">
               {initials[0]}
             </span>
-            <span className="-ml-2.5 flex size-9 items-center justify-center rounded-full border-2 border-white bg-gold-soft text-sm font-extrabold text-gold-ink">
+            <span aria-hidden="true" className="-ml-2.5 flex size-9 items-center justify-center rounded-full border-2 border-white bg-gold-soft text-sm font-extrabold text-gold-ink">
               {initials[1]}
             </span>
           </Link>
@@ -72,7 +74,7 @@ export function AppHeader({
               href={`${base}${tab.href}`}
               ref={active ? activeRef : undefined}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-10 flex-none items-center rounded-full px-4 text-sm font-bold ${
+              className={`inline-flex min-h-11 flex-none items-center rounded-full px-4 text-sm font-bold ${
                 active ? "bg-kandyan-red text-white" : "bg-ivory text-muted-ink hover:text-kandyan-red"
               }`}
             >

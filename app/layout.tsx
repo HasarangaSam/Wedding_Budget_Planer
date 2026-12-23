@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · MangalaMate",
   },
   description:
-    "A friendly wedding budget planner for Sri Lankan couples. Per-plate venue costs, both families' share, vendor advances, receipts and email reminders, all in one happy place.",
+    "A friendly wedding budget planner for Sri Lankan couples. Vendor advances, both families' share, vendor advances, receipts and email reminders, all in one happy place.",
   openGraph: {
     title: "MangalaMate",
     description: "Your wedding budget's best mate.",

@@ -140,7 +140,7 @@ export default async function VendorPage(props: PageProps<"/w/[weddingId]/vendor
                             editor && (
                               <Link
                                 href={`${base}/receipts?add=${p.id}`}
-                                className="inline-flex min-h-10 items-center self-start rounded-full border-2 border-dashed border-gold-deep px-3 text-[13px] font-bold text-gold-ink"
+                                className="inline-flex min-h-11 items-center self-start rounded-full border-2 border-dashed border-gold-deep px-3 text-[13px] font-bold text-gold-ink"
                               >
                                 Add proof<span className="hidden sm:inline">: receipt or bank screenshot</span>
                               </Link>

@@ -7,14 +7,16 @@ import logo from "@/public/images/logo.webp";
  * Source: design/brand/logo-horizontal-original.webp. A gold sheen (masked to the letters)
  * sweeps across once on load and again on hover.
  */
-export function Logo({ href = "/", size = "md" }: { href?: string; size?: "md" | "lg" }) {
+/** `lazy` for copies below the fold (the footer); the header logo is often the biggest thing painted on a phone. */
+export function Logo({ href = "/", size = "md", lazy = false }: { href?: string; size?: "md" | "lg"; lazy?: boolean }) {
   const height = size === "lg" ? "h-12 sm:h-14" : "h-8 sm:h-10";
   return (
     <Link href={href} className="group relative flex min-w-0 flex-none items-center no-underline">
       <Image
         src={logo}
         alt="MangalaMate"
-        priority
+        loading={lazy ? "lazy" : "eager"}
+        fetchPriority={lazy ? "auto" : "high"}
         sizes={size === "lg" ? "290px" : "205px"}
         className={`w-auto ${height} ${size === "lg" ? "animate-[rise_600ms_var(--ease-out-soft)_both]" : ""}`}
       />

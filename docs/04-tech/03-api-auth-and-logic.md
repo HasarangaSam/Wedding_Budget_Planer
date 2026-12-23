@@ -182,7 +182,7 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 | Proof | `linkAttachment`, `unlinkAttachment`, `setAttachmentKind`, `deleteAttachment` |
 | Events | `addEvent`, `updateEvent` (moving the wedding day also moves the wedding date), `deleteEvent` (not the wedding day; its payments stay, untagged), `tagPayment`. `addPayment` takes an optional `eventId`, checked against the wedding |
 | Sharing (`lib/actions/sharing.tsx`) | `createInvite` (owner; sends the invite email at once), `revokeInvite`, `acceptInvite` (signed in with the invited email), `changeRole` (editor ↔ viewer; owners stay owners), `removeMember` (not owners; their past expenses stay) |
-| Settings | `updateMyReminders` (each person's own email switches, viewers too), `updatePayers` (Phase 5) |
+| Settings | `updateMyReminders` (each person's own email switches, viewers too), `updateWeddingDetails` (owner: names, guests, reminder days), `updatePayers` (owner; a payer with payments can't be removed), `deleteWedding` (owner, types "delete"; Cloudinary files first, then every collection) |
 | Email links (`lib/actions/email-links.ts`) | `confirmEmailAction` (Mark as paid / Snooze 3 days), `confirmUnsubscribe` |
 
 ---
@@ -198,7 +198,7 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 | `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze 3 days" from email | Signed token **+** confirm button; refused if someone else is signed in (D17) |
 | `/email/unsubscribe` (page) | GET shows, POST does | Footer links "Stop payment reminders" / "Unsubscribe from all" | Signed token + confirm button |
 | `/invite/[token]` (page) | GET shows, POST does | Join a wedding from an invite email | Token hash + signed in with the invited email + "Join" button |
-| `/api/export/[weddingId]` | GET | CSV / PDF / receipts ZIP | `requireMember(…, "owner")` |
+| `/api/export/[weddingId]` | GET | Every expense as CSV (`lib/export.ts`: BOM, CRLF, formula-injection guard, no file URLs). PDF and receipts ZIP are V1 | Signed in + owner (else 401 / 404) |
 
 ---
 

@@ -47,7 +47,7 @@ export function SnoozeButton({ weddingId, paymentId }: { weddingId: string; paym
               setMessage(res.ok ? res.data.message : res.error);
             })
           }
-          className="min-h-10 rounded-full border-2 border-gold-line-strong bg-white px-3 text-xs font-bold disabled:opacity-60"
+          className="min-h-11 rounded-full border-2 border-gold-line-strong bg-white px-3 text-xs font-bold disabled:opacity-60"
         >
           {o.label}
         </button>

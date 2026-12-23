@@ -70,3 +70,13 @@ export const downloadUrl = (a: Stored) =>
 export async function destroyFile(publicId: string) {
   await cloudinary.uploader.destroy(publicId, { type: "authenticated", resource_type: "image", invalidate: true });
 }
+
+/** Remove every receipt file of one wedding (and any half-finished uploads) from Cloudinary. */
+export async function destroyWeddingFiles(weddingId: string) {
+  const prefix = weddingFolder(weddingId);
+  // Up to 1000 per call; loop while Cloudinary says there's more.
+  for (let i = 0; i < 20; i++) {
+    const res = (await cloudinary.api.delete_resources_by_prefix(prefix, { type: "authenticated", resource_type: "image", invalidate: true })) as { partial?: boolean };
+    if (!res.partial) return;
+  }
+}

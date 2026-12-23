@@ -26,7 +26,7 @@ export function AuthShell({
       <main className="mx-auto flex w-full max-w-[1000px] flex-1 flex-wrap items-center justify-center gap-8 px-5 pb-16 sm:gap-10">
         <div className="hidden w-full max-w-[300px] flex-[0_1_300px] sm:block">
           <div className="rounded-arch relative aspect-[4/5] w-full overflow-hidden bg-sandal outline-2 outline-offset-8 outline-antique-gold">
-            <Image src={image} alt={imageAlt} fill priority sizes="300px" className="mate object-contain object-bottom p-3" />
+            <Image src={image} alt={imageAlt} fill loading="eager" sizes="300px" className="mate object-contain object-bottom p-3" />
           </div>
         </div>
         <section className="flex w-full max-w-[440px] flex-[1_1_360px] flex-col gap-5">
