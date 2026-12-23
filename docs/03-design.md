@@ -125,14 +125,14 @@ Nimali & Kasun · wedding 14 May 2027 (Poruwa at 10:42 AM) · homecoming 16 May 
 
 ## 5. Picture slots (filled in Step 4)
 
-The dashed boxes on the canvas are where AI-generated images go. Prompts come in Step 4.
+The dashed boxes on the canvas are where AI-generated images go. Prompts are in [05-ai-image-prompts.md](05-ai-image-prompts.md), which also adds empty-state art and a social share image.
 
 | ID | Where | What |
 |---|---|---|
-| **H1** | Landing hero (square) | Kandyan bride and groom on the Poruwa with Mate the Perahera elephant, inside a gold arch |
-| **M1** | Landing final call to action | Mate in Perahera dress, waving |
-| **M2** | Onboarding | Mate holding a gold till box |
-| **M3** | Reminder email | Mate with a temple bell |
+| **H1** | Landing hero (4:5, inside the arch) | Kandyan bride and groom on the Poruwa with Mate the Perahera elephant, inside a gold arch |
+| **M1** | Landing final call to action (4:5, on the red band) | Mate in Perahera dress, waving |
+| **M2** | Onboarding (4:5 arch) | Mate holding a gold till box |
+| **M3** | Reminder email (88 px square) | Mate with a temple bell |
 
 To place an image: drop it on the slot on the canvas, or select the slot and paste.
 

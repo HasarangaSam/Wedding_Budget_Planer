@@ -260,7 +260,7 @@ The technical design (scheduler, email provider, templates) is in [04-tech/04-em
 - **Motifs:** light line-art of lotus, Punkalasa, oil lamp, Poruwa and Liyawela patterns as small decorations, never cluttering the numbers
 - **Mascot (optional):** a small friendly illustrated elephant that appears in empty states and celebrations
 - **Type:** a rounded, friendly heading font with a clean, readable body font that has good number figures
-- **Illustrations:** made with AI image tools from prompts we'll write in Step 4
+- **Illustrations:** made with AI image tools from the prompts in [05-ai-image-prompts.md](05-ai-image-prompts.md)
 
 ---
 
@@ -279,8 +279,8 @@ The technical design (scheduler, email provider, templates) is in [04-tech/04-em
 |---|---|---|---|
 | **1** | Research and plan | `docs/01-market-research.md`, `docs/02-product-plan.md` | Done |
 | **2** | Visual design (Claude Design canvas) | One responsive web app shown at desktop and phone width: landing, onboarding, dashboard, budget cards, add expense, venue calculator, vendor, payments, receipts & proof, reminder email. See `docs/03-design.md` | Done |
-| **3** | Technical workflow docs | Next.js + MongoDB architecture, data models, API, auth, email reminder system, folder structure, coding conventions, build phases, deployment. See `docs/04-tech/` and `CLAUDE.md` | **Done, waiting for your review** |
-| **4** | AI image prompts | Prompts for ChatGPT / Midjourney etc. for hero art, mascot, icons, empty states | |
+| **3** | Technical workflow docs | Next.js + MongoDB architecture, data models, API, auth, email reminder system, folder structure, coding conventions, build phases, deployment. See `docs/04-tech/` and `CLAUDE.md` | Done |
+| **4** | AI image prompts | Prompts for ChatGPT / Midjourney etc. for hero art, mascot, empty states, social image. See `docs/05-ai-image-prompts.md` | **Done, waiting for your review** |
 | **5** | Build | Following the Step 3 docs, phase by phase | |
 
 ---

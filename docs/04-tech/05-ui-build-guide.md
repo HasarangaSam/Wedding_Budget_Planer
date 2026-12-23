@@ -140,10 +140,14 @@ Prefer intrinsic layouts (`flex-wrap`, `auto-fill`, `min-w-0`) over many breakpo
 
 | Slot | File | Size | Where |
 |---|---|---|---|
-| H1 hero | `public/images/hero-poruwa.webp` | 1600×1200 (+ 800 px version) | Landing hero inside ArchFrame |
-| M1 | `public/images/mate-wave.webp` | 600×600, transparent | Onboarding, sign-in |
-| M2 | `public/images/mate-till.webp` | 600×600, transparent | Empty budget / payments |
-| M3 | `public/images/mate-bell.webp` | 600×600, transparent | Reminders settings, email header |
+| H1 hero | `public/images/hero-poruwa.webp` | 1600×2000 (+ 800×1000) | Landing hero inside ArchFrame |
+| M1 | `public/images/mate-wave.webp` | 1200×1500, transparent | Landing final call to action (red band) |
+| M2 | `public/images/mate-till.webp` | 1200×1500, transparent | Onboarding |
+| M3 | `public/images/mate-bell.png` | 176×176, ivory background | Reminder email header (hosted at a public URL for email) |
+| E1–E4 | `public/images/mate-receipts.webp`, `mate-celebrate.webp`, `mate-oops.webp`, `mate-start.webp` | 800×800, transparent | Receipts empty state, celebrations, 404/error, empty budget |
+| S1 | `public/og-image.jpg` | 1200×630 | Open Graph / WhatsApp link preview (`metadata.openGraph`) |
+
+Prompts and export rules: [05-ai-image-prompts.md](../05-ai-image-prompts.md). These are public marketing images, so they live in `public/`, not in Cloudinary's private receipts storage.
 
 Use `next/image` with `sizes`, `priority` only on the hero, and meaningful `alt` text ("Kandyan bride and groom on the Poruwa") or `alt=""` for decoration.
 

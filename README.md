@@ -10,7 +10,7 @@
 | 02 | [Product plan](docs/02-product-plan.md) | Vision, users, design principles, features (MVP / V1 / later), sitemap, flows, default budget split, email reminder spec, design direction, roadmap |
 | 03 | [Design](docs/03-design.md) | Colours, fonts, responsive rules, screen-by-screen decisions, picture slots. Live canvas: [MangalaMate Wedding Budget Planner](https://claude.ai/artifact/NRKARzLRarS2W8R4huiGTv) · source copy in [design/canvas](design/canvas/) |
 | 04 | [Technical workflow (Next.js + MongoDB)](docs/04-tech/README.md) | Stack & architecture, data model, auth & business logic, receipt uploads, email reminders, UI build guide, dev workflow, build phases, launch checklist. Rules for AI-assisted building: [CLAUDE.md](CLAUDE.md) |
-| 05 | AI image prompts | *Step 4* |
+| 05 | [AI image prompts](docs/05-ai-image-prompts.md) | Ready-to-paste prompts for ChatGPT, Midjourney and others: Mate the elephant character sheet, Kandyan Poruwa hero, mascot poses, empty states, social share image, cultural-accuracy notes, export checklist |
 
 ## How we're working
 
