@@ -1,0 +1,17 @@
+{
+  "voice": "en-IN-NeerjaExpressiveNeural",
+  "rate": "+8%",
+  "note": "One line per scene, in order. Scenes stretch to fit their line, so keep lines short. 'Mangala Mate' is spelled apart so the voice says it right. Commas give shorter pauses than full stops.",
+  "lines": [
+    "Planning a Sri Lankan wedding?",
+    "The money side gets messy: advances, balances, lost receipts… and who paid what?",
+    "Meet Mangala Mate, your wedding budget's best mate.",
+    "Step one: add an expense in seconds, just type it the way you say it.",
+    "Step two: see every rupee, at a glance.",
+    "Step three: get reminded before every payment, and mark it paid, right from the email.",
+    "Step four: snap the receipt, it stays private.",
+    "Plan it together, with both families.",
+    "Everything your wedding budget needs: free, no ads, on any phone.",
+    "Want to try it first? DM me for a test run!"
+  ]
+}

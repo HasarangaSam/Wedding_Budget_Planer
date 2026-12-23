@@ -2,13 +2,17 @@
  * Renders promo/promo.html to an MP4 (H.264, 1080x1920, 30 fps) by drawing each frame with render(t)
  * and piping screenshots into ffmpeg.
  *
+ *   python promo/audio.py                         → voice-over, music, effects and scene timing (run first)
  *   node promo/render.mjs                         → promo/out/mangalamate-promo-9x16.mp4
  *   node promo/render.mjs --stills 2,10.5,30      → PNG stills in promo/out/stills/ (to check a moment)
+ *
+ * With promo/out/timing.json, each scene is stretched to fit its voice line and promo/out/audio/mix.wav
+ * becomes the soundtrack. Without it, the page plays at its own pace with a silent track.
  *
  * Needs a full ffmpeg (with libx264). Set FFMPEG=path, or: python -m pip install --user imageio-ffmpeg
  */
 import { execFileSync, spawn } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,36 +41,47 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 await page.goto(`${base}/promo/promo.html`, { waitUntil: "networkidle" });
 await page.evaluate(() => window.ready);
-const duration = await page.evaluate(() => window.DURATION);
 mkdirSync(OUT, { recursive: true });
+const timingFile = path.join(OUT, "timing.json");
+const mixFile = path.join(OUT, "audio", "mix.wav");
+const timing = existsSync(timingFile) ? JSON.parse(readFileSync(timingFile, "utf8")) : null;
+const duration = timing ? timing.duration : await page.evaluate(() => window.DURATION);
+// Video time → the page's own time, scene by scene.
+const pageTime = (t) => {
+  if (!timing) return t;
+  const s = timing.segments.find((x) => t < x.end) ?? timing.segments.at(-1);
+  return s.from + (Math.min(t, s.end) - s.start) / (s.end - s.start) * (s.to - s.from);
+};
 
 if (stillsArg) {
   const dir = path.join(OUT, "stills");
   mkdirSync(dir, { recursive: true });
   for (const t of stillsArg.split(",").map(Number)) {
-    await page.evaluate((x) => window.render(x), t);
+    await page.evaluate((x) => window.render(x), pageTime(t));
     await page.screenshot({ path: path.join(dir, `t-${t.toFixed(1)}.png`) });
   }
   console.log(`stills → ${dir}`);
 } else {
   const ffmpeg = process.env.FFMPEG ?? execFileSync("python", ["-c", "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"]).toString().trim();
   const file = path.join(OUT, "mangalamate-promo-9x16.mp4");
-  // A silent audio track too: some apps handle video-only files badly. Add music in the app you post from.
+  // The mix, levelled to -14 LUFS (what Instagram/TikTok play at); else a silent track, as some apps handle video-only files badly.
+  const audioIn = timing && existsSync(mixFile) ? ["-i", mixFile] : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
   const enc = spawn(ffmpeg, [
     "-y", "-loglevel", "error",
     "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+    ...audioIn,
     "-map", "0:v", "-map", "1:a", "-shortest",
+    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
     // Screenshots arrive as full-range JPEG: convert to standard (TV) range BT.709, which phones and Instagram expect.
     "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p",
     "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-r", String(FPS),
-    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", file,
+    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", file,
   ], { stdio: ["pipe", "inherit", "inherit"] });
   const frames = Math.round(duration * FPS);
   const started = Date.now();
   for (let i = 0; i < frames; i++) {
-    await page.evaluate((x) => window.render(x), i / FPS);
+    await page.evaluate((x) => window.render(x), pageTime(i / FPS));
     const jpg = await page.screenshot({ type: "jpeg", quality: 95 });
     if (!enc.stdin.write(jpg)) await new Promise((r) => enc.stdin.once("drain", r));
     if (i % 150 === 0) console.log(`frame ${i}/${frames} (${Math.round((Date.now() - started) / 1000)} s)`);
