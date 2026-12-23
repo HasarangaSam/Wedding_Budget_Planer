@@ -38,7 +38,7 @@ A wedding budget planner that a Sri Lankan couple **actually enjoys opening**. I
 ## 3. Design principles
 
 1. **Cards, not cells.** Every category is a colourful card with an icon, a progress bar and one big number. Tables only appear in the export.
-2. **One thumb, one tap.** A responsive web app that feels natural on a phone. The **"+ Add"** button is always in the header and opens a panel with a number keypad and category chips.
+2. **One thumb, one tap.** A responsive web app that feels natural on a phone. The **"+ Add"** button is always in the header and opens a pop-up with one big amount box (the phone shows its number keyboard) and category chips.
 3. **Say it like a friend.** "You've paid 62% so far. Nice!" not "Paid/Planned ratio: 0.62".
 4. **Small celebrations.** Confetti when a vendor is fully paid, milestone badges ("Venue booked!", "100 days to go").
 5. **Calm about money.** Warm colours for over-budget, never alarm red. Always show *what to do*: "Over by Rs. 80,000. Move it from the safety cushion?"
@@ -60,7 +60,7 @@ A friendly 5-step wizard, one question per screen, with a progress bar:
 2. Wedding date (plus nekath time, optional), which starts the countdown
 3. Which events? Engagement · Wedding day · Homecoming · Registration · Pre-shoot · custom
 4. Wedding style template: Sinhala Buddhist · Tamil Hindu · Muslim · Christian · Mixed · Start blank
-5. Total budget (slider + keypad, lakh shortcuts) and rough guest count
+5. Total budget (amount box + slider, lakh shortcuts) and rough guest count
 
 The app then **builds a starting budget**: categories from the template, split by the suggested percentages (section 6). The couple sees a filled-in dashboard right away, not an empty screen.
 
@@ -77,14 +77,14 @@ The app then **builds a starting budget**: categories from the template, split b
 
 - Grid of cards (2 per row on phone, 3–4 on desktop), each with an icon, name, `paid / planned` and a progress bar
 - Tap a card to see its expenses as a friendly list (not a table)
-- Edit the planned amount with a slider or keypad; drag to rebalance between categories (V1)
+- Edit the planned amount by typing a new amount (e.g. "3.5L"); drag to rebalance between categories (V1)
 - Add custom categories with an emoji-free icon picker
 
 ### 4.4 Quick-add expense (MVP)
 
 Bottom sheet, three taps for the common case:
 
-- Big number keypad (accepts `12.5L` → Rs. 1,250,000)
+- One big amount box (accepts `12.5L` → Rs. 1,250,000; no on-screen keypad, the phone's number keyboard is enough)
 - Category chips (most used first)
 - Event chip (Wedding / Homecoming / …)
 - Status: **Paid** · **Advance paid** · **Due later** (with a due date)

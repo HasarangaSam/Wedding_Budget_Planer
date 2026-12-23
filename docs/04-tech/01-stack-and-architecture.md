@@ -26,7 +26,7 @@
 
 ### Rules for the stack
 
-- **Server first.** Pages are Server Components that read from MongoDB directly. Only interactive parts (keypad, slider, toggles) are Client Components.
+- **Server first.** Pages are Server Components that read from MongoDB directly. Only interactive parts (forms, slider, toggles) are Client Components.
 - **Mutations are Server Actions.** Route Handlers (`app/api/...`) only exist for things outside the app: auth, cron, email links, exports, webhooks.
 - **Money is stored as whole cents in integers** (`amountCents: 125000000` = Rs. 1,250,000.00). No floating-point money anywhere.
 - **Dates are stored in UTC.** Every "today" calculation uses the wedding's time zone (`Asia/Colombo`).
@@ -71,7 +71,7 @@ flowchart LR
 ### Request flow examples
 
 1. **Open dashboard:** `proxy.ts` checks the session cookie → `app/(app)/w/[weddingId]/page.tsx` (Server Component) calls `getDashboard(weddingId)` → MongoDB aggregation → HTML streamed to the phone.
-2. **Add expense:** the keypad form (Client Component) calls the `addPayment` Server Action → Zod validation → membership check → insert → `revalidatePath` → the dashboard updates.
+2. **Add expense:** the Add expense form (Client Component) calls the `addPayment` Server Action → Zod validation → membership check → insert → `revalidatePath` → the dashboard updates.
 3. **Morning reminders:** Vercel Cron calls `GET /api/cron/reminders` with `Authorization: Bearer CRON_SECRET` → finds due payments → writes `emailLog` rows → sends through Gmail SMTP (each email once, guarded by the unique `emailLog` key).
 4. **"Mark as paid" from email:** the link opens `/email/action?token=…` → a page asks "Mark Rs. 150,000 to Shiran Photography as paid?" → the user taps **Confirm** (a POST) → the payment is updated. **Links in emails never change data on GET**, because email scanners open links automatically.
 
@@ -120,7 +120,7 @@ mangalamate/
 ├── components/
 │   ├── ui/                           # Button, Card, Chip, StatTile, ProgressBar, Segmented, Switch, Input
 │   ├── kandyan/                      # LiyawelaBand, LotusDivider, ArchFrame
-│   ├── money/                        # MoneyText, AmountKeypad, BudgetRing
+│   ├── money/                        # AmountField, BudgetRing
 │   ├── app/                          # AppHeader, PaymentRow, CategoryCard, VendorStepper, EventCard
 │   └── marketing/                    # Hero, FeatureCard, GuestSliderDemo
 ├── lib/
@@ -187,4 +187,5 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D10 | Email through Gmail SMTP (Nodemailer) instead of Resend | Personal use by one couple: no extra account, no domain or DNS setup | Many users, or Google starts blocking the server's sign-ins → move to an email service (Resend, SES, Brevo) |
 | D11 | Email + password accounts (first name, last name) instead of email sign-in links | The couple asked for register and login pages; works without waiting for an email; matches the original product plan | Couples forget passwords often → add sign-in links back as "Email me a link instead" |
 | D12 | No "Continue with Google" | Personal app: email + password is enough, and it saves setting up a Google Cloud OAuth client | Many users ask for it → add Better Auth's Google provider back (a few lines in `lib/auth.ts` plus a button) |
+| D13 | No on-screen number keypad in Add expense | The phone's own number keyboard (`inputMode="decimal"`) does the job, the form is shorter, and typing "50k" / "3.5L" works everywhere | Couples find typing amounts slow → bring back a keypad component |
 | D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |

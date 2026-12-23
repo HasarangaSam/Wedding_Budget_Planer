@@ -151,7 +151,7 @@ const AddPayment = z.object({
   categoryId: z.string(),
   vendorId: z.string().optional(),
   label: z.string().min(1).max(80),
-  amount: z.string(),                         // raw keypad text: "50000", "12.5L"
+  amount: z.string(),                         // parsed on the client from the amount box ("50000", "12.5L") with parseAmount; the action receives amountCents
   status: z.enum(["planned", "paid"]),
   dueDate: z.coerce.date().optional(),
   paidAt: z.coerce.date().optional(),
@@ -287,7 +287,7 @@ Rules:
 
 ### 6.1 Amounts: `lib/money.ts`
 
-Sri Lankans talk in lakhs. The keypad and every amount field accept:
+Sri Lankans talk in lakhs. Every amount box accepts:
 
 | Input | Means | Cents |
 |---|---|---|

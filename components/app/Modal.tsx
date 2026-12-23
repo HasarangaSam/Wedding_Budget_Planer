@@ -13,7 +13,11 @@ export function Modal({ children, label }: { children: React.ReactNode; label: s
 
   useEffect(() => {
     const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      // showModal() focuses the first button; put the cursor where the form wants it instead.
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {

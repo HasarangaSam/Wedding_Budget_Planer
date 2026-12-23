@@ -95,7 +95,7 @@ flowchart LR
 |---|---|---|---|
 | Logic | Vitest | `lib/money`, `lib/venue`, `lib/budget-templates`, `lib/payers`, `lib/dates`, `lib/reminders/plan` | lakh parsing table; ++ example (Rs. 2,159,872 / 296 guests); template rounds to exact total; shared split; reminder offsets & dedupe |
 | Permissions | Vitest + in-memory Mongo (`mongodb-memory-server`) | Every Server Action as owner / editor / viewer / stranger | Viewer can't write; stranger gets not-found |
-| Components | Vitest + Testing Library | Keypad, ChipGroup, ProofPicker | Keypad 000 and delete; chip `aria-pressed` |
+| Components | Vitest + Testing Library | AmountField, Chip, ProofPicker | Lakh read-out; chip `aria-pressed` |
 | End-to-end | Playwright, projects **"phone" (390×844, WebKit)** and **"desktop" (1280×800, Chromium)** | Real flows on the seeded demo wedding | Sign in (magic link via test inbox stub) → onboarding → add expense with photo → mark paid → see on Receipts; venue calculator; invite + accept as editor |
 | Accessibility | `@axe-core/playwright` | Each main page | No serious violations |
 

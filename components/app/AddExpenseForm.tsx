@@ -6,11 +6,9 @@ import { useState, useTransition } from "react";
 import { addPayment } from "@/lib/actions/payments";
 import { SHARED, type Payer } from "@/lib/budget";
 import { addDays, localDate, toInputDate } from "@/lib/dates";
-import { formatLKR, toLakhs } from "@/lib/money";
-import { DEFAULT_LABEL, STATUS_OPTIONS, pressKey, type AddStatus } from "@/lib/validation/payment";
+import { amountWarning, formatLKR, parseAmount, toLakhs } from "@/lib/money";
+import { DEFAULT_LABEL, STATUS_OPTIONS, type AddStatus } from "@/lib/validation/payment";
 import { Chip, ChipRow } from "@/components/ui/Chip";
-
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"] as const;
 
 type Props = {
   weddingId: string;
@@ -22,11 +20,11 @@ type Props = {
   inModal?: boolean;
 };
 
-/** Add an expense: big keypad, category, status, who's paying. Mobile first. */
+/** Add an expense: amount, category, status, who's paying. Mobile first. */
 export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, inModal }: Props) {
   const router = useRouter();
   const today = toInputDate(localDate());
-  const [digits, setDigits] = useState("");
+  const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(initialCategoryId ?? "");
   const [status, setStatus] = useState<AddStatus>("paid");
   const [paidOn, setPaidOn] = useState(today);
@@ -40,24 +38,15 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const cents = digits ? Number(digits) * 100 : 0;
+  const parsed = amount.trim() ? parseAmount(amount) : null;
+  const cents = parsed ?? 0;
   const amountText = formatLKR(cents);
   const lakhs = toLakhs(cents);
   const statusLabel = STATUS_OPTIONS.find((s) => s.value === status)!.label.toLowerCase();
 
-  function press(key: string) {
-    setDigits((d) => pressKey(d, key));
+  function onAmount(value: string) {
+    setAmount(value);
     if (errors.amountCents) setErrors((e) => ({ ...e, amountCents: undefined }));
-  }
-
-  function onKeyDown(e: React.KeyboardEvent) {
-    // Typing on a laptop keyboard works too, unless you're in a text box.
-    const t = e.target as HTMLElement;
-    if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") return;
-    if (/^\d$/.test(e.key)) press(e.key);
-    else if (e.key === "Backspace") press("back");
-    else return;
-    e.preventDefault();
   }
 
   function save() {
@@ -84,7 +73,7 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
 
   function again() {
     setSaved(null);
-    setDigits("");
+    setAmount("");
     setLabel("");
     setNote("");
     setShowNote(false);
@@ -96,7 +85,6 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
   return (
     <section
       aria-labelledby="add-title"
-      onKeyDown={onKeyDown}
       className="flex w-full max-w-[560px] flex-col gap-[18px] rounded-[32px] bg-white p-[22px] shadow-[0_24px_60px_rgba(43,26,18,0.22)]"
     >
       <div className="flex items-center justify-between gap-3">
@@ -144,35 +132,31 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
             save();
           }}
         >
-          <div className={`flex flex-col gap-1 rounded-[24px] px-[18px] py-4 ${errors.amountCents ? "bg-amber-soft" : "bg-ivory"}`}>
+          <label className={`flex flex-col gap-1 rounded-[24px] px-[18px] py-4 ${errors.amountCents ? "bg-amber-soft" : "bg-ivory"}`}>
             <span className="text-[13px] font-bold text-muted-ink">Amount</span>
-            <span aria-live="polite" className={`font-display text-[40px] leading-tight font-bold [overflow-wrap:anywhere] num ${digits ? "" : "text-muted-ink/60"}`}>
-              {amountText}
+            <span className="flex items-baseline gap-2">
+              <span className="font-display text-[28px] font-bold text-muted-ink num">Rs.</span>
+              <input
+                value={amount}
+                onChange={(e) => onAmount(e.target.value)}
+                inputMode="decimal"
+                autoComplete="off"
+                autoFocus
+                data-autofocus
+                placeholder="0"
+                aria-invalid={Boolean(errors.amountCents)}
+                className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-gold-line bg-white px-3 font-display text-[34px] font-bold outline-none placeholder:text-muted-ink/50 focus:border-antique-gold num"
+              />
             </span>
-            <span className={`min-h-5 text-[13px] font-bold ${errors.amountCents ? "text-amber-ink" : "text-gold-ink"}`}>
-              {errors.amountCents ?? (lakhs || "Tap the keys, or type on your keyboard")}
+            <span aria-live="polite" className={`min-h-5 text-[13px] font-bold ${errors.amountCents || (amount.trim() && parsed === null) ? "text-amber-ink" : "text-gold-ink"}`}>
+              {errors.amountCents ??
+                (!amount.trim()
+                  ? "Tip: type 50k or 3.5L"
+                  : parsed === null
+                    ? "Type a number, like 150000 or 1.5L"
+                    : (amountWarning(parsed) ?? `= ${amountText}${lakhs ? ` · ${lakhs}` : ""}`))}
             </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Keypad">
-            {KEYS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => press(k)}
-                aria-label={k === "back" ? "Delete last digit" : k === "000" ? "Three zeros" : k}
-                className="min-h-[52px] rounded-2xl bg-sandal text-[22px] font-bold text-ink active:bg-gold-soft"
-              >
-                {k === "back" ? (
-                  <svg className="mx-auto" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6" />
-                  </svg>
-                ) : (
-                  k
-                )}
-              </button>
-            ))}
-          </div>
+          </label>
 
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-extrabold text-muted-ink">Category</span>

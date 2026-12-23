@@ -41,11 +41,3 @@ export const addPaymentSchema = z
 
 export type AddPaymentInput = z.input<typeof addPaymentSchema>;
 
-/** Keypad: press a key on the current rupee digits. Keeps at most 10 digits (under Rs. 10bn). */
-export function pressKey(digits: string, key: string): string {
-  if (key === "back") return digits.slice(0, -1);
-  if (key === "clear") return "";
-  if (!/^(\d|000)$/.test(key)) return digits;
-  const next = (digits + key).replace(/^0+/, "");
-  return next.length > 10 ? digits : next;
-}

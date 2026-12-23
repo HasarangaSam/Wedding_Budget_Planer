@@ -89,7 +89,7 @@ Sinhala/Tamil (later): add `Noto_Serif_Sinhala`, `Noto_Sans_Sinhala`, `Noto_Sans
 | Stat tiles (Paid, Still to pay, Late, Missing proof) | `components/ui/StatTile.tsx` | `tone="green" \| "amber" \| "plain"` |
 | Budget ring | `components/money/BudgetRing.tsx` | SVG circle with `stroke-dasharray`; text inside is real HTML for screen readers |
 | Category card | `components/app/CategoryCard.tsx` | icon, name, `spent / planned`, chunky progress bar, amber when over |
-| Amount keypad | `components/money/AmountKeypad.tsx` | Client Component; digits, 000, delete; shows "12.5 lakhs" helper; on desktop also accepts typing |
+| Amount box | `components/money/AmountField.tsx` (Add expense has its own big version) | Client Component; `inputMode="decimal"`, accepts "50k" / "12.5L", shows "= Rs. 1,250,000 · 12.5 lakhs" underneath. No on-screen keypad (D13) |
 | Chips (category, status, payer, filters) | `components/ui/ChipGroup.tsx` | `role="group"`, buttons with `aria-pressed`; horizontally scrollable on phones |
 | Proof picker | `components/proof/ProofPicker.tsx` | "Take a photo" (`<input type="file" accept="image/*" capture="environment">`) + "Screenshot or PDF" (`accept="image/*,application/pdf"`); thumbnails with × |
 | Proof chip | `components/proof/ProofChip.tsx` | Gold pill with paperclip; amber dashed "Add proof" variant |
@@ -99,7 +99,7 @@ Sinhala/Tamil (later): add `Noto_Serif_Sinhala`, `Noto_Sans_Sinhala`, `Noto_Sans
 | Venue calculator | `app/(app)/w/[id]/venue/VenueCalculator.tsx` | Client Component: plate price, guests slider, "++" switch, live total via `lib/venue.ts` |
 | Mate the elephant | `components/marketing/Mate.tsx` | `next/image` of Step 4 art; used in empty states and celebrations |
 
-**Server vs client:** pages, cards, lists and totals are Server Components. Mark only these as `"use client"`: AmountKeypad, ChipGroup, ProofPicker, VenueCalculator, guest slider, Mark-paid button, segmented toggles, modal.
+**Server vs client:** pages, cards, lists and totals are Server Components. Mark only these as `"use client"`: AmountField, ChipGroup, ProofPicker, VenueCalculator, guest slider, Mark-paid button, segmented toggles, modal.
 
 ---
 
@@ -129,7 +129,7 @@ Prefer intrinsic layouts (`flex-wrap`, `auto-fill`, `min-w-0`) over many breakpo
 ## 5. Motion & delight (keep it light)
 
 - Mark paid: the row's dot fills green, a small gold sparkle, and a toast "Nice one! Only Rs. 100,000 left for Shiran Photography."
-- Save expense: the keypad slides down, success card with Mate.
+- Save expense: the form swaps to the green "Saved!" card.
 - Milestones (100 days to go, budget fully planned): one confetti burst of gold petals (CSS only, ≤ 1.2 s).
 - Respect `prefers-reduced-motion`: no confetti, instant transitions.
 - No animation on numbers that are being read (no counting-up totals).

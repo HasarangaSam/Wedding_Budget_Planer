@@ -21,7 +21,7 @@
 
 - **Home:** "Mark paid" on the *Up next* payments
 - **Budget:** event and family filter chips
-- **Add expense:** the number keypad works, plus category, status (choose "Due later" to see the due date and reminder note), who's paying, **proof attachments** ("Take a photo" / "Screenshot or PDF" add thumbnails; × removes them) and Save
+- **Add expense:** (the board shows an on-screen keypad; the build uses one big amount box instead, see D13) plus category, status (choose "Due later" to see the due date and reminder note), who's paying, **proof attachments** ("Take a photo" / "Screenshot or PDF" add thumbnails; × removes them) and Save
 - **Venue calculator:** type a per-plate price, drag the guest slider, switch "++" on and off, edit the service charge and tax %. The over/under message and the comparison with a second hall update live.
 - **Vendor:** paid instalments show their proof chip. "Mark paid" on the 2nd payment updates the progress bar, then "Add proof" attaches a bank screenshot.
 - **Receipts:** filter by bank transfers, receipts and contracts, and tap a file to see its details
@@ -59,7 +59,7 @@ An elegant Sri Lankan wedding look inspired by the **Kandyan bride**: an ivory O
 | Role | Font | Notes |
 |---|---|---|
 | Display, headings, big money numbers | **Cormorant Garamond** 700 (and italic 600 for accent words) | Elegant wedding-invitation serif. Always `font-variant-numeric: lining-nums` so the numbers line up. |
-| Body, buttons, labels, inputs, keypad | **Plus Jakarta Sans** 400–800 | Clear and friendly at small sizes |
+| Body, buttons, labels, inputs | **Plus Jakarta Sans** 400–800 | Clear and friendly at small sizes |
 
 Both fonts are free on Google Fonts. For Sinhala and Tamil later, pair them with **Noto Serif Sinhala** / **Noto Serif Tamil** for headings and **Noto Sans Sinhala** / **Noto Sans Tamil** for body text.
 
@@ -110,7 +110,7 @@ For the build (Step 3), the matching Tailwind breakpoints are `sm 640`, `md 768`
 | **Onboarding** | One question per screen, a progress bar, and Mate the mascot speaking. Lakh shortcuts (25L, 35L, 50L, 75L, 1 crore). Ends with "Build our budget" → a filled-in dashboard. |
 | **Home** | Budget ring (36% paid), "Left to pay", a warm over-budget nudge with a fix, *Up next* payments with one-tap "Mark paid", who's paying split, milestones, and event cards. |
 | **Budget** | 15 category cards with icon, paid / planned and a progress bar, plus a status chip (x% paid · Fully paid · Booked over plan · Nothing paid yet). Filters by event and by family. |
-| **Add expense** | Keypad first (fastest on a phone), "000" key for quick thousands, lakh read-out, chips instead of dropdowns, and due-date reminders explained inline. |
+| **Add expense** | Amount first: one big box with the phone's number keyboard, "50k" / "3.5L" shortcuts and a live lakh read-out (no on-screen keypad, D13), chips instead of dropdowns, and due-date reminders explained inline. |
 | **Venue calculator** | Per plate × guests, a "++" switch with editable service charge and tax %, the effective price per plate, how many guests fit the plan, and a comparison with a second quote. |
 | **Vendor** | WhatsApp / Call / Email buttons, a contract progress bar, and the payment schedule as a stepper (paid → due → upcoming) with reminders shown. |
 | **Payments** | Summary tiles (late · next 30 days · still to pay · missing proof · paid), a month-grouped timeline with late items in amber, and a calendar view. |
