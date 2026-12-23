@@ -18,6 +18,7 @@ export function ProofPicker({
   initial = [],
   onChange,
   compact,
+  hideList,
 }: {
   weddingId: string;
   paymentId?: string;
@@ -25,6 +26,8 @@ export function ProofPicker({
   initial?: Uploaded[];
   onChange?: (files: Uploaded[]) => void;
   compact?: boolean;
+  /** The Receipts page shows new files in its own grid instead. */
+  hideList?: boolean;
 }) {
   const [files, setFiles] = useState<Item[]>(initial);
   const [busy, setBusy] = useState(0);
@@ -40,7 +43,7 @@ export function ProofPicker({
   async function add(list: FileList | null) {
     if (!list?.length) return;
     setError(null);
-    const room = MAX_PER_PAYMENT - files.length;
+    const room = hideList ? MAX_PER_PAYMENT : MAX_PER_PAYMENT - files.length;
     const chosen = Array.from(list).slice(0, room);
     if (list.length > room) setError(`Up to ${MAX_PER_PAYMENT} files per payment.`);
     let current = files;
@@ -72,7 +75,7 @@ export function ProofPicker({
   }
 
   const btn = "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gold-deep bg-white px-3 text-sm font-bold text-ink disabled:opacity-50";
-  const full = files.length >= MAX_PER_PAYMENT;
+  const full = !hideList && files.length >= MAX_PER_PAYMENT;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -111,7 +114,7 @@ export function ProofPicker({
           {error}
         </span>
       )}
-      {files.length > 0 && (
+      {files.length > 0 && !hideList && (
         <ul className="flex flex-col gap-2">
           {files.map((f) => (
             <li key={f.id} className="flex items-center gap-3 rounded-2xl bg-ivory p-2">
