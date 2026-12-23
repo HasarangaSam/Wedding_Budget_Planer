@@ -133,7 +133,6 @@ mangalamate/
 │   ├── actions/                      # Server Actions (mutations)
 │   ├── permissions.ts                # requireMember(), role checks
 │   ├── money.ts                      # parseAmount("12.5L"), formatLKR(), lakhs
-│   ├── venue.ts                      # Per-plate ++ calculator
 │   ├── budget-templates.ts           # Default splits per wedding style
 │   ├── dates.ts                      # Asia/Colombo helpers
 │   ├── reminders/                    # Planner, sender, tokens (see 04-email-reminders.md)
@@ -189,4 +188,5 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D12 | No "Continue with Google" | Personal app: email + password is enough, and it saves setting up a Google Cloud OAuth client | Many users ask for it → add Better Auth's Google provider back (a few lines in `lib/auth.ts` plus a button) |
 | D14 | Upload signing as Server Actions (`startUpload`, `finishUpload`), not `/api/files/sign` and `/complete` routes | Same checks, less code: actions get the session and typed inputs for free. Only the image redirect needs a real URL, so only `/api/files/[fileId]` is a route | A native app or third party needs to upload → add routes |
 | D13 | No on-screen number keypad in Add expense | The phone's own number keyboard (`inputMode="decimal"`) does the job, the form is shorter, and typing "50k" / "3.5L" works everywhere | Couples find typing amounts slow → bring back a keypad component |
+| D15 | No venue calculator or venue quotes (removed in Phase 3) | The app's core is tracking wedding expenses. A per-plate "++" calculator and quote comparison is extra planning that the couple doesn't need; the hotel bill is added like any other expense under Venue & food | Couples keep asking how much a "++" quote really costs → add a small "++" helper on the Venue & food page, not a whole screen |
 | D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |

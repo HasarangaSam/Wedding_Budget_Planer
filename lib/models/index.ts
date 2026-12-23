@@ -6,6 +6,5 @@ export * from "./category";
 export * from "./vendor";
 export * from "./payment";
 export * from "./attachment";
-export * from "./venue-quote";
 export * from "./activity";
 export * from "./email-log";

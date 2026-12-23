@@ -12,7 +12,10 @@ export function PaymentRow({
   payer,
   weddingId,
   canEdit,
+  extra,
 }: {
+  /** An extra action at the end of the row (e.g. "Untag" on an event page). */
+  extra?: React.ReactNode;
   p: PlainPayment;
   title: string;
   payer: string;
@@ -76,6 +79,7 @@ export function PaymentRow({
           </div>
         )
       )}
+      {extra}
     </li>
   );
 }

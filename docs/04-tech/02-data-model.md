@@ -17,7 +17,6 @@ erDiagram
   WEDDING ||--o{ VENDOR : books
   WEDDING ||--o{ PAYMENT : tracks
   WEDDING ||--o{ ATTACHMENT : stores
-  WEDDING ||--o{ VENUE_QUOTE : compares
   WEDDING ||--o{ GIFT : receives
   WEDDING ||--o{ CHECKLIST_ITEM : plans
   WEDDING ||--o{ ACTIVITY : logs
@@ -75,7 +74,6 @@ App data links to a user with `userId` (the Better Auth user id, stored as a str
     { key: "groom", label: "Groom's family", color: "antique-gold" },
     { key: "couple", label: "The couple", color: "betel-green" }
   ],
-  taxDefaults: { serviceChargePct: 10, taxPct: 18 },   // "++" rates, editable
   createdBy: "userId",
   archivedAt?: Date,
   createdAt, updatedAt
@@ -228,22 +226,9 @@ Indexes: `{ weddingId: 1, createdAt: -1 }`; `{ paymentId: 1 }`; `{ weddingId: 1,
 
 Path rule: `public_id = mangalamate/w/<weddingId>/a/<random>`. The **server** chooses the `public_id` and signs it, so a member of one wedding can never upload into another wedding's folder. When Cloudinary returns, the server verifies the response signature and that the `public_id` matches what it signed before saving the row. Index: `{ "cloudinary.publicId": 1 }` unique.
 
-### 3.9 `venueQuotes`
+### 3.9 `venueQuotes` (removed, D15)
 
-```ts
-{
-  _id, weddingId, eventId?,
-  hotelName: "Lotus Grand Hotel",
-  menuName?: "Menu B",
-  platePriceCents: 520000,
-  guests: 320,
-  pricing: "plus-plus" | "nett",
-  serviceChargePct: 10, taxPct: 18,   // copied from wedding defaults, editable per quote
-  extras: [{ label: "Corkage", cents: 0 }, { label: "Dance floor", cents: 2500000 }],
-  chosen: false
-}
-```
-Totals are calculated by `lib/venue.ts`, never stored.
+The venue calculator was dropped, so there is no quotes collection. Each event keeps `venue { name, city }` and `guestCount`.
 
 ### 3.10 `gifts` (V1)
 

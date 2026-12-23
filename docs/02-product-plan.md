@@ -92,12 +92,9 @@ Bottom sheet, three taps for the common case:
 - **Proof:** "Take a photo" (opens the phone camera) or "Screenshot or PDF" (bank app screenshot, e-receipt), with thumbnails you can remove (MVP)
 - Optional: vendor, note
 
-### 4.5 Per-plate venue calculator (MVP, the Sri Lankan killer feature)
+### 4.5 Per-plate venue calculator (removed, D15)
 
-- Inputs: price per plate, guest count, **"++" toggle** (service charge % and tax % fields, editable, with sensible defaults the couple confirms against their quote), extras (corkage, décor package, room)
-- Output: total, with the breakdown in plain words
-- **Guest slider what-if:** drag the guest count and watch the total and the overall budget change live. "50 fewer guests saves Rs. 650,000."
-- **Compare quotes** side by side: Hotel A nett vs Hotel B ++ (V1)
+Dropped in Phase 3: the app is about tracking expenses, not comparing hotel quotes. The hotel bill is added like any other expense under **Venue & food**, and each event keeps its own venue name and guest count.
 
 ### 4.6 Vendors and payment schedules (MVP)
 
@@ -174,7 +171,6 @@ App (signed in, mobile bottom nav / desktop sidebar)
 ├── /onboarding           5-step wizard
 ├── /home                 Dashboard
 ├── /budget               Category cards → /budget/[categoryId]
-├── /venue                Per-plate calculator + guest slider
 ├── /vendors              Vendor cards → /vendors/[vendorId] (payment schedule)
 ├── /payments             Timeline + calendar
 ├── /receipts             Receipts & proof gallery, missing-proof list
@@ -184,13 +180,13 @@ App (signed in, mobile bottom nav / desktop sidebar)
 └── /settings             Wedding details, members, reminders, export, delete data
 ```
 
-**Navigation (one responsive web app, no separate mobile app):** a header with the logo, a **"+ Add"** button that is always visible, and the couple's avatars. Under it is a row of section tabs (Home · Budget · Venue · Vendors · Payments · Events · Settings) that scrolls sideways on a phone. The same layout works at every screen size. See [03-design.md](03-design.md).
+**Navigation (one responsive web app, no separate mobile app):** a header with the logo, a **"+ Add"** button that is always visible, and the couple's avatars. Under it is a row of section tabs (Home · Budget · Vendors · Payments · Receipts · Events · Settings) that scrolls sideways on a phone. The same layout works at every screen size. See [03-design.md](03-design.md).
 
 ### Key user flows
 
 1. **First visit:** Landing → Sign up → Wizard (about 90 seconds) → Dashboard already filled in
 2. **Paid the photographer an advance:** tap + → type 50000 → Photography → Advance paid → Save (about 5 seconds)
-3. **Hotel quote arrives:** Venue → enter Rs. 6,500 per plate, 350 guests, ++ on → see the total → "Use this quote" updates the budget
+3. **Homecoming deposit:** Events → Homecoming → "+ Add expense" → the payment is tagged to the homecoming and its total updates
 4. **Reminder email:** "Balance due in 7 days" → tap "Mark as paid" in the email → opens the app on that payment → one tap → confetti
 
 ---

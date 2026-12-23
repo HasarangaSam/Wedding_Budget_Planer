@@ -9,7 +9,6 @@ import { Logo } from "@/components/kandyan/Logo";
 const TABS = [
   { segment: null, href: "", label: "Home" },
   { segment: "budget", href: "/budget", label: "Budget" },
-  { segment: "venue", href: "/venue", label: "Venue" },
   { segment: "vendors", href: "/vendors", label: "Vendors" },
   { segment: "payments", href: "/payments", label: "Payments" },
   { segment: "receipts", href: "/receipts", label: "Receipts" },

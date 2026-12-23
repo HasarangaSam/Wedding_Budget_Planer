@@ -21,17 +21,21 @@ type Props = {
   initialCategoryId?: string;
   /** Opened from a vendor page: the payment belongs to this vendor. */
   initialVendor?: { id: string; name: string };
+  /** Wedding events (engagement, Poruwa, homecoming…) the payment can be tagged to. */
+  events?: { id: string; title: string }[];
+  initialEventId?: string;
   /** In the pop-up, "close" goes back to the page underneath. */
   inModal?: boolean;
 };
 
 /** Add an expense: amount, category, status, who's paying. Mobile first. */
-export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, initialVendor, inModal }: Props) {
+export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, initialVendor, events = [], initialEventId, inModal }: Props) {
   const router = useRouter();
   const today = toInputDate(localDate());
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(initialCategoryId ?? "");
   const [vendor, setVendor] = useState(initialVendor);
+  const [eventId, setEventId] = useState(initialEventId ?? "");
   const [status, setStatus] = useState<AddStatus>("paid");
   const [paidOn, setPaidOn] = useState(today);
   const [dueOn, setDueOn] = useState(toInputDate(addDays(localDate(), 30)));
@@ -63,6 +67,7 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
       const res = await addPayment(weddingId, {
         categoryId,
         vendorId: vendor?.id,
+        eventId: eventId || undefined,
         amountCents: cents,
         status,
         date: status === "due" ? dueOn : paidOn,
@@ -206,6 +211,19 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
             </ChipRow>
             {errors.categoryId && <span className="text-sm font-bold text-amber-ink">{errors.categoryId}</span>}
           </div>
+
+          {events.length > 1 && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[13px] font-extrabold text-muted-ink">For which event? (optional)</span>
+              <ChipRow label="Event" scroll>
+                {events.map((e) => (
+                  <Chip key={e.id} size="sm" tone="green" pressed={e.id === eventId} onClick={() => setEventId(e.id === eventId ? "" : e.id)}>
+                    {e.title}
+                  </Chip>
+                ))}
+              </ChipRow>
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-extrabold text-muted-ink">Status</span>

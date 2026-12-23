@@ -1,6 +1,6 @@
 # 04.3 · Auth, Permissions, Server Actions & Business Logic
 
-> How people sign in, who can do what, how data changes, and the Sri Lankan money logic (lakhs, "++", payers).
+> How people sign in, who can do what, how data changes, and the Sri Lankan money logic (lakhs, payers).
 
 ---
 
@@ -111,7 +111,7 @@ export const config = { matcher: ["/onboarding", "/w/:path*"] };
 | See budget, payments, receipts | ✅ | ✅ | ✅ |
 | Add / edit expenses, mark paid, upload proof | ✅ | ✅ | — |
 | Add / edit vendors, events, categories, plan amounts | ✅ | ✅ | — |
-| Change total budget, payers, "++" rates | ✅ | ✅ | — |
+| Change total budget, payers | ✅ | ✅ | — |
 | Invite or remove people, change roles | ✅ | — | — |
 | Export, delete wedding | ✅ | — | — |
 | Own email reminder settings | ✅ | ✅ | ✅ |
@@ -180,10 +180,9 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 | Payments | `addPayment`, `updatePayment`, `markPaid`, `markPlanned`, `deletePayment`, `restorePayment`, `snoozePayment` |
 | Vendors | `addVendor` (with optional schedule: advance + instalments + balance → creates planned payments), `updateVendor`, `deleteVendor` |
 | Proof | `linkAttachment`, `unlinkAttachment`, `setAttachmentKind`, `deleteAttachment` |
-| Venue | `saveVenueQuote`, `chooseVenueQuote` (updates the Venue category plan if the couple agrees) |
-| Events | `addEvent`, `updateEvent`, `deleteEvent` |
+| Events | `addEvent`, `updateEvent` (moving the wedding day also moves the wedding date), `deleteEvent` (not the wedding day; its payments stay, untagged), `tagPayment`. `addPayment` takes an optional `eventId`, checked against the wedding |
 | Sharing | `createInvite`, `revokeInvite`, `acceptInvite`, `changeRole`, `removeMember` |
-| Settings | `updateReminderPrefs`, `updatePayers`, `updateTaxDefaults` |
+| Settings | `updateReminderPrefs`, `updatePayers` |
 
 ---
 
@@ -305,26 +304,9 @@ Display uses **international grouping** (`1,250,000`) as in the design, with "12
 
 Guard rails: reject zero and negative values; warn (don't block) above Rs. 50,000,000 ("Did you mean…?").
 
-### 6.2 Venue "++" calculator: `lib/venue.ts`
+### 6.2 Venue "++" calculator (removed, D15)
 
-Hotels quote "Rs. 5,200 ++" = plus service charge, plus taxes on top.
-
-```ts
-export function venueTotal(q: { platePriceCents: number; guests: number; pricing: "plus-plus" | "nett";
-                               serviceChargePct: number; taxPct: number; extrasCents?: number }) {
-  const base = q.platePriceCents * q.guests;
-  const total = q.pricing === "nett"
-    ? base
-    : Math.round(base * (1 + q.serviceChargePct / 100) * (1 + q.taxPct / 100));
-  return { baseCents: base, totalCents: total + (q.extrasCents ?? 0), perGuestCents: Math.round(total / q.guests) };
-}
-
-export function guestsThatFit(budgetCents: number, q: Omit<Parameters<typeof venueTotal>[0], "guests">): number
-```
-
-Test case from the design: 5,200 × 320 at 10% + 18% → **Rs. 2,159,872**; with a Rs. 2,000,000 plan → **296 guests fit**.
-
-> **Tax rates change.** Service charge, VAT and SSCL rates in Sri Lanka have changed several times. Defaults (10% / 18%) live in one place (`wedding.taxDefaults`), are editable per quote, and the UI says "Check the rates on your hotel's quote". Some hotels apply tax on base + service charge (compounded, as above); others apply both to the base. Offer a "How does your hotel calculate?" toggle in V1 if couples report differences.
+Dropped in Phase 3 to keep the app focused on tracking expenses. A hotel bill is entered like any other expense under Venue & food.
 
 ### 6.3 Budget templates: `lib/budget-templates.ts`
 

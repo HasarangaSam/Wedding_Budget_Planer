@@ -12,7 +12,7 @@
 | Area | Frames | Notes |
 |---|---|---|
 | **Landing page** | Desktop (1280 px) and the same page on a phone (390 px) | Hero, "Thinks the Sri Lankan way" strip, 6 feature cards, guest-slider demo, how it works, reminders, final call to action, footer |
-| **Web app, desktop** | 8 pages | Onboarding · Home dashboard · Budget cards · Add expense · Venue calculator · Vendor & payment schedule · Payments timeline · Receipts & proof |
+| **Web app, desktop** | 8 pages | Onboarding · Home dashboard · Budget cards · Add expense · Venue calculator (board only, D15) · Vendor & payment schedule · Payments timeline · Receipts & proof |
 | **Web app, phone** | The same 8 pages at 390 px | These are the **same page files** shown in a narrow box, which proves each page reflows rather than being a separate design |
 | **Component** | App header | Shared by every app page |
 | **Email** | Payment reminder | Sent 7 days before a due date |
@@ -22,7 +22,7 @@
 - **Home:** "Mark paid" on the *Up next* payments
 - **Budget:** event and family filter chips
 - **Add expense:** (the board shows an on-screen keypad; the build uses one big amount box instead, see D13) plus category, status (choose "Due later" to see the due date and reminder note), who's paying, **proof attachments** ("Take a photo" / "Screenshot or PDF" add thumbnails; × removes them) and Save
-- **Venue calculator:** type a per-plate price, drag the guest slider, switch "++" on and off, edit the service charge and tax %. The over/under message and the comparison with a second hall update live.
+- **Venue calculator:** on the board only. Removed from the app in Phase 3 (D15): the app tracks expenses rather than comparing hotel quotes.
 - **Vendor:** paid instalments show their proof chip. "Mark paid" on the 2nd payment updates the progress bar, then "Add proof" attaches a bank screenshot.
 - **Receipts:** filter by bank transfers, receipts and contracts, and tap a file to see its details
 - **Payments:** switch between Timeline and Calendar, and mark payments paid
@@ -115,7 +115,7 @@ For the build (Step 3), the matching Tailwind breakpoints are `sm 640`, `md 768`
 | **Home** | Budget ring (36% paid), "Left to pay", a warm over-budget nudge with a fix, *Up next* payments with one-tap "Mark paid", who's paying split, milestones, and event cards. |
 | **Budget** | 15 category cards with icon, paid / planned and a progress bar, plus a status chip (x% paid · Fully paid · Booked over plan · Nothing paid yet). Filters by event and by family. |
 | **Add expense** | Amount first: one big box with the phone's number keyboard, "50k" / "3.5L" shortcuts and a live lakh read-out (no on-screen keypad, D13), chips instead of dropdowns, and due-date reminders explained inline. |
-| **Venue calculator** | Per plate × guests, a "++" switch with editable service charge and tax %, the effective price per plate, how many guests fit the plan, and a comparison with a second quote. |
+| **Venue calculator** | *Not built (D15).* The board shows a per-plate "++" calculator; the app dropped it to stay focused on expense tracking. |
 | **Vendor** | WhatsApp / Call / Email buttons, a contract progress bar, and the payment schedule as a stepper (paid → due → upcoming) with reminders shown. |
 | **Payments** | Summary tiles (late · next 30 days · still to pay · missing proof · paid), a month-grouped timeline with late items in amber, and a calendar view. |
 | **Receipts & proof** | Upload area (camera on phones, drag-and-drop on desktop), a "paid but missing proof" list, filter chips, a thumbnail gallery (bank-transfer, receipt and PDF styles) and a viewer panel with payment, amount, date, payer, uploader, download and replace. On a phone the viewer stacks under the gallery. |

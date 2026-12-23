@@ -74,7 +74,7 @@ flowchart LR
 ```
 
 - **Branches:** `main` is always deployable. Work on `feat/…`, `fix/…`, `docs/…`. Small PRs (under ~400 lines).
-- **Commits:** Conventional Commits: `feat(payments): mark paid from timeline`, `fix(venue): round ++ total`.
+- **Commits:** Conventional Commits: `feat(payments): mark paid from timeline`, `fix(events): keep payments when an event is removed`.
 - **PR template:** what changed, screenshots (phone + desktop), how to test, checklist from the UI definition of done.
 - **Preview deployments:** every PR gets a Vercel preview URL. Previews use a separate Atlas database (`mangalamate_preview`) and `EMAIL_DRY_RUN=true`. **Never** point previews at production data.
 - **Show the couple early:** share preview links with Nimali & Kasun's real counterparts after each phase and note their feedback in `docs/feedback.md`.
@@ -94,7 +94,7 @@ flowchart LR
 
 | Layer | Tool | What | Must-have tests |
 |---|---|---|---|
-| Logic | Vitest | `lib/money`, `lib/venue`, `lib/budget-templates`, `lib/payers`, `lib/dates`, `lib/reminders/plan` | lakh parsing table; ++ example (Rs. 2,159,872 / 296 guests); template rounds to exact total; shared split; reminder offsets & dedupe |
+| Logic | Vitest | `lib/money`, `lib/budget-templates`, `lib/payers`, `lib/dates`, `lib/reminders/plan` | lakh parsing table; template rounds to exact total; shared split; reminder offsets & dedupe |
 | Permissions | Vitest + in-memory Mongo (`mongodb-memory-server`) | Every Server Action as owner / editor / viewer / stranger | Viewer can't write; stranger gets not-found |
 | Components | Vitest + Testing Library | AmountField, Chip, ProofPicker | Lakh read-out; chip `aria-pressed` |
 | End-to-end | Playwright, projects **"phone" (390×844, WebKit)** and **"desktop" (1280×800, Chromium)**. `pnpm test:e2e` builds the app and runs it on port 3100 against a throwaway local `mangalamate_e2e` database (wiped at the start of each run) | Real flows from a fresh account | Register → onboarding → add expense → due later → mark paid → full-page Add (done). Later: proof photo → Receipts; venue calculator; invite + accept as editor. One sign-up per device per run (sign-up is rate limited) |
@@ -159,10 +159,15 @@ Notes from Phase 2:
 - The new one-line logo (`design/brand/logo-horizontal-original.webp`) is in the header, the welcome page and the sign-in pages; the tab and home-screen icons use its first letter "ම".
 - Motion layer added (05-ui-build-guide.md §5): page changes, card cascades, logo sheen, Mate float, ring and bars, pop-up, petals on success. Off with reduced motion.
 
-### Phase 3: Venue & events (≈ 1 week)
-- [ ] `lib/venue` + tests; Venue calculator with ++ toggle, guest slider, "guests that fit"
-- [ ] Compare quotes; choose a quote → update the venue plan
-- [ ] Events page (engagement, Poruwa, homecoming…), tag payments to events
+### Phase 3: Events (≈ 1 week)
+- [x] ~~Venue calculator and quote comparison~~: built, then removed (D15). The app's core is expense tracking
+- [x] Events page (engagement, Poruwa, homecoming…): cards with date, time, venue, guests, days to go and tagged totals; add / edit / remove events
+- [x] Tag payments to events: "For which event?" chips in Add expense (`?event=` preselects), tag and untag from the event page
+
+Notes from the build:
+- The wedding-day event can't be removed; changing its date also moves the wedding date (and the countdown).
+- Removing any other event keeps its payments, just without the tag.
+- Home event cards now open the event page.
 
 ### Phase 4: Reminders & sharing (≈ 2 weeks)
 - [ ] `emailLog`, planner + tests, sender with idempotency, cron routes
@@ -171,10 +176,10 @@ Notes from Phase 2:
 - [ ] Invites (owner), roles, member list, per-person reminder settings
 
 ### Phase 5: Landing, polish & launch (≈ 1–2 weeks)
-- [ ] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); guest-slider demo; "Made for Sri Lankan weddings" (lakhs, ++ prices, Poruwa, homecoming); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers
+- [ ] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); "Made for Sri Lankan weddings" (lakhs, Poruwa, homecoming, both families); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers
 - [ ] Animated "how it works" on the landing page (add an expense → see the ring fill → get a reminder → snap a receipt). Three.js or a lighter option, chosen then; it must stay fast on phones and respect reduced motion
 - [ ] Empty / loading / error states with Mate; celebrations
-- [ ] Settings: wedding details, payers, ++ defaults, delete wedding, export CSV
+- [ ] Settings: wedding details, payers, delete wedding, export CSV
 - [ ] Privacy policy & terms (receipts are financial data: say who can see them and how long they're kept)
 - [ ] Accessibility pass, Lighthouse mobile ≥ 90, real-phone testing (Android Chrome + iPhone Safari)
 - [ ] **Launch checklist** (§7)

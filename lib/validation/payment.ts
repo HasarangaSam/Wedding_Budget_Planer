@@ -20,6 +20,7 @@ export const addPaymentSchema = z
   .object({
     categoryId: z.string().regex(/^[a-f0-9]{24}$/, "Pick a category."),
     vendorId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
+    eventId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
     amountCents: z
       .number({ message: "Type the amount." })
       .int()

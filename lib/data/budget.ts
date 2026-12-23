@@ -60,6 +60,7 @@ export const getBudgetData = cache(async (weddingId: string) => {
       startTime: e.startTime ?? null,
       city: e.venue?.city ?? null,
       venueName: e.venue?.name ?? null,
+      guestCount: e.guestCount ?? null,
     })),
   };
 });
@@ -72,6 +73,7 @@ export async function getAddExpenseData(
   side: string | null | undefined,
   category?: string | string[],
   vendor?: string | string[],
+  event?: string | string[],
 ) {
   const data = await getBudgetData(weddingId);
   if (!data) return null;
@@ -96,5 +98,7 @@ export async function getAddExpenseData(
       payers[0]?.key ??
       "couple",
     initialCategoryId: data.categories.some((c) => c.id === pick) ? pick : undefined,
+    events: data.events.map((e) => ({ id: e.id, title: e.title })),
+    initialEventId: data.events.some((e) => e.id === event) ? (event as string) : undefined,
   };
 }

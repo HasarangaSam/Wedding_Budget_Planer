@@ -210,9 +210,10 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
               const amount = eventTotals.get(e.id);
               const detail = [formatDate(e.date), e.startTime && main ? `Poruwa at ${e.startTime}` : e.city].filter(Boolean).join(" · ");
               return (
-                <div
+                <Link
                   key={e.id}
-                  className={`flex flex-col gap-1.5 rounded-tile px-5 py-[18px] ${main ? "bg-kandyan-red text-white" : "border border-gold-line bg-white shadow-gold"}`}
+                  href={`/w/${weddingId}/events/${e.id}`}
+                  className={`lift flex flex-col gap-1.5 rounded-tile px-5 py-[18px] no-underline ${main ? "bg-kandyan-red text-white" : "border border-gold-line bg-white text-ink shadow-gold"}`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <b>{e.title}</b>
@@ -226,7 +227,7 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
                   </span>
                   {amount ? <span className="font-display text-2xl font-bold num">{formatLKR(amount)}</span> : null}
                   <span className={`text-[13px] ${main ? "text-white/85" : "text-muted-ink"}`}>{detail}</span>
-                </div>
+                </Link>
               );
             })}
           </div>

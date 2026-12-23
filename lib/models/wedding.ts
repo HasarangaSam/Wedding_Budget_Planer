@@ -30,10 +30,6 @@ const WeddingSchema = new Schema(
     totalBudgetCents: { type: Number, required: true, min: 0, validate: Number.isInteger },
     guestEstimate: { type: Number, min: 0 },
     payers: { type: [PayerSchema], default: [] },
-    taxDefaults: {
-      serviceChargePct: { type: Number, default: 10 },
-      taxPct: { type: Number, default: 18 },
-    },
     reminderOffsets: { type: [Number], default: [7, 1] },
     createdBy: { type: String, required: true },
     archivedAt: Date,

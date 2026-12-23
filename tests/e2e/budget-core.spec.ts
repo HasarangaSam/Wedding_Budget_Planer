@@ -142,4 +142,45 @@ test("register, set up the wedding, add expenses, mark one paid", async ({ page 
   // The home feed shows what happened.
   await open(page, home);
   await expect(page.getByRole("region", { name: "Recent activity" })).toContainText("Nimali added a vendor: Test Photography");
+
+  // Phase 3. Add a pre-shoot event, add an expense for it, tag an older payment, then remove the event.
+  await open(page, `${home}/events`);
+  await expect(page.getByRole("link", { name: /Wedding day/ })).toBeVisible();
+  await page.getByRole("link", { name: "+ Add an event" }).click();
+  await page.getByRole("button", { name: "Pre-shoot", exact: true }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("Pre-shoot");
+  await page.getByLabel("Date").fill(inDays(30));
+  await page.getByLabel("Guests (optional)").fill("12");
+  await page.getByRole("button", { name: "Add event" }).click();
+  await expect(page.getByRole("heading", { name: "Pre-shoot", level: 1 })).toBeVisible();
+  await expect(page.getByText("30 days to go")).toBeVisible();
+
+  // "+ Add expense" on the event page picks the event for you.
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "+ Add expense" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add an expense" });
+  await expect(dialog.getByRole("group", { name: "Event" }).getByRole("button", { name: "Pre-shoot" })).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByPlaceholder("0").fill("30k");
+  await dialog.getByRole("button", { name: "Photography & video", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save expense" }).click();
+  await expect(dialog.getByText("Saved!")).toBeVisible();
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(dialog).toBeHidden();
+  const forEvent = page.getByRole("region", { name: "Payments for this event" });
+  await expect(forEvent).toContainText("Rs. 30,000");
+
+  // Tag the earlier Cake & kavili payment to the pre-shoot too.
+  await page.getByText("Tag other payments").click();
+  await page.getByRole("button", { name: /^Tag to Pre-shoot: Cake & kavili/ }).click();
+  await expect(forEvent).toContainText("Cake & kavili");
+  await expect(page.getByRole("region", { name: "Event", exact: true })).toContainText("Rs. 55,000");
+
+  // Removing the event keeps its payments; the wedding day can't be removed.
+  await page.getByRole("button", { name: "Remove event" }).click();
+  await page.getByRole("button", { name: "Yes, remove" }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await expect(page.getByRole("link", { name: /Pre-shoot/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /Wedding day/ }).click();
+  await expect(page.getByRole("heading", { name: /Wedding day/, level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove event" })).toHaveCount(0);
 });

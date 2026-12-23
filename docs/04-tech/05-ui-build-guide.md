@@ -96,7 +96,6 @@ Sinhala/Tamil (later): add `Noto_Serif_Sinhala`, `Noto_Sans_Sinhala`, `Noto_Sans
 | Receipts gallery + viewer | `components/proof/ReceiptGallery.tsx`, `ReceiptViewer.tsx` | Grid `repeat(auto-fill, minmax(150px, 1fr))`; viewer is a side panel on desktop, a full-screen sheet on phones |
 | Vendor payment stepper | `components/app/VendorStepper.tsx` | Vertical dots: paid (green ✓), due (red ring), later (grey) |
 | Payment row | `components/app/PaymentRow.tsx` | Wraps on narrow screens; "Mark paid" button with optimistic update |
-| Venue calculator | `app/(app)/w/[id]/venue/VenueCalculator.tsx` | Client Component: plate price, guests slider, "++" switch, live total via `lib/venue.ts` |
 | Mate the elephant | `components/marketing/Mate.tsx` | `next/image` of Step 4 art; used in empty states and celebrations |
 
 **Server vs client:** pages, cards, lists and totals are Server Components. Mark only these as `"use client"`: AmountField, ChipGroup, ProofPicker, VenueCalculator, guest slider, Mark-paid button, segmented toggles, modal.

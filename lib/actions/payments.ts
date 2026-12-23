@@ -4,7 +4,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { connectDb } from "@/lib/db";
-import { Category, Payment, Vendor, Wedding } from "@/lib/models";
+import { Category, Payment, Vendor, Wedding, WeddingEvent } from "@/lib/models";
 import { logActivity, paymentLabel } from "@/lib/activity";
 import { linkUploads } from "@/lib/attachments";
 import { SHARED, splitEqually } from "@/lib/budget";
@@ -43,6 +43,7 @@ export async function addPayment(
   await connectDb();
   const vendor = v.vendorId ? await Vendor.findOne({ _id: v.vendorId, weddingId, deletedAt: null }).select("name categoryId").lean() : null;
   if (v.vendorId && !vendor) return { ok: false, error: "We couldn't find that vendor." };
+  if (v.eventId && !(await WeddingEvent.exists({ _id: v.eventId, weddingId }))) return { ok: false, error: "We couldn't find that event." };
   const categoryId = vendor ? vendor.categoryId.toString() : v.categoryId; // a vendor's payments stay in its category
   const [wedding, category] = await Promise.all([
     Wedding.findById(weddingId).select("payers").lean(),
@@ -59,6 +60,7 @@ export async function addPayment(
     weddingId,
     categoryId,
     vendorId: vendor?._id,
+    eventId: v.eventId,
     label: v.label || DEFAULT_LABEL[v.status],
     amountCents: v.amountCents,
     status: paid ? "paid" : "planned",
