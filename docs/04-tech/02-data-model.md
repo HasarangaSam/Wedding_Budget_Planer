@@ -200,7 +200,7 @@ Validation (Zod and Mongoose both):
 
 ### 3.8 `attachments` (receipts & proof)
 
-The file lives in **Vercel Blob (private store)**; MongoDB keeps only the details.
+The file lives in **Cloudinary as an authenticated (private) asset**; MongoDB keeps only the details.
 
 ```ts
 {
@@ -208,8 +208,15 @@ The file lives in **Vercel Blob (private store)**; MongoDB keeps only the detail
   paymentId?: ObjectId,         // null while uploaded but not yet linked
   vendorId?: ObjectId,          // contracts can belong to a vendor, not one payment
   kind: "bank-transfer" | "receipt" | "contract" | "other",
-  blobPathname: "w/665f…/a/9f2c…-bank-transfer.webp",   // never a public URL
-  contentType: "image/webp" | "image/jpeg" | "image/png" | "application/pdf",
+  cloudinary: {
+    publicId: "mangalamate/w/665f…/a/9f2c…",   // never store or log a delivery URL
+    resourceType: "image",      // PDFs are "image" in Cloudinary too
+    type: "authenticated",
+    format: "jpg" | "png" | "webp" | "heic" | "pdf",
+    version: 1798000000,
+    pages?: 2                   // PDFs
+  },
+  contentType: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "application/pdf",
   sizeBytes: 412331,
   width?: 1600, height?: 2133,
   originalName: "IMG_2041.jpg",
@@ -219,7 +226,7 @@ The file lives in **Vercel Blob (private store)**; MongoDB keeps only the detail
 ```
 Indexes: `{ weddingId: 1, createdAt: -1 }`; `{ paymentId: 1 }`; `{ weddingId: 1, kind: 1 }`.
 
-Path rule: `w/<weddingId>/a/<random>-<safe-name>`. The upload route checks membership **and** that the pathname starts with that wedding's prefix.
+Path rule: `public_id = mangalamate/w/<weddingId>/a/<random>`. The **server** chooses the `public_id` and signs it, so a member of one wedding can never upload into another wedding's folder. When Cloudinary returns, the server verifies the response signature and that the `public_id` matches what it signed before saving the row. Index: `{ "cloudinary.publicId": 1 }` unique.
 
 ### 3.9 `venueQuotes`
 
@@ -372,6 +379,6 @@ export const Payment = models.Payment ?? model("Payment", PaymentSchema);
 ## 8. Backups & privacy
 
 - Atlas: daily snapshots kept for 7 days (M10+), or a weekly `mongodump` to private storage while on the free M0 tier.
-- **"Delete my wedding"** (Settings) removes every document with that `weddingId` plus every blob under `w/<weddingId>/`, then emails the owner a confirmation.
+- **"Delete my wedding"** (Settings) removes every document with that `weddingId` plus every Cloudinary asset under `mangalamate/w/<weddingId>/` (Admin API `delete_resources_by_prefix` with `type: "authenticated"`), then emails the owner a confirmation.
 - **Export** gives the couple all their data as CSV/PDF plus a ZIP of their receipts, so they own their records.
 - Store no bank account numbers or card numbers. A free-text `reference` field is enough.

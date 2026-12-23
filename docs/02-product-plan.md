@@ -114,7 +114,7 @@ Two families paying means everyone wants to *see* what was paid. Every payment c
 - **Where:** in Add expense, on each instalment of a vendor's payment schedule ("Add proof" appears on paid instalments without proof), and on the Receipts page.
 - **Receipts page:** a gallery filtered by bank transfers, receipts and contracts, a viewer showing amount, date, who paid and who uploaded, plus download and replace.
 - **Missing proof nudge:** "3 paid payments have no proof yet", shown on Receipts and Payments, and in the weekly digest email.
-- **Private:** files are only visible to members of that wedding and are served through short-lived signed links, never public URLs.
+- **Private:** files are stored in Cloudinary as private (authenticated) files. Only members of that wedding can open them: the app checks membership, then hands out a signed link. Never public URLs.
 - **Later:** read the amount from the photo automatically and check that it matches the payment.
 
 ### 4.7 Payments timeline (MVP)

@@ -11,7 +11,8 @@
 | Node.js 22 LTS + pnpm (`corepack enable`) | Run the app | — |
 | Git + GitHub repo (private) | Code, PRs, CI | ✅ |
 | MongoDB Atlas | Database. Create an M0 cluster in **Mumbai (ap-south-1)**, a DB user, and allow Vercel's IPs (or 0.0.0.0/0 with a strong password at first) | ✅ |
-| Vercel | Hosting, cron, Blob storage. Set the function region to **bom1 (Mumbai)** | ✅ Hobby to start |
+| Vercel | Hosting and cron. Set the function region to **bom1 (Mumbai)** | ✅ Hobby to start |
+| Cloudinary | Receipt & proof storage, thumbnails. Create **two product environments** (dev and production); turn on "Allow delivery of PDF and ZIP files" in Security settings | ✅ Free plan to start |
 | Resend | Email. Verify the sending domain (SPF + DKIM + DMARC) | ✅ |
 | Google Cloud console | OAuth client for "Continue with Google" | ✅ |
 | Domain | e.g. `mangalamate.lk` or `.com` (`.lk` via the LK Domain Registry) | Paid |
@@ -30,7 +31,7 @@ cd mangalamate
 
 # Core
 pnpm add mongoose mongodb better-auth zod resend @react-email/components \
-         @vercel/blob date-fns @date-fns/tz server-only browser-image-compression
+         cloudinary date-fns @date-fns/tz server-only browser-image-compression
 
 # Dev
 pnpm add -D vitest @vitest/coverage-v8 @testing-library/react jsdom \
@@ -62,7 +63,7 @@ Then:
 }
 ```
 
-5. `vercel link`, add env vars in the Vercel dashboard, connect a **private** Blob store, add `vercel.json` crons ([04-email-reminders.md §2](04-email-reminders.md)).
+5. `vercel link`, add env vars in the Vercel dashboard, add the Cloudinary keys, add `vercel.json` crons ([04-email-reminders.md §2](04-email-reminders.md)).
 
 ---
 
@@ -90,7 +91,7 @@ flowchart LR
 |---|---|---|---|
 | Database | Local Docker MongoDB or Atlas `mangalamate_dev` | Atlas `mangalamate_preview` | Atlas `mangalamate` |
 | Email | Dry run / `delivered@resend.dev` | Dry run | Real |
-| Blob | Dev store | Dev store | Production private store |
+| Cloudinary | Dev environment | Dev environment | Production environment |
 | Cron | Call manually with curl | Not run | Runs |
 
 ---
@@ -143,7 +144,7 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 ### Phase 2: Vendors, payments & proof (≈ 2 weeks)
 - [ ] Vendors list + vendor page with payment schedule builder and stepper
 - [ ] Payments timeline + calendar, Mark paid (optimistic), snooze
-- [ ] Vercel Blob private uploads, ProofPicker in Add expense and vendor instalments
+- [ ] Cloudinary signed uploads (authenticated assets), ProofPicker in Add expense and vendor instalments
 - [ ] Receipts page: gallery, filters, viewer, missing-proof list, download
 - [ ] Activity feed rows for paid / uploaded
 
@@ -175,7 +176,7 @@ Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · 
 
 - [ ] Production env vars set; secrets are long random strings; `.env*` not in git
 - [ ] Atlas: production user with least privilege, IP access list, backups on
-- [ ] Blob store is **private**; tried opening a file URL while signed out → denied
+- [ ] Receipts are Cloudinary **authenticated** assets; the plain (unsigned) URL returns an error; `/api/files/<id>` while signed out → denied; no unsigned upload presets exist
 - [ ] Resend domain verified; test email lands in Gmail inbox (not spam) with SPF/DKIM/DMARC passing
 - [ ] Cron jobs visible in Vercel → Settings → Cron Jobs; first run's logs checked
 - [ ] Google OAuth consent screen published with the production domain
@@ -189,5 +190,5 @@ Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · 
 
 - `CLAUDE.md` at the repo root points to these docs and lists the hard rules (money in cents, `requireMember` everywhere, mobile first, Kandyan tokens, "wedding" not "Mangala").
 - Ask for **one phase item at a time**, with tests, then review the preview at 390 px and 1280 px.
-- Before using a library API, have Claude check current docs (Next.js 16, Better Auth, Resend, Vercel Blob change often).
+- Before using a library API, have Claude check current docs (Next.js 16, Better Auth, Resend, Cloudinary change often).
 - Keep `docs/` up to date in the same PR when a decision changes.

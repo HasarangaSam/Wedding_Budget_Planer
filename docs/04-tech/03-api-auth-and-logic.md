@@ -186,40 +186,90 @@ Actions return `{ ok: true, data } | { ok: false, error }` with friendly message
 |---|---|---|---|
 | `/api/auth/[...all]` | GET/POST | Better Auth | Better Auth |
 | `/api/cron/reminders` | GET | Daily reminder job | `Authorization: Bearer ${CRON_SECRET}` |
-| `/api/files/upload` | POST | Vercel Blob `handleUpload`: issues a client upload token | `requireMember(…, "editor")` in `onBeforeGenerateToken` |
-| `/api/files/[fileId]` | GET | Streams a private blob (`get(pathname, { access: "private" })`) | `requireMember(…, "viewer")` |
+| `/api/files/sign` | POST | Returns a Cloudinary upload signature (`api_sign_request`) for a server-chosen `public_id` | `requireMember(…, "editor")` |
+| `/api/files/complete` | POST | Verifies Cloudinary's upload response, saves the `attachments` row | `requireMember(…, "editor")` |
+| `/api/files/[fileId]?v=thumb\|full\|download` | GET | Redirects to a signed Cloudinary URL for that size | `requireMember(…, "viewer")` |
 | `/api/email/unsubscribe` | POST | One-click unsubscribe (`List-Unsubscribe-Post`) | Signed token |
 | `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze" from email | Signed token **+** confirm button |
 | `/api/export/[weddingId]` | GET | CSV / PDF / receipts ZIP | `requireMember(…, "owner")` |
 
 ---
 
-## 5. Receipt & proof uploads
+## 5. Receipt & proof uploads (Cloudinary)
 
 ```mermaid
 sequenceDiagram
   participant P as Phone (Add expense)
-  participant N as Next.js /api/files/upload
-  participant B as Vercel Blob (private)
+  participant N as Next.js
+  participant C as Cloudinary
   participant M as MongoDB
-  P->>P: Compress photo (≤1600px, WebP, ~300 KB)
-  P->>N: Ask for upload token (weddingId, file type, size)
-  N->>N: requireMember(editor), check type & size, build pathname w/<weddingId>/a/…
-  N-->>P: Client token
-  P->>B: Upload file directly (no 4.5 MB function limit)
-  B->>N: onUploadCompleted (pathname, size)
+  P->>P: Compress photo (≤1600px, JPEG/WebP, ~300 KB), strip location data
+  P->>N: POST /api/files/sign {weddingId, kind, contentType, size}
+  N->>N: requireMember(editor), check type & size,<br/>choose public_id mangalamate/w/<weddingId>/a/<random>
+  N-->>P: {signature, timestamp, apiKey, cloudName, public_id, type: "authenticated"}
+  P->>C: Upload directly to api.cloudinary.com/v1_1/<cloud>/auto/upload
+  C-->>P: Upload response (public_id, version, format, bytes, signature)
+  P->>N: POST /api/files/complete {upload response}
+  N->>N: Verify response signature + public_id matches what we signed
   N->>M: Insert attachment {paymentId: null}
   P->>N: addPayment(... attachmentIds)
   N->>M: Link attachments, attachmentCount = n
 ```
 
+```ts
+// lib/cloudinary.ts
+import "server-only";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+export function signUpload(weddingId: string) {
+  const timestamp = Math.round(Date.now() / 1000);
+  const params = {
+    timestamp,
+    public_id: `mangalamate/w/${weddingId}/a/${crypto.randomUUID()}`,
+    type: "authenticated",                       // private: no public delivery URL
+    allowed_formats: "jpg,jpeg,png,webp,heic,pdf",
+    tags: `wedding_${weddingId}`,
+  };
+  const signature = cloudinary.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET!);
+  return { ...params, signature, apiKey: process.env.CLOUDINARY_API_KEY, cloudName: process.env.CLOUDINARY_CLOUD_NAME };
+}
+
+// Signed delivery URL for an authenticated asset, with a size transformation
+export function fileUrl(a: AttachmentDoc, size: "thumb" | "full") {
+  return cloudinary.url(a.cloudinary.publicId, {
+    resource_type: "image",
+    type: "authenticated",
+    sign_url: true,
+    version: a.cloudinary.version,
+    transformation: size === "thumb"
+      ? [{ width: 300, height: 400, crop: "fill", page: 1 }, { fetch_format: "auto", quality: "auto" }]
+      : [{ width: 1600, crop: "limit", page: 1 }, { fetch_format: "auto", quality: "auto" }],
+  });
+}
+
+// Time-limited download of the original (expires after 1 hour by default)
+export const downloadUrl = (a: AttachmentDoc) =>
+  cloudinary.utils.private_download_url(a.cloudinary.publicId, a.cloudinary.format, {
+    type: "authenticated", attachment: true,
+  });
+```
+
 Rules:
-- Allowed: `image/jpeg`, `image/png`, `image/webp`, `image/heic` (converted in the browser), `application/pdf`. Max **10 MB** after compression; max **5 files** per payment.
-- Compress in the browser (`browser-image-compression` or a canvas resize). Strip EXIF location data.
-- Files are **never** served from a public blob URL. `<img src="/api/files/<id>">` goes through the membership check. Send `Cache-Control: private, max-age=300`.
-- `onUploadCompleted` isn't called on localhost unless you use a tunnel (ngrok). In development, also insert the attachment from the client's upload response (idempotent on `blobPathname`).
-- A nightly job deletes attachments with `paymentId: null` older than 24 hours (abandoned uploads), from both Blob and MongoDB.
-- **Later:** read the amount and date from the image (OCR / vision model) and suggest it.
+- **Every parameter sent to Cloudinary must be signed by the server.** Never create an *unsigned* upload preset, because anyone could then upload to the account.
+- Allowed: JPEG, PNG, WebP, HEIC, PDF. Max **10 MB** after compression; max **5 files** per payment. Cloudinary turns HEIC into JPEG/WebP on delivery (`fetch_format: "auto"`), so iPhone photos just work.
+- Compress in the browser anyway (`browser-image-compression`): it saves the couple's mobile data and Cloudinary storage.
+- `<img src="/api/files/<id>?v=thumb">`: our route runs `requireMember`, then answers with a **302 redirect** to the signed URL and `Cache-Control: private, no-store`. The signed URL is never stored, logged or sent in emails.
+- **Know the limit:** a signed URL for an authenticated asset stops people *guessing* or *changing* URLs, but it **does not expire** on its own (expiring token URLs are a paid Cloudinary feature). That's acceptable here because only members ever receive one. Downloads use `private_download_url`, which expires after 1 hour.
+- **PDFs on the free plan:** Cloudinary blocks PDF (and ZIP) delivery on free accounts by default. Turn on **Settings → Security → "Allow delivery of PDF and ZIP files"**, or PDF contracts won't open. PDF thumbnails use `page: 1`.
+- A nightly job deletes attachments with `paymentId: null` older than 24 hours (abandoned uploads), from both Cloudinary (`cloudinary.uploader.destroy(publicId, { type: "authenticated" })`) and MongoDB.
+- **Later:** read the amount and date from the image (Cloudinary's OCR add-on or a vision model) and suggest it.
 
 ---
 
@@ -314,7 +364,7 @@ Use `date-fns` + `@date-fns/tz` (or Temporal when stable). Never `new Date().get
 - [ ] Zod validation on every action and route input
 - [ ] Email links: HMAC-signed (`EMAIL_ACTION_SECRET`), expire after 7 days, single purpose, and change data only after a POST confirm
 - [ ] Invite tokens stored as SHA-256 hashes, expire after 14 days
-- [ ] Private blobs only, served through the membership-checked route
+- [ ] Receipts uploaded as Cloudinary `authenticated` assets only; URLs handed out only by the membership-checked route; upload presets that allow unsigned uploads are **off**
 - [ ] Rate limits: magic-link requests (5 per hour per email), uploads (30 per hour per user), invites (20 per day per wedding)
 - [ ] Security headers in `next.config.ts`: CSP, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self)`
 - [ ] `server-only` imported in all server modules; no secrets in `NEXT_PUBLIC_*`

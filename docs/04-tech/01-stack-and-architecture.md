@@ -16,7 +16,7 @@
 | Email | **Resend** + **React Email** | Simple API, idempotency keys (no duplicate reminders), React templates that match the design |
 | Scheduling | **Vercel Cron** (start) → **Vercel Schedules** or Pro cron when needed | Runs the daily reminder job. The job is written so any scheduler can call it. |
 | Validation | **Zod** | One schema validates forms on the client and the server |
-| File storage (receipts & proof) | **Vercel Blob, private store**: direct browser uploads (`handleUpload`), files served only through our own route after a membership check. Cloudflare R2 / S3 is the fallback if hosting moves off Vercel. | Receipts and bank screenshots are private financial documents: never public URLs |
+| File storage (receipts & proof) | **Cloudinary** (`cloudinary` Node SDK): signed direct uploads from the browser as **`type: "authenticated"`** (private) assets; our own route checks membership, then hands out a signed URL. Cloudinary also makes the thumbnails and compressed versions. | Receipts and bank screenshots are private financial documents: never public URLs |
 | Image handling | Compress and resize images in the browser before upload (max ~1600 px, WebP/JPEG). Accept `image/*` and `application/pdf`, 10 MB limit. | Phone photos are large; Sri Lankan mobile data costs money |
 | Charts | Hand-made SVG (budget ring, bars) | Only a few simple shapes are needed, so no heavy chart library |
 | PDF export | `@react-pdf/renderer` (V1) | PDF summary for parents |
@@ -55,10 +55,13 @@ flowchart LR
 
   CRON["Vercel Cron<br/>daily 02:00 UTC ≈ 7:30–8:30 AM Sri Lanka"]
   RESEND["Resend<br/>email delivery"]
+  CLD["Cloudinary<br/>private receipts & proof"]
   INBOX["Couple's inbox"]
 
   UI --> PROXY --> RSC --> DB
   UI --> SA --> DB
+  UI -- "signed upload" --> CLD
+  API -- "signed URL after membership check" --> CLD
   CRON --> API
   API --> DB
   API --> RESEND --> INBOX
@@ -108,8 +111,8 @@ mangalamate/
 │   │   ├── auth/[...all]/route.ts    # Better Auth handler
 │   │   ├── cron/reminders/route.ts   # Daily reminder job
 │   │   ├── email/unsubscribe/route.ts  # One-click unsubscribe (POST)
-│   ├── files/upload/route.ts     # Issues a signed upload URL after a membership check
-│   ├── files/[fileId]/route.ts   # Redirects to a short-lived signed download URL
+│   ├── files/sign/route.ts       # Signs a Cloudinary upload after a membership check
+│   ├── files/[fileId]/route.ts   # Membership check → redirect to a signed Cloudinary URL
 │   │   └── export/[weddingId]/route.ts # CSV / PDF (V1)
 │   ├── layout.tsx                    # Fonts, <html lang>, metadata
 │   └── globals.css                   # Tailwind + Kandyan @theme tokens
@@ -123,6 +126,7 @@ mangalamate/
 │   ├── auth.ts                       # Better Auth server config
 │   ├── auth-client.ts                # Better Auth React client
 │   ├── db.ts                         # Cached Mongoose + MongoClient connection
+│   ├── cloudinary.ts                 # Configured Cloudinary SDK (server-only), sign/url helpers
 │   ├── models/                       # Mongoose models (see 02-data-model.md)
 │   ├── data/                         # Read functions used by Server Components
 │   ├── actions/                      # Server Actions (mutations)
@@ -162,7 +166,7 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | `CRON_SECRET` | Random string. Vercel sends it as `Authorization: Bearer …` to cron routes. |
 | `EMAIL_ACTION_SECRET` | Random string used to sign "Mark as paid" / "Snooze" / unsubscribe links |
 | `NEXT_PUBLIC_APP_URL` | Public base URL for links in emails |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token (private store). Added automatically when you connect a Blob store to the project. |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary product environment credentials (Console → Settings → API Keys). The secret is server-only. |
 
 ---
 
@@ -177,4 +181,4 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D5 | Daily cron, idempotent job | Works on the free Vercel plan; safe to re-run | More precise send times needed → hourly via Vercel Schedules or Pro |
 | D6 | Email links confirm on a page (POST), never on GET | Email security scanners pre-open links | Never |
 | D7 | Multi-couple accounts from day one | Costs little; supports parents, partner and future couples | — |
-| D8 | Proof files in private object storage, metadata in MongoDB | Receipts are private; MongoDB is not a file store | — |
+| D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |
