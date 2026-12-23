@@ -125,7 +125,7 @@ Nimali & Kasun · wedding 14 May 2027 (Poruwa at 10:42 AM) · homecoming 16 May 
 
 ## 5. Picture slots (filled in Step 4)
 
-The dashed boxes on the canvas are where AI-generated images go. Prompts are in [05-ai-image-prompts.md](05-ai-image-prompts.md), which also adds empty-state art and a social share image.
+**Filled on 23 Dec 2026** with the generated art (files in [design/images/](../design/images/), prompts in [05-ai-image-prompts.md](05-ai-image-prompts.md)). The landing hero, the waving Mate, Mate with the till box and the email bell are now on the canvas. Empty-state art and the social share image are saved for the build.
 
 | ID | Where | What |
 |---|---|---|

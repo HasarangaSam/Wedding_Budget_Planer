@@ -241,14 +241,17 @@ Midjourney: `--ar 40:21`. Then add, in Canva/Figma with the real fonts: **"Manga
 
 ## 7. Prompt log
 
-Keep a record of what produced the final images, so you can make matching ones later.
+All ten images were generated on **23 Dec 2026** with the prompts above (ChatGPT image generation), in the order C0 → S1. Originals are in [design/images/originals/](../design/images/originals/); the exported files are in [design/images/](../design/images/). **Copy `design/images/*` into the app's `public/images/`** (and `og-image.jpg` into `public/`) when the build starts.
 
-| ID | Tool & date | Final prompt changes | Seed / link | Chosen file |
-|---|---|---|---|---|
-| C0 | | | | |
-| H1 | | | | |
-| M1 | | | | |
-| M2 | | | | |
-| M3 | | | | |
-| E1–E4 | | | | |
-| S1 | | | | |
+| ID | Exported file | Size | Notes from review |
+|---|---|---|---|
+| C0 | `mate-character-sheet.webp` | 1248×832 | Reference only. Mate's design is settled: grey baby elephant, red-and-gold face cloth and side cloth, tufted tail. |
+| H1 | `hero-poruwa.webp` | 895×1120 | Good. The groom's hat reads as a round cap rather than the four-cornered toppiya; regenerate with "four-cornered Kandyan hat" if the couple notice. The Punkalasa holds paddy instead of coconut flowers, which is fine. Smaller than 1600×2000 but sharp enough for the ~500 px hero; ask for a larger version before launch if possible. |
+| M1 | `mate-wave.webp` | 895×1120, transparent | Placed on an ivory arch so the red cloth stands out against the red band. |
+| M2 | `mate-till.webp` | 895×1120, transparent | Good. |
+| M3 | `mate-bell.png` | 176×176, ivory | Reads well at 88 px. |
+| E1 | `mate-receipts.webp` | 800×800, transparent | Good. |
+| E2 | `mate-celebrate.webp` | 800×800, transparent | Good. |
+| E3 | `mate-oops.webp` | 800×800, transparent | Mate stands beside the lotus rather than peeking; still works for 404. |
+| E4 | `mate-start.webp` | 800×800, transparent | Good. |
+| S1 | `og-image.jpg` | 1200×630 | Add the title text in Canva/Figma on the empty left side before launch. |
