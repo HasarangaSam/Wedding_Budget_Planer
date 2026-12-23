@@ -281,7 +281,7 @@ The technical design (scheduler, email provider, templates) is in [04-tech/04-em
 | **2** | Visual design (Claude Design canvas) | One responsive web app shown at desktop and phone width: landing, onboarding, dashboard, budget cards, add expense, venue calculator, vendor, payments, receipts & proof, reminder email. See `docs/03-design.md` | Done |
 | **3** | Technical workflow docs | Next.js + MongoDB architecture, data models, API, auth, email reminder system, folder structure, coding conventions, build phases, deployment. See `docs/04-tech/` and `CLAUDE.md` | Done |
 | **4** | AI image prompts | Prompts for ChatGPT / Midjourney etc. for hero art, mascot, empty states, social image. See `docs/05-ai-image-prompts.md`. Images generated and placed in the design (`design/images/`) | Done |
-| **5** | Build | Following the Step 3 docs, phase by phase | |
+| **5** | Build | Following the Step 3 docs, phase by phase | **Phase 0 (foundations) done, waiting for your review** |
 
 ---
 

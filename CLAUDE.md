@@ -31,8 +31,9 @@ Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeSc
 8. **Mobile first**, touch targets ≥ 44 px, cards not tables, no bottom tab bar. Check 390 px and 1280 px.
 9. **Use the Kandyan tokens** from `app/globals.css`; don't invent colours.
 10. **Copy:** say "wedding", never "Mangala" on its own. Amounts as "Rs. 150,000". Friendly, short sentences.
-11. Add `import "server-only"` to server modules. No secrets in `NEXT_PUBLIC_*`.
+11. Add `import "server-only"` to server modules (`lib/db`, `lib/auth`, `lib/data`, `lib/actions`, `lib/permissions`). `lib/models` and pure `lib/*.ts` helpers skip it because the seed script and tests import them. No secrets in `NEXT_PUBLIC_*`.
 12. **Check current library docs** before using an API (Next.js 16, Better Auth, Resend and Cloudinary change often).
+13. **Next.js 16.5:** read the bundled docs in `node_modules/next/dist/docs/` (see `AGENTS.md`) before using a Next.js API. Keep the `mongodb` driver on v7.
 
 ## Commands
 
@@ -40,8 +41,9 @@ Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeSc
 pnpm dev          # local app
 pnpm check        # lint + typecheck + unit tests
 pnpm test:e2e     # Playwright (phone + desktop)
-pnpm email:dev    # preview email templates
-pnpm seed         # demo wedding (refuses production)
+pnpm email:dev    # preview email templates (from Phase 4)
+pnpm seed --email you@x   # demo wedding with you as owner (sign in once first; refuses non-local DBs)
+pnpm db:up        # optional Docker MongoDB (this PC runs MongoDB as a Windows service instead)
 ```
 
 ## Working style

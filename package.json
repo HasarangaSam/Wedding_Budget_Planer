@@ -1,0 +1,48 @@
+{
+  "name": "mangalamate",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "seed": "tsx scripts/seed.ts",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "check": "pnpm lint && pnpm typecheck && vitest run"
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "better-auth": "^1.7.31",
+    "date-fns": "^4.4.0",
+    "mongodb": "^7.9.1",
+    "mongoose": "^9.13.6",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "^6.50.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.4.2"
+}

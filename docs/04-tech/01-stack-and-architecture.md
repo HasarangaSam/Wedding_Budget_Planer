@@ -181,4 +181,5 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D5 | Daily cron, idempotent job | Works on the free Vercel plan; safe to re-run | More precise send times needed → hourly via Vercel Schedules or Pro |
 | D6 | Email links confirm on a page (POST), never on GET | Email security scanners pre-open links | Never |
 | D7 | Multi-couple accounts from day one | Costs little; supports parents, partner and future couples | — |
+| D9 | Cache Components off; MongoDB driver pinned to v7; app in the same repo as the docs | Per-user live pages; Better Auth adapter supports driver 6/7 only; one place for everything | Landing page needs caching → enable per route; Better Auth supports driver 8 |
 | D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |

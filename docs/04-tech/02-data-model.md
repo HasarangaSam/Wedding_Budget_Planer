@@ -364,7 +364,7 @@ export const Payment = models.Payment ?? model("Payment", PaymentSchema);
 ## 6. Connection (`lib/db.ts`)
 
 - Cache the Mongoose connection on `globalThis` so hot reload and serverless functions reuse one connection.
-- Better Auth's adapter needs a native `MongoClient`/`Db`. Use **`mongoose.connection.getClient()`** so the app and auth share one connection pool.
+- Better Auth's adapter needs a native `Db`. It gets its own small cached `MongoClient` (`lib/mongo-client.ts`, pool of 5), created at import time so the auth config can be built synchronously. Both use MongoDB driver 7 (see 06-dev-workflow §2).
 - Set `maxPoolSize: 10` (serverless functions open many short connections).
 - Never import `lib/db.ts` in a Client Component. Add `import "server-only"` at the top of every file in `lib/data`, `lib/actions` and `lib/models`.
 

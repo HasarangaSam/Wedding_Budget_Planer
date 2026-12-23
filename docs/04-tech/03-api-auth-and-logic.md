@@ -15,11 +15,11 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { magicLink } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
-import { getMongoDb } from "@/lib/db";
+import { authDb } from "@/lib/mongo-client";
 import { sendMagicLinkEmail } from "@/lib/email/send";
 
 export const auth = betterAuth({
-  database: mongodbAdapter(await getMongoDb()),
+  database: mongodbAdapter(authDb()),
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,

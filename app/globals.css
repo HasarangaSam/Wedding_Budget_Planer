@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Kandyan Magul design tokens. Source: docs/03-design.md and docs/04-tech/05-ui-build-guide.md */
+@theme {
+  --color-ivory: #fbf6ec;
+  --color-sandal: #f5e9d3;
+  --color-gold-line: #e8d7ae;
+  --color-gold-line-strong: #e2cb97;
+  --color-gold-deep: #c9a35a;
+  --color-kandyan-red: #8c1c13;
+  --color-ink: #2b1a12;
+  --color-muted-ink: #6b5444;
+  --color-antique-gold: #c9962b;
+  --color-gold-italic: #a8781e;
+  --color-gold-soft: #f8ebcb;
+  --color-gold-ink: #6e4a0e;
+  --color-betel-green: #2f6b3f;
+  --color-green-soft: #e4efdf;
+  --color-green-ink: #23502f;
+  --color-amber-soft: #fff0dc;
+  --color-amber-ink: #7a4100;
+  --color-amber-line: #d98a2b;
+  --color-charcoal: #4a3b32;
+
+  --radius-card: 24px;
+  --radius-tile: 22px;
+  --shadow-gold: 0 2px 0 var(--color-gold-line);
+}
+
+/* Fonts come from next/font in app/layout.tsx */
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@utility rounded-arch {
+  border-radius: 999px 999px 32px 32px;
+}
+
+@utility num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ivory font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-kandyan-red;
+    font-variant-numeric: lining-nums;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-antique-gold);
+    outline-offset: 2px;
+  }
+  /* Inputs at 16px stop iOS from zooming in */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Chip and tab rows scroll sideways on phones; the peeking chip shows it, so hide the bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

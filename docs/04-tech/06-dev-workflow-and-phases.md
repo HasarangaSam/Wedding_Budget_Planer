@@ -21,49 +21,42 @@
 
 ---
 
-## 2. Create the project
+## 2. Create the project (done in Phase 0)
+
+The app lives **in this same repository**, next to `docs/` and `design/`. It was created on 23 Dec 2026 with:
 
 ```bash
-pnpm create next-app@latest mangalamate
-#   Accept the recommended defaults: TypeScript, ESLint, Tailwind CSS, App Router,
-#   no src/ directory, import alias @/*, AGENTS.md
-cd mangalamate
-
-# Core
-pnpm add mongoose mongodb better-auth zod resend @react-email/components \
-         cloudinary date-fns @date-fns/tz server-only browser-image-compression
-
-# Dev
-pnpm add -D vitest @vitest/coverage-v8 @testing-library/react jsdom \
-            @playwright/test react-email prettier prettier-plugin-tailwindcss tsx
-
-npx playwright install --with-deps chromium webkit
+pnpm create next-app@latest mangalamate --yes --ts --tailwind --eslint --app --no-src-dir \
+  --import-alias "@/*" --use-pnpm --no-cache-components --disable-git --skip-install
+# then the files were copied into the repo root and installed:
+pnpm add mongoose mongodb@^7.9 better-auth zod resend server-only date-fns @date-fns/tz
+pnpm add -D vitest @vitest/coverage-v8 tsx @playwright/test prettier prettier-plugin-tailwindcss
 ```
 
-Then:
-1. Copy `.env.example` → `.env.local` and fill it in (see [01-stack-and-architecture.md §4](01-stack-and-architecture.md#4-environment-variables)).
-2. Copy the docs folder and `CLAUDE.md` from this planning repo into the new repo.
-3. Put the Kandyan tokens in `app/globals.css` ([05-ui-build-guide.md §2](05-ui-build-guide.md)).
-4. Add scripts to `package.json`:
+Notes from setting it up:
+- **Next.js 16.5** with Turbopack, Tailwind v4 (`@tailwindcss/turbopack`), React 19.3. `AGENTS.md` (written by Next.js) points coding agents to the docs bundled in `node_modules/next/dist/docs/`; read those before using a Next.js API.
+- **Cache Components is off** (`--no-cache-components`): almost every page is per-user and live, so caching gives little and makes `headers()`/session reads harder. Revisit for the landing page later.
+- **MongoDB driver must stay on v7** (`mongodb@^7.9`). Better Auth's MongoDB adapter supports driver 6 or 7; driver 8 sends an option (`timeoutMS`) inside index definitions that the server rejects. Mongoose 9 also uses driver 7, so there is one driver in the project.
+- Phase 1–4 packages (`cloudinary`, `@react-email/components`, `react-email`, `browser-image-compression`, Testing Library) are added in the phase that needs them.
 
-```json
-{
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest",
-    "test:e2e": "playwright test",
-    "email:dev": "email dev --dir emails",
-    "seed": "tsx scripts/seed.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test --run"
-  }
-}
-```
+### Run it locally
 
-5. `vercel link`, add env vars in the Vercel dashboard, add the Cloudinary keys, add `vercel.json` crons ([04-email-reminders.md §2](04-email-reminders.md)).
+1. **Database:** any MongoDB 7+ on `localhost:27017`. This PC already has the **MongoDB Community server running as a Windows service**. Alternatively `pnpm db:up` starts one in Docker (`docker-compose.yml`), if Docker Desktop works.
+2. `.env.local` (git-ignored) holds local values; copy `.env.example` on a new machine. With `EMAIL_DRY_RUN=true`, emails (including sign-in links) are printed in the dev server log instead of sent.
+3. `pnpm dev` → http://localhost:3000
+4. Sign in once at `/sign-in` (take the link from the server log), then `pnpm seed --email <that email>` to load the demo wedding (Nimali & Kasun) as its owner, and open `/home`.
+
+### Scripts
+
+| Script | Does |
+|---|---|
+| `pnpm dev` / `build` / `start` | Next.js |
+| `pnpm check` | lint + type check (with route type generation) + unit tests |
+| `pnpm test` | Vitest in watch mode; `pnpm test:coverage` for coverage |
+| `pnpm seed [--email you@x]` | Demo wedding; refuses non-localhost databases unless `ALLOW_SEED=true` |
+| `pnpm db:up` / `db:down` | Optional Docker MongoDB |
+
+Before deploying: `vercel link`, add env vars in the Vercel dashboard, add the Cloudinary keys, add `vercel.json` crons ([04-email-reminders.md §2](04-email-reminders.md)).
 
 ---
 
@@ -127,15 +120,17 @@ Vercel builds and deploys separately. Turn on "Require CI to pass" for `main` in
 
 Each phase ends with a demo to the couple. Tick items off in PRs.
 
-### Phase 0: Foundations (≈ 1 week)
-- [ ] Project created, tokens, fonts, Liyawela/Lotus/Arch components
-- [ ] `lib/db.ts`, models with indexes, seed script with demo wedding
-- [ ] Better Auth: magic link + Google, sign-in page, `proxy.ts`
-- [ ] AppHeader with tabs and "+ Add"; empty pages for every route
-- [ ] CI running, Vercel production + previews, Atlas, Resend domain verified
+### Phase 0: Foundations (code done 23 Dec 2026)
+- [x] Project created, tokens, fonts, Liyawela/Lotus/Arch components
+- [x] `lib/db.ts`, models with indexes, seed script with demo wedding
+- [x] Better Auth: magic link (+ Google when keys are set), sign-in page, `proxy.ts`
+- [x] AppHeader with tabs and "+ Add"; placeholder pages for every route; 404 and error pages
+- [x] CI workflow written (`.github/workflows/ci.yml`): lint, type check, unit tests, build
+- [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Resend domain, Google OAuth client, Cloudinary
+- [ ] Playwright end-to-end tests: set up in Phase 1 with the first real flows
 
 ### Phase 1: Budget core (≈ 2 weeks)
-- [ ] `lib/money`, `lib/budget-templates` + tests
+- [ ] `lib/money` + tests (`lib/budget-templates` already done in Phase 0)
 - [ ] Onboarding wizard (names, date, style, total budget, who's paying) → creates wedding, categories, events
 - [ ] Home dashboard: days to go, budget ring, payer split, up next, category summary
 - [ ] Budget page: category cards, filters, edit planned amounts
