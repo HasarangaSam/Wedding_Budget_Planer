@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { markPaid } from "@/lib/actions/payments";
 import type { DueState } from "@/lib/dates";
+import { Petals } from "@/components/ui/Petals";
 
 export type UpNextItem = {
   id: string;
@@ -33,8 +34,13 @@ export function UpNext({ weddingId, items, canEdit }: { weddingId: string; items
   const status = message && (
     <div
       role="status"
-      className={`rounded-2xl px-3.5 py-2.5 text-sm font-bold ${message.tone === "good" ? "bg-green-soft text-green-ink" : "bg-amber-soft text-amber-ink"}`}
+      className={`relative rounded-2xl px-3.5 py-2.5 text-sm font-bold [animation:pop-in_320ms_var(--ease-out-soft)_both] ${message.tone === "good" ? "bg-green-soft text-green-ink" : "bg-amber-soft text-amber-ink"}`}
     >
+      {message.tone === "good" && (
+        <span className="absolute top-1/2 left-5">
+          <Petals count={8} spread={44} />
+        </span>
+      )}
       {message.text}
     </div>
   );
@@ -58,7 +64,7 @@ export function UpNext({ weddingId, items, canEdit }: { weddingId: string; items
 
   return (
     <>
-      <ul className="flex flex-col gap-2.5">
+      <ul className="stagger flex flex-col gap-2.5">
         {items.map((p) => {
           const isPaid = paid.includes(p.id);
           const late = p.state === "late" && !isPaid;

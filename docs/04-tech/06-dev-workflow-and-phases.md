@@ -156,7 +156,8 @@ Notes from Phase 2:
 - Instalment proof: the vendor page's "Add proof" opens `/receipts?add=<paymentId>`, which uploads straight onto that payment.
 - "Remind me later" (1 day, 3 days, a week) sets `snoozedUntil`; it shows on payments due within 7 days or late. The due date doesn't change.
 - Real uploads aren't in the Playwright test (CI has no Cloudinary keys); they were checked by hand: signed upload, thumbnail, download, and the unsigned URL returns 401.
-- The new logo (`design/brand/logo-original.png`) is in the header, the welcome page and the sign-in pages; the tab and home-screen icons use its first letter "ම".
+- The new one-line logo (`design/brand/logo-horizontal-original.webp`) is in the header, the welcome page and the sign-in pages; the tab and home-screen icons use its first letter "ම".
+- Motion layer added (05-ui-build-guide.md §5): page changes, card cascades, logo sheen, Mate float, ring and bars, pop-up, petals on success. Off with reduced motion.
 
 ### Phase 3: Venue & events (≈ 1 week)
 - [ ] `lib/venue` + tests; Venue calculator with ++ toggle, guest slider, "guests that fit"
@@ -170,7 +171,7 @@ Notes from Phase 2:
 - [ ] Invites (owner), roles, member list, per-person reminder settings
 
 ### Phase 5: Landing, polish & launch (≈ 1–2 weeks)
-- [ ] Landing page with hero art and guest-slider demo (Step 4 images)
+- [ ] Full SaaS-style landing page (Kandyan look, not a template): sticky header with Sign in / Start free; hero with the logo, one-line promise and hero art; feature sections (budget ring, vendor payment plans, receipts & proof, email reminders, both families' share); guest-slider demo; "Made for Sri Lankan weddings" (lakhs, ++ prices, Poruwa, homecoming); free and private; FAQ; final call to action with Mate; footer with privacy and terms. No made-up reviews or numbers
 - [ ] Animated "how it works" on the landing page (add an expense → see the ring fill → get a reminder → snap a receipt). Three.js or a lighter option, chosen then; it must stay fast on phones and respect reduced motion
 - [ ] Empty / loading / error states with Mate; celebrations
 - [ ] Settings: wedding details, payers, ++ defaults, delete wedding, export CSV

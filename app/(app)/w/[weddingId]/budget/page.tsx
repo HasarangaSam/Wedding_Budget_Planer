@@ -86,14 +86,14 @@ export default async function BudgetPage(props: PageProps<"/w/[weddingId]/budget
         </p>
       )}
 
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+      <div className="stagger grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
         {summaries.map((c, i) => (
           <CategoryCard key={c.id} c={c} index={i} href={`${base}/${c.id}`} filtered={Boolean(activePayer)} />
         ))}
         {editor && !activePayer && (
           <Link
             href={`${base}/new`}
-            className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-[26px] border-2 border-dashed border-gold-deep p-[18px] font-extrabold text-kandyan-red"
+            className="lift flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-[26px] border-2 border-dashed border-gold-deep p-[18px] font-extrabold text-kandyan-red"
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />

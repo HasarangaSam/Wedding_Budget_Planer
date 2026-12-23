@@ -16,7 +16,7 @@ export default function LandingPage() {
         </Link>
       </header>
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-wrap items-center gap-12 px-6 pt-4 pb-16">
-        <section className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+        <section className="page-in flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <h1 className="text-[44px] leading-[1.02] sm:text-[64px]">
             Your wedding budget&apos;s <i className="text-gold-italic">best mate.</i>
           </h1>
@@ -39,7 +39,7 @@ export default function LandingPage() {
             height={1120}
             priority
             sizes="(min-width: 768px) 460px, 100vw"
-            className="rounded-arch h-auto w-full bg-ivory"
+            className="rounded-arch h-auto w-full bg-ivory [animation:pop-in_900ms_var(--ease-out-soft)_250ms_both]"
           />
         </div>
       </main>

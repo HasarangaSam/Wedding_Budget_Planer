@@ -66,11 +66,189 @@
   }
 }
 
+/* ───────────── Motion ─────────────
+   Calm and quick: things arrive, they don't perform. Rules in docs/04-tech/05-ui-build-guide.md §5.
+   Money is never animated as numbers (no counting up); only shapes (ring, bars) move. */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-quick: 160ms;
+  --dur-enter: 480ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 16px;
+  }
+}
+@keyframes mate-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 14px;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+    rotate: -1deg;
+  }
+}
+@keyframes fill-x {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 30);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sheen {
+  from {
+    background-position: 130% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: -30% 0;
+    opacity: 1;
+  }
+}
+@keyframes sheen-again {
+  from {
+    background-position: 130% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: -30% 0;
+    opacity: 1;
+  }
+}
+@keyframes petal {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    scale: 1;
+    rotate: var(--rot);
+  }
+}
+
+/* Page content: each top-level block rises in, a beat after the one before. */
+@utility page-in {
+  & > * {
+    animation: rise var(--dur-enter) var(--ease-out-soft) both;
+  }
+  & > :nth-child(2) { animation-delay: 50ms; }
+  & > :nth-child(3) { animation-delay: 100ms; }
+  & > :nth-child(4) { animation-delay: 150ms; }
+  & > :nth-child(5) { animation-delay: 200ms; }
+  & > :nth-child(n + 6) { animation-delay: 250ms; }
+}
+/* Lists and grids of cards: a gentle cascade (capped so long lists don't drag). */
+@utility stagger {
+  & > * {
+    animation: rise 420ms var(--ease-out-soft) both;
+    animation-delay: 120ms;
+  }
+  & > :nth-child(1) { animation-delay: 0ms; }
+  & > :nth-child(2) { animation-delay: 40ms; }
+  & > :nth-child(3) { animation-delay: 80ms; }
+  & > :nth-child(4) { animation-delay: 120ms; }
+  & > :nth-child(5) { animation-delay: 160ms; }
+  & > :nth-child(6) { animation-delay: 200ms; }
+  & > :nth-child(n + 7) { animation-delay: 240ms; }
+}
+/* Progress bars fill from the left. */
+@utility fill-in {
+  animation: fill-x 900ms var(--ease-out-soft) 150ms both;
+}
+/* Mate and other illustrations: pop in, then breathe. */
+@utility mate {
+  animation:
+    mate-in 700ms var(--ease-spring) both,
+    float 6s ease-in-out 900ms infinite;
+}
+/* Cards that are links lift a little under a mouse. */
+@utility lift {
+  transition-property: translate, box-shadow, border-color;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out-soft);
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -3px;
+      box-shadow: 0 10px 24px -12px rgb(110 74 14 / 0.35);
+    }
+  }
+}
+
+@layer base {
+  /* Buttons and pill links press in a touch, and colours ease instead of snapping. */
+  :where(button, a[class*="rounded-full"], summary) {
+    transition:
+      background-color var(--dur-quick) ease,
+      color var(--dur-quick) ease,
+      border-color var(--dur-quick) ease,
+      box-shadow var(--dur-quick) ease,
+      scale 120ms ease;
+  }
+  :where(button:not(:disabled), a[class*="rounded-full"]):active {
+    scale: 0.97;
+  }
+  details[open] > :not(summary) {
+    animation: rise 320ms var(--ease-out-soft) both;
+  }
+  dialog[open] {
+    animation: fade-in 200ms ease both;
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 240ms ease both;
+  }
+}
+
+/* The template also wraps the pop-up slot: the dialog fades, it doesn't rise like page content. */
+.page-in > dialog {
+  animation: fade-in 200ms ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

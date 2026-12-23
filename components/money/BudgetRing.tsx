@@ -13,11 +13,11 @@ export function BudgetRing({ pct, size = 150 }: { pct: number; size?: number }) 
             cy="90"
             r={r}
             fill="none"
-            className={pct > 100 ? "stroke-amber-line" : "stroke-betel-green"}
             strokeWidth="22"
             strokeLinecap="round"
             strokeDasharray={`${(shown / 100) * circumference} ${circumference}`}
             transform="rotate(-90 90 90)"
+            className={`${pct > 100 ? "stroke-amber-line" : "stroke-betel-green"} [animation:ring-draw_1.1s_var(--ease-out-soft)_0.2s_both]`}
           />
         )}
       </svg>

@@ -36,7 +36,7 @@ export function Modal({ children, label }: { children: React.ReactNode; label: s
       onClick={(e) => e.target === e.currentTarget && router.back()}
       className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-transparent px-3 py-4 backdrop:bg-ink/45 sm:px-5 sm:py-8"
     >
-      <div className="flex min-h-full items-start justify-center sm:items-center" onClick={(e) => e.target === e.currentTarget && router.back()}>
+      <div className="flex min-h-full items-start justify-center sm:items-center [&>*]:[animation:pop-in_340ms_var(--ease-out-soft)_both]" onClick={(e) => e.target === e.currentTarget && router.back()}>
         {children}
       </div>
     </dialog>

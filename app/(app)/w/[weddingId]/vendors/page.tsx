@@ -47,21 +47,21 @@ export default async function VendorsPage(props: PageProps<"/w/[weddingId]/vendo
 
       {vendors.length === 0 ? (
         <section className="flex flex-col items-center gap-3 rounded-card border border-gold-line bg-white px-5 py-10 text-center shadow-gold">
-          <Image src="/images/mate-start.webp" alt="" width={160} height={160} />
+          <Image src="/images/mate-start.webp" alt="" width={160} height={160} className="mate" />
           <h2 className="font-display text-2xl font-bold">No vendors yet</h2>
           <p className="max-w-[420px] text-muted-ink">
             Add your hotel, photographer or drummers with their advance and balance. We&apos;ll remind you before each payment.
           </p>
         </section>
       ) : (
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
+        <div className="stagger grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
           {vendors.map((v) => {
             const late = v.next && daysUntil(v.next.dueDate) < 0;
             return (
               <Link
                 key={v.id}
                 href={`${base}/${v.id}`}
-                className="flex flex-col gap-3 rounded-[26px] border border-gold-line bg-white p-[18px] text-ink shadow-gold transition-colors hover:border-antique-gold"
+                className="flex flex-col gap-3 rounded-[26px] border border-gold-line bg-white p-[18px] text-ink shadow-gold lift hover:border-antique-gold"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col">
@@ -77,7 +77,7 @@ export default async function VendorsPage(props: PageProps<"/w/[weddingId]/vendo
                       <span className="text-[13px] text-muted-ink num">paid of {formatLKR(v.contractCents || v.bookedCents)}</span>
                     </div>
                     <div className="h-2.5 overflow-hidden rounded-full bg-sandal" aria-hidden="true">
-                      <div className={`h-full rounded-full ${v.pctPaid >= 100 ? "bg-betel-green" : "bg-kandyan-red"}`} style={{ width: `${Math.min(100, v.pctPaid)}%` }} />
+                      <div className={`fill-in h-full rounded-full ${v.pctPaid >= 100 ? "bg-betel-green" : "bg-kandyan-red"}`} style={{ width: `${Math.min(100, v.pctPaid)}%` }} />
                     </div>
                   </>
                 ) : (

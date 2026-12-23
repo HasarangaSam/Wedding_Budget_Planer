@@ -36,7 +36,7 @@ An elegant Sri Lankan wedding look inspired by the **Kandyan bride**: an ivory O
 
 ### Logo
 
-The logo is the Sinhala word **මංගල** in Kandyan red over **Mate** in antique gold, joined by a gold Liyawela vine with a lotus and a little elephant. Original: [design/brand/logo-original.png](../design/brand/logo-original.png). In the app it's `public/images/logo.webp` (trimmed, transparent), drawn by `components/kandyan/Logo.tsx` at 52 px tall on phones and 60 px on desktop (96–112 px on the welcome and sign-in pages). The tab and home-screen icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) use its first letter **ම** on an ivory tile with a gold edge. Its alt text is "MangalaMate".
+The logo is the Sinhala word **මංගල** in Kandyan red followed by **Mate** in antique gold, with a small lotus. It's one line (about 5 : 1), so it fits the phone header next to the "Add" button. Original: [design/brand/logo-horizontal-original.webp](../design/brand/logo-horizontal-original.webp) (an earlier stacked version with a vine and an elephant is kept in [design/brand/logo-original.png](../design/brand/logo-original.png)). In the app it's `public/images/logo.webp` (trimmed, transparent), drawn by `components/kandyan/Logo.tsx` at 32 px tall on phones and 40 px on desktop (48–56 px on the welcome and sign-in pages). The tab and home-screen icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) use its first letter **ම** on an ivory tile with a gold edge. Its alt text is "MangalaMate".
 
 ### Colours
 

@@ -23,7 +23,7 @@ export function CategoryCard({ c, index, href, filtered }: { c: CategorySummary;
   return (
     <Link
       href={href}
-      className="flex flex-col gap-3 rounded-[26px] border border-gold-line bg-white p-[18px] text-ink shadow-gold transition-colors hover:border-antique-gold"
+      className="flex flex-col gap-3 rounded-[26px] border border-gold-line bg-white p-[18px] text-ink shadow-gold lift hover:border-antique-gold"
     >
       <div className="flex items-center gap-3">
         <CategoryIcon icon={c.icon} index={index} />
@@ -37,7 +37,7 @@ export function CategoryCard({ c, index, href, filtered }: { c: CategorySummary;
       </div>
       {!filtered && (
         <div className="h-2.5 overflow-hidden rounded-full bg-sandal" aria-hidden="true">
-          <div className={`h-full rounded-full ${BAR[c.state]}`} style={{ width: `${c.state === "over" ? 100 : c.pctPaid}%` }} />
+          <div className={`fill-in h-full rounded-full ${BAR[c.state]}`} style={{ width: `${c.state === "over" ? 100 : c.pctPaid}%` }} />
         </div>
       )}
       {!filtered && <span className={`self-start rounded-full px-2.5 py-1 text-xs font-extrabold ${CHIP[c.state]}`}>{c.chip}</span>}

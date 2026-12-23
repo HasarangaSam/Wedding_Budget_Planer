@@ -128,11 +128,26 @@ Prefer intrinsic layouts (`flex-wrap`, `auto-fill`, `min-w-0`) over many breakpo
 
 ## 5. Motion & delight (keep it light)
 
-- Mark paid: the row's dot fills green, a small gold sparkle, and a toast "Nice one! Only Rs. 100,000 left for Shiran Photography."
-- Save expense: the form swaps to the green "Saved!" card.
-- Milestones (100 days to go, budget fully planned): one confetti burst of gold petals (CSS only, ≤ 1.2 s).
-- Respect `prefers-reduced-motion`: no confetti, instant transitions.
-- No animation on numbers that are being read (no counting-up totals).
+Things **arrive**, they don't perform: short, soft ease-out, nothing bouncing for attention. Everything lives in `app/globals.css` (Motion section) and is turned off by `prefers-reduced-motion`.
+
+| What | How | Where |
+|---|---|---|
+| Page change | The new page's blocks rise 12 px in turn (`page-in`, 50 ms apart); the header stays put | `app/(app)/w/[weddingId]/template.tsx` (a template remounts per page; search-param changes don't replay it) |
+| Lists and card grids | `stagger`: cards rise one after another, capped at 240 ms so long lists don't drag | Vendors, Budget, Payments, Receipts, Up next, activity feed |
+| Cards that are links | `lift`: up 3 px with a soft shadow, only with a mouse (`hover: hover`) | Vendor, category and receipt cards |
+| Buttons and pill links | Press to 97 %; colours ease (160 ms) | Global, in `@layer base` |
+| Logo | A gold sheen, masked to the letters, sweeps once on load and again on hover | `components/kandyan/Logo.tsx` |
+| Mate images | `mate`: pop in, then a slow 6 s float (6 px, 1°) | Auth, onboarding (replays per step), empty and error states |
+| Budget ring and progress bars | The ring draws itself (`ring-draw`); bars fill from the left (`fill-in`, clip-path, so the rounded ends stay round) | `BudgetRing`, category and vendor cards |
+| Pop-up | Backdrop fades; the card lifts in (`pop-in`, 340 ms) | `components/app/Modal.tsx` |
+| Happy moments | "Saved!": the green circle pops, the tick draws itself, and gold, red and green petals burst (`components/ui/Petals.tsx`, CSS only, 0.9 s). "Lovely!" after Mark paid gets a smaller burst | Add expense, Up next |
+
+Rules:
+- No animation on numbers that are being read (no counting-up totals). Only shapes move.
+- Animate `opacity`, `translate`, `scale` and `clip-path` only (cheap on phones). No blur, no layout-changing properties.
+- Respect `prefers-reduced-motion`: everything becomes instant and the float stops.
+- **No React `<ViewTransition>` for page changes (tried 2026-12-23):** in WebKit (Safari on iPhones) it left link navigations stuck in the Playwright phone test. Try again when WebKit's support matures, and only if the phone test passes.
+- Later (Phase 5): the animated "how it works" on the landing page; milestone celebrations reuse `Petals`.
 
 ---
 

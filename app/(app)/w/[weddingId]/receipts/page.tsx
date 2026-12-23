@@ -175,7 +175,7 @@ export default async function ReceiptsPage(props: PageProps<"/w/[weddingId]/rece
           </nav>
 
           {shown.length ? (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            <ul className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {shown.map((f) => {
                 const t = fileTitle(f);
                 const on = selected?.id === f.id;
@@ -184,7 +184,7 @@ export default async function ReceiptsPage(props: PageProps<"/w/[weddingId]/rece
                     <Link
                       href={withKind(`file=${f.id}`)}
                       aria-current={on ? "true" : undefined}
-                      className={`flex h-full flex-col overflow-hidden rounded-[20px] border bg-white shadow-gold ${on ? "border-2 border-kandyan-red" : "border-gold-line"}`}
+                      className={`lift flex h-full flex-col overflow-hidden rounded-[20px] border bg-white shadow-gold ${on ? "border-2 border-kandyan-red" : "border-gold-line"}`}
                     >
                       <span className="relative block aspect-[3/4] bg-sandal">
                         <img src={`/api/files/${f.id}?v=thumb`} alt="" loading="lazy" className="size-full object-cover" />
@@ -204,7 +204,7 @@ export default async function ReceiptsPage(props: PageProps<"/w/[weddingId]/rece
             </ul>
           ) : (
             <div className={`${card} flex flex-col items-center gap-3 text-center`}>
-              <Image src="/images/mate-receipts.webp" alt="" width={160} height={160} className="h-auto w-32" />
+              <Image src="/images/mate-receipts.webp" alt="" width={160} height={160} className="mate h-auto w-32" />
               <p className="max-w-sm text-muted-ink">
                 {files.length
                   ? "No files of this kind yet."
@@ -230,7 +230,7 @@ export default async function ReceiptsPage(props: PageProps<"/w/[weddingId]/rece
     );
     const btn = "inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 text-sm font-bold";
     return (
-      <aside aria-label="Selected file" className={`${card} order-first flex flex-col gap-4 lg:sticky lg:top-4 lg:order-none`}>
+      <aside aria-label="Selected file" className={`${card} [animation:pop-in_360ms_var(--ease-out-soft)_both] order-first flex flex-col gap-4 lg:sticky lg:top-4 lg:order-none`}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col">
             <h2 className="truncate font-display text-[22px] font-bold">{t.title}</h2>

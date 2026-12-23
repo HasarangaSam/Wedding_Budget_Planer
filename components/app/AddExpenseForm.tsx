@@ -10,6 +10,7 @@ import { amountWarning, formatLKR, parseAmount, toLakhs } from "@/lib/money";
 import { DEFAULT_LABEL, STATUS_OPTIONS, type AddStatus } from "@/lib/validation/payment";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { ProofPicker } from "@/components/app/ProofPicker";
+import { Petals } from "@/components/ui/Petals";
 import type { Uploaded } from "@/lib/upload-client";
 
 type Props = {
@@ -110,10 +111,11 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
       </div>
 
       {saved ? (
-        <div role="status" className="flex flex-col items-center gap-3 rounded-[24px] bg-green-soft px-5 py-7 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-betel-green text-white">
+        <div role="status" className="flex flex-col items-center gap-3 rounded-[24px] bg-green-soft px-5 py-7 text-center [animation:pop-in_360ms_var(--ease-out-soft)_both]">
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-betel-green text-white [animation:mate-in_520ms_var(--ease-spring)_both]">
+            <Petals />
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
+              <path d="M20 6 9 17l-5-5" pathLength={1} strokeDasharray={1} className="[--len:1] [animation:draw_420ms_var(--ease-out-soft)_220ms_both]" />
             </svg>
           </span>
           <b className="font-display text-2xl font-bold text-green-ink">Saved!</b>

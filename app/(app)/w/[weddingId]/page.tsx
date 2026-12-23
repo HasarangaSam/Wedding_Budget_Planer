@@ -158,7 +158,7 @@ export default async function HomePage(props: PageProps<"/w/[weddingId]">) {
         <section aria-label="Recent activity" className={`${card} flex flex-[1_1_340px] flex-col gap-3`}>
           <h2 className="font-display text-[22px] font-bold text-ink">Recent activity</h2>
           {activity.length ? (
-            <ul className="flex flex-col divide-y divide-gold-line">
+            <ul className="stagger flex flex-col divide-y divide-gold-line">
               {activity.map((a) => {
                 const href = activityHref(weddingId, a);
                 const text = activityText(a);

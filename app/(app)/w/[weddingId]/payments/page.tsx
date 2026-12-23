@@ -113,13 +113,13 @@ export default async function PaymentsPage(props: PageProps<"/w/[weddingId]/paym
         {t.late.length > 0 && (
           <section className={section} aria-label="Late">
             <h2 className="font-display text-[22px] font-bold text-amber-ink">Late</h2>
-            <ul className="flex flex-col gap-2.5">{t.late.map(row)}</ul>
+            <ul className="stagger flex flex-col gap-2.5">{t.late.map(row)}</ul>
           </section>
         )}
         {t.months.map((m) => (
           <section key={m.key} className={section} aria-label={m.title}>
             <h2 className="font-display text-[22px] font-bold text-kandyan-red">{m.title}</h2>
-            <ul className="flex flex-col gap-2.5">{m.items.map(row)}</ul>
+            <ul className="stagger flex flex-col gap-2.5">{m.items.map(row)}</ul>
           </section>
         ))}
         {paid.length > 0 && (
@@ -133,7 +133,7 @@ export default async function PaymentsPage(props: PageProps<"/w/[weddingId]/paym
               {paid.map((m) => (
                 <section key={m.key} className={section} aria-label={`Paid in ${m.title}`}>
                   <h3 className="text-sm font-extrabold text-muted-ink">{m.title}</h3>
-                  <ul className="flex flex-col gap-2.5">{m.items.map(row)}</ul>
+                  <ul className="stagger flex flex-col gap-2.5">{m.items.map(row)}</ul>
                 </section>
               ))}
             </div>
@@ -206,7 +206,7 @@ export default async function PaymentsPage(props: PageProps<"/w/[weddingId]/paym
         <section aria-label={`Payments in ${monthTitle(year, m)}`} className="flex flex-col gap-2.5">
           <h2 className="font-display text-[22px] font-bold text-ink">In {monthTitle(year, m)}</h2>
           {items.length ? (
-            <ul className="flex flex-col gap-2.5">{items.map(row)}</ul>
+            <ul className="stagger flex flex-col gap-2.5">{items.map(row)}</ul>
           ) : (
             <p className="text-muted-ink">No payments this month.</p>
           )}

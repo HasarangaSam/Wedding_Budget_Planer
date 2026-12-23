@@ -89,7 +89,7 @@ export default async function VendorPage(props: PageProps<"/w/[weddingId]/vendor
                   <b className="text-betel-green">{v.pctPaid}%</b>
                 </div>
                 <div className="h-3 overflow-hidden rounded-full bg-sandal" aria-hidden="true">
-                  <div className="h-full rounded-full bg-betel-green" style={{ width: `${Math.min(100, v.pctPaid)}%` }} />
+                  <div className="fill-in h-full rounded-full bg-betel-green" style={{ width: `${Math.min(100, v.pctPaid)}%` }} />
                 </div>
               </div>
             )}
