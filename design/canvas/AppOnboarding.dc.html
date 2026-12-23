@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding · Budget and guests</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #FBF6EC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; width: 100%">
+  <div aria-hidden="true" style="background: #8C1C13; height: 14px; overflow: hidden"><svg width="100%" height="14" aria-hidden="true"><defs><pattern id="liya-onb" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 7.0c6-5.3 18-5.3 24 0s18 5.3 24 0" fill="none" stroke="#C9962B" stroke-width="1.4"/><circle cx="12" cy="3.5" r="1.6" fill="#C9962B"/><circle cx="36" cy="10.5" r="1.6" fill="#C9962B"/></pattern></defs><rect width="100%" height="14" fill="url(#liya-onb)"/></svg></div>
+
+  <div style="max-width: 1100px; margin: 0 auto; padding: 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <span style="display: flex; align-items: center; gap: 10px; color: #8C1C13">
+      <span style="width: 38px; height: 38px; border-radius: 12px; background: #8C1C13; color: #C9962B; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-4 0-8-3-8-7 3 0 6 2 8 5 2-3 5-5 8-5 0 4-4 7-8 7z"/><path d="M12 18c-2-2-3-5-3-8 0-3 1.5-5.5 3-7 1.5 1.5 3 4 3 7 0 3-1 6-3 8z"/></svg>
+      </span>
+      <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 25px">MangalaMate</span>
+    </span>
+    <div style="display: flex; align-items: center; gap: 12px; flex: 0 1 320px; min-width: 200px">
+      <div style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" role="img" aria-label="Step 5 of 5">
+        <span style="height: 8px; border-radius: 999px; background: #8C1C13"></span>
+        <span style="height: 8px; border-radius: 999px; background: #8C1C13"></span>
+        <span style="height: 8px; border-radius: 999px; background: #8C1C13"></span>
+        <span style="height: 8px; border-radius: 999px; background: #8C1C13"></span>
+        <span style="height: 8px; border-radius: 999px; background: #C9962B"></span>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #6B5444; white-space: nowrap">Step 5 of 5</span>
+    </div>
+  </div>
+
+  <main style="max-width: 1100px; margin: 0 auto; padding: 16px 20px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 32px">
+
+    <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+      <div data-picture-slot style="width: 100%; max-width: 420px; aspect-ratio: 4 / 5; border-radius: 999px 999px 32px 32px; outline: 2px solid #C9962B; outline-offset: 8px; background: #F5E9D3; border: 2px dashed #C9A35A; color: #8C1C13; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; box-sizing: border-box">Mate, the Perahera elephant, holding a gold till box (prompt M2)</div>
+      <div style="background: #FFFFFF; border-radius: 22px 22px 22px 6px; padding: 14px 18px; font-size: 15px; line-height: 1.5; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE; max-width: 420px">Last one, Nimali! A rough number is fine. You can change it any time.</div>
+    </div>
+
+    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 38px; line-height: 1.1; color: #8C1C13">What's your total wedding budget?</h1>
+
+      <div style="background: #FFFFFF; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <label for="budget" style="font-size: 13px; font-weight: 700; color: #6B5444">Total budget for all events</label>
+        <div style="display: flex; align-items: baseline; gap: 8px">
+          <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 22px; font-weight: 700; color: #6B5444">Rs.</span>
+          <input id="budget" value="5,000,000" inputmode="numeric" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 40px; font-weight: 700; color: #2B1A12; padding: 0; font-variant-numeric: lining-nums tabular-nums">
+        </div>
+        <span style="align-self: flex-start; background: #F8EBCB; color: #6E4A0E; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px">= 50 lakhs · tip: type "50L"</span>
+        <div style="position: relative; height: 10px; border-radius: 999px; background: #F1E6CF; margin: 8px 0 4px">
+          <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 42%; border-radius: 999px; background: #8C1C13"></div>
+          <div style="position: absolute; left: calc(42% - 13px); top: -8px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; border: 4px solid #8C1C13; box-sizing: border-box"></div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; color: #2B1A12; font: 700 15px 'Plus Jakarta Sans', sans-serif">25L</button>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; color: #2B1A12; font: 700 15px 'Plus Jakarta Sans', sans-serif">35L</button>
+          <button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #8C1C13; background: #8C1C13; color: #FFFFFF; font: 700 15px 'Plus Jakarta Sans', sans-serif">50L</button>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; color: #2B1A12; font: 700 15px 'Plus Jakarta Sans', sans-serif">75L</button>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; color: #2B1A12; font: 700 15px 'Plus Jakarta Sans', sans-serif">1 crore</button>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-weight: 700">Wedding day guests</span>
+          <span style="font-size: 13px; color: #6B5444">A rough guess is fine</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <button type="button" aria-label="Fewer guests" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #F5E9D3; color: #8C1C13; font: 700 22px sans-serif">−</button>
+          <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 26px; font-weight: 700; min-width: 52px; text-align: center; font-variant-numeric: lining-nums tabular-nums">320</span>
+          <button type="button" aria-label="More guests" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #F5E9D3; color: #8C1C13; font: 700 22px sans-serif">+</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <a href="#back" style="text-decoration: none; color: #8C1C13; font-weight: 700; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; display: inline-flex; align-items: center">Back</a>
+        <a href="AppHome.dc.html" style="flex: 1 1 220px; text-decoration: none; background: #8C1C13; color: #FFFFFF; border-radius: 999px; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 17px">Build our budget
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

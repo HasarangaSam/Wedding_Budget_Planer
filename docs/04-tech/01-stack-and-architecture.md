@@ -1,0 +1,180 @@
+# 04.1 · Stack & Architecture
+
+> Step 3 of the project. What we build MangalaMate with, how the pieces fit, and where every file goes.
+> Library facts were checked against current docs on 23 Dec 2026 (Next.js 16, Better Auth, Resend, Vercel). **Re-check versions when you start building.**
+
+---
+
+## 1. The stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | **Next.js 16** (App Router, TypeScript, React Server Components, Server Actions) | One codebase for the landing page, the app and the API. Fast on phones because most pages render on the server. |
+| Styling | **Tailwind CSS v4** (`@theme` tokens in CSS) | Comes with `create-next-app`. The Kandyan design tokens map straight into it (see [05-ui-build-guide.md](05-ui-build-guide.md)). |
+| Database | **MongoDB Atlas** + **Mongoose** | Flexible documents suit weddings, which all differ (events, categories, schedules). Free M0 cluster to start. |
+| Auth | **Better Auth** (MongoDB adapter, magic-link email, Google sign-in) | Modern, TypeScript-first, works with MongoDB and Next.js. **Alternative:** Auth.js v5 (`next-auth`) with `@auth/mongodb-adapter`, if you prefer it. |
+| Email | **Resend** + **React Email** | Simple API, idempotency keys (no duplicate reminders), React templates that match the design |
+| Scheduling | **Vercel Cron** (start) → **Vercel Schedules** or Pro cron when needed | Runs the daily reminder job. The job is written so any scheduler can call it. |
+| Validation | **Zod** | One schema validates forms on the client and the server |
+| File storage (receipts & proof) | **Vercel Blob, private store**: direct browser uploads (`handleUpload`), files served only through our own route after a membership check. Cloudflare R2 / S3 is the fallback if hosting moves off Vercel. | Receipts and bank screenshots are private financial documents: never public URLs |
+| Image handling | Compress and resize images in the browser before upload (max ~1600 px, WebP/JPEG). Accept `image/*` and `application/pdf`, 10 MB limit. | Phone photos are large; Sri Lankan mobile data costs money |
+| Charts | Hand-made SVG (budget ring, bars) | Only a few simple shapes are needed, so no heavy chart library |
+| PDF export | `@react-pdf/renderer` (V1) | PDF summary for parents |
+| Tests | **Vitest** (logic) + **Playwright** (key flows on phone and desktop sizes) | |
+| Hosting | **Vercel** (functions in Mumbai `bom1`) + **Atlas in Mumbai** (`ap-south-1`) | The closest region to Sri Lanka, so the app feels fast |
+| Package manager | **pnpm** | Fast installs, strict dependencies |
+
+### Rules for the stack
+
+- **Server first.** Pages are Server Components that read from MongoDB directly. Only interactive parts (keypad, slider, toggles) are Client Components.
+- **Mutations are Server Actions.** Route Handlers (`app/api/...`) only exist for things outside the app: auth, cron, email links, exports, webhooks.
+- **Money is stored as whole cents in integers** (`amountCents: 125000000` = Rs. 1,250,000.00). No floating-point money anywhere.
+- **Dates are stored in UTC.** Every "today" calculation uses the wedding's time zone (`Asia/Colombo`).
+- **Every query is scoped to a wedding the user belongs to.** No exceptions (see [03-api-auth-and-logic.md](03-api-auth-and-logic.md)).
+
+---
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Couple's phone / laptop"]
+    UI["Next.js pages<br/>(Server + Client Components)"]
+  end
+
+  subgraph Vercel["Vercel (bom1)"]
+    RSC["Server Components<br/>read data"]
+    SA["Server Actions<br/>add expense, mark paid…"]
+    API["Route Handlers<br/>/api/auth · /api/cron · /api/email · /api/export"]
+    PROXY["proxy.ts<br/>protects /app routes"]
+  end
+
+  subgraph Data["MongoDB Atlas (Mumbai)"]
+    DB[("weddings · categories · vendors<br/>payments · quotes · members<br/>emailLog · auth collections")]
+  end
+
+  CRON["Vercel Cron<br/>daily 02:00 UTC ≈ 7:30–8:30 AM Sri Lanka"]
+  RESEND["Resend<br/>email delivery"]
+  INBOX["Couple's inbox"]
+
+  UI --> PROXY --> RSC --> DB
+  UI --> SA --> DB
+  CRON --> API
+  API --> DB
+  API --> RESEND --> INBOX
+  INBOX -- "Mark as paid link" --> API
+```
+
+### Request flow examples
+
+1. **Open dashboard:** `proxy.ts` checks the session cookie → `app/(app)/w/[weddingId]/page.tsx` (Server Component) calls `getDashboard(weddingId)` → MongoDB aggregation → HTML streamed to the phone.
+2. **Add expense:** the keypad form (Client Component) calls the `addPayment` Server Action → Zod validation → membership check → insert → `revalidatePath` → the dashboard updates.
+3. **Morning reminders:** Vercel Cron calls `GET /api/cron/reminders` with `Authorization: Bearer CRON_SECRET` → finds due payments → writes `emailLog` rows → sends through Resend with idempotency keys.
+4. **"Mark as paid" from email:** the link opens `/email/action?token=…` → a page asks "Mark Rs. 150,000 to Shiran Photography as paid?" → the user taps **Confirm** (a POST) → the payment is updated. **Links in emails never change data on GET**, because email scanners open links automatically.
+
+---
+
+## 3. Folder structure
+
+```
+mangalamate/
+├── app/
+│   ├── (marketing)/                  # Public pages
+│   │   ├── page.tsx                  # Landing page
+│   │   ├── privacy/page.tsx
+│   │   └── terms/page.tsx
+│   ├── (auth)/
+│   │   ├── sign-in/page.tsx          # Magic link + Google
+│   │   └── invite/[token]/page.tsx   # Accept partner/family invite
+│   ├── (app)/                        # Signed-in area (AppHeader layout)
+│   │   ├── layout.tsx                # Loads session, renders AppHeader
+│   │   ├── onboarding/page.tsx       # 5-step wizard
+│   │   └── w/[weddingId]/
+│   │       ├── page.tsx              # Home dashboard
+│   │       ├── budget/page.tsx
+│   │       ├── budget/[categoryId]/page.tsx
+│   │       ├── venue/page.tsx        # Per-plate calculator
+│   │       ├── vendors/page.tsx
+│   │       ├── vendors/[vendorId]/page.tsx
+│   │       ├── payments/page.tsx
+│       ├── receipts/page.tsx     # Receipts & proof gallery
+│   │       ├── events/page.tsx
+│   │       ├── gifts/page.tsx        # V1
+│   │       ├── checklist/page.tsx    # V1
+│   │       ├── settings/page.tsx     # Details, members, reminders, export, delete
+│   │       └── @modal/(.)add/page.tsx  # "Add expense" as a modal (intercepting route)
+│   ├── email/action/page.tsx         # Confirm page for email buttons
+│   ├── api/
+│   │   ├── auth/[...all]/route.ts    # Better Auth handler
+│   │   ├── cron/reminders/route.ts   # Daily reminder job
+│   │   ├── email/unsubscribe/route.ts  # One-click unsubscribe (POST)
+│   ├── files/upload/route.ts     # Issues a signed upload URL after a membership check
+│   ├── files/[fileId]/route.ts   # Redirects to a short-lived signed download URL
+│   │   └── export/[weddingId]/route.ts # CSV / PDF (V1)
+│   ├── layout.tsx                    # Fonts, <html lang>, metadata
+│   └── globals.css                   # Tailwind + Kandyan @theme tokens
+├── components/
+│   ├── ui/                           # Button, Card, Chip, StatTile, ProgressBar, Segmented, Switch, Input
+│   ├── kandyan/                      # LiyawelaBand, LotusDivider, ArchFrame
+│   ├── money/                        # MoneyText, AmountKeypad, BudgetRing
+│   ├── app/                          # AppHeader, PaymentRow, CategoryCard, VendorStepper, EventCard
+│   └── marketing/                    # Hero, FeatureCard, GuestSliderDemo
+├── lib/
+│   ├── auth.ts                       # Better Auth server config
+│   ├── auth-client.ts                # Better Auth React client
+│   ├── db.ts                         # Cached Mongoose + MongoClient connection
+│   ├── models/                       # Mongoose models (see 02-data-model.md)
+│   ├── data/                         # Read functions used by Server Components
+│   ├── actions/                      # Server Actions (mutations)
+│   ├── permissions.ts                # requireMember(), role checks
+│   ├── money.ts                      # parseAmount("12.5L"), formatLKR(), lakhs
+│   ├── venue.ts                      # Per-plate ++ calculator
+│   ├── budget-templates.ts           # Default splits per wedding style
+│   ├── dates.ts                      # Asia/Colombo helpers
+│   ├── reminders/                    # Planner, sender, tokens (see 04-email-reminders.md)
+│   └── validation/                   # Zod schemas
+├── emails/                           # React Email templates
+├── public/images/                    # AI-generated art from Step 4 (webp)
+├── tests/
+│   ├── unit/                         # Vitest
+│   └── e2e/                          # Playwright (phone 390×844 + desktop 1280×800)
+├── proxy.ts                          # Next.js 16 proxy (was middleware.ts): auth gate for /onboarding, /w/*
+├── vercel.json                       # Cron schedule
+├── .env.example
+├── CLAUDE.md                         # Instructions for Claude Code when building
+└── package.json
+```
+
+---
+
+## 4. Environment variables
+
+Put these in `.env.local` (never commit it) and in Vercel → Project → Settings → Environment Variables. Commit only `.env.example` with empty values.
+
+| Variable | What it is |
+|---|---|
+| `MONGODB_URI` | Atlas connection string (database name `mangalamate`) |
+| `BETTER_AUTH_SECRET` | Long random string (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | `http://localhost:3000` locally, the real domain in production |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth app for "Sign in with Google" |
+| `RESEND_API_KEY` | Resend API key |
+| `EMAIL_FROM` | `MangalaMate <reminders@mangalamate.lk>` (verified domain) |
+| `CRON_SECRET` | Random string. Vercel sends it as `Authorization: Bearer …` to cron routes. |
+| `EMAIL_ACTION_SECRET` | Random string used to sign "Mark as paid" / "Snooze" / unsubscribe links |
+| `NEXT_PUBLIC_APP_URL` | Public base URL for links in emails |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token (private store). Added automatically when you connect a Blob store to the project. |
+
+---
+
+## 5. Key decisions log
+
+| # | Decision | Reason | Revisit when |
+|---|---|---|---|
+| D1 | One responsive web app, no native app | The couple asked for this; one codebase; works on every phone | Users ask for push notifications → add a PWA first |
+| D2 | MongoDB + Mongoose | Requested stack; flexible wedding structures | Heavy reporting needs → add aggregation views |
+| D3 | Money in integer cents | No rounding bugs | Never |
+| D4 | Better Auth over Auth.js | Current, TypeScript-first, MongoDB adapter, magic link + Google | If the team already knows Auth.js, switching is fine |
+| D5 | Daily cron, idempotent job | Works on the free Vercel plan; safe to re-run | More precise send times needed → hourly via Vercel Schedules or Pro |
+| D6 | Email links confirm on a page (POST), never on GET | Email security scanners pre-open links | Never |
+| D7 | Multi-couple accounts from day one | Costs little; supports parents, partner and future couples | — |
+| D8 | Proof files in private object storage, metadata in MongoDB | Receipts are private; MongoDB is not a file store | — |

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; background: #FFFFFF; border-bottom: 1px solid #E8D7AE; width: 100%">
+  <div aria-hidden="true" style="background: #8C1C13; height: 14px; overflow: hidden"><svg width="100%" height="14" aria-hidden="true"><defs><pattern id="liya-hdr" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 7.0c6-5.3 18-5.3 24 0s18 5.3 24 0" fill="none" stroke="#C9962B" stroke-width="1.4"/><circle cx="12" cy="3.5" r="1.6" fill="#C9962B"/><circle cx="36" cy="10.5" r="1.6" fill="#C9962B"/></pattern></defs><rect width="100%" height="14" fill="url(#liya-hdr)"/></svg></div>
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px 20px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="AppHome.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #8C1C13; min-width: 0">
+      <span style="width: 38px; height: 38px; flex: none; border-radius: 12px; background: #8C1C13; color: #C9962B; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-4 0-8-3-8-7 3 0 6 2 8 5 2-3 5-5 8-5 0 4-4 7-8 7z"/><path d="M12 18c-2-2-3-5-3-8 0-3 1.5-5.5 3-7 1.5 1.5 3 4 3 7 0 3-1 6-3 8z"/></svg>
+      </span>
+      <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 25px">MangalaMate</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 10px; flex: none">
+      <a href="AppAdd.dc.html" aria-label="Add expense" style="text-decoration: none; background: #8C1C13; color: #FFFFFF; font-weight: 800; font-size: 15px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</a>
+      <a href="#settings" aria-label="Nimali and Kasun, account and settings" style="text-decoration: none; display: flex">
+        <span style="width: 36px; height: 36px; border-radius: 50%; background: #F5E9D3; color: #8C1C13; border: 2px solid #FFFFFF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">N</span>
+        <span style="width: 36px; height: 36px; margin-left: -10px; border-radius: 50%; background: #F8EBCB; color: #6E4A0E; border: 2px solid #FFFFFF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">K</span>
+      </a>
+    </div>
+  </div>
+  <nav aria-label="App sections" style="max-width: 1200px; margin: 0 auto; padding: 12px 20px; box-sizing: border-box; display: flex; gap: 8px; overflow-x: auto">
+    <a href="AppHome.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{homeBg}}; color: {{homeFg}}">Home</a>
+    <a href="AppBudget.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{budgetBg}}; color: {{budgetFg}}">Budget</a>
+    <a href="AppVenue.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{venueBg}}; color: {{venueFg}}">Venue</a>
+    <a href="AppVendor.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{vendorsBg}}; color: {{vendorsFg}}">Vendors</a>
+    <a href="AppPayments.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{paymentsBg}}; color: {{paymentsFg}}">Payments</a>
+    <a href="AppReceipts.dc.html" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{receiptsBg}}; color: {{receiptsFg}}">Receipts</a>
+    <a href="#events" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: #FBF6EC; color: #6B5444">Events</a>
+    <a href="#settings" style="flex: none; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: #FBF6EC; color: #6B5444">Settings</a>
+  </nav>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","budget","venue","vendors","payments","receipts"],"default":"home"},"$preview":{"width":1280,"height":150}}'>
+class Component extends DCLogic {
+renderVals() {
+const a = this.props.active ?? 'home';
+const pill = (k) => a === k ? ['#8C1C13', '#FFFFFF'] : ['#FBF6EC', '#6B5444'];
+const [homeBg, homeFg] = pill('home');
+const [budgetBg, budgetFg] = pill('budget');
+const [venueBg, venueFg] = pill('venue');
+const [vendorsBg, vendorsFg] = pill('vendors');
+const [paymentsBg, paymentsFg] = pill('payments');
+const [receiptsBg, receiptsFg] = pill('receipts');
+return { homeBg, homeFg, budgetBg, budgetFg, venueBg, venueFg, vendorsBg, vendorsFg, paymentsBg, paymentsFg, receiptsBg, receiptsFg };
+}
+}
+</script>
+</body>
+</html>

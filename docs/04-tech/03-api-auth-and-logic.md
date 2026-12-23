@@ -1,0 +1,321 @@
+# 04.3 · Auth, Permissions, Server Actions & Business Logic
+
+> How people sign in, who can do what, how data changes, and the Sri Lankan money logic (lakhs, "++", payers).
+
+---
+
+## 1. Sign-in (Better Auth)
+
+**Methods:** email magic link (no passwords to forget) and "Continue with Google". Nothing else in the MVP.
+
+```ts
+// lib/auth.ts
+import "server-only";
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { magicLink } from "better-auth/plugins";
+import { nextCookies } from "better-auth/next-js";
+import { getMongoDb } from "@/lib/db";
+import { sendMagicLinkEmail } from "@/lib/email/send";
+
+export const auth = betterAuth({
+  database: mongodbAdapter(await getMongoDb()),
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+  },
+  session: { expiresIn: 60 * 60 * 24 * 30 },          // 30 days: couples use this for months
+  plugins: [
+    magicLink({
+      expiresIn: 60 * 15,                               // 15 minutes
+      sendMagicLink: async ({ email, url }) => sendMagicLinkEmail({ to: email, url }),
+    }),
+    nextCookies(),                                      // must be the LAST plugin
+  ],
+});
+```
+
+```ts
+// app/api/auth/[...all]/route.ts
+import { auth } from "@/lib/auth";
+import { toNextJsHandler } from "better-auth/next-js";
+export const { GET, POST } = toNextJsHandler(auth);
+```
+
+```ts
+// lib/auth-client.ts  (Client Components)
+import { createAuthClient } from "better-auth/react";
+import { magicLinkClient } from "better-auth/client/plugins";
+export const authClient = createAuthClient({ plugins: [magicLinkClient()] });
+// authClient.signIn.magicLink({ email, callbackURL: "/onboarding" })
+// authClient.signIn.social({ provider: "google", callbackURL: "/onboarding" })
+```
+
+**Check every API call against current Better Auth docs when building**: plugin import paths change between versions.
+
+### Getting the session on the server
+
+```ts
+// lib/session.ts
+import "server-only";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+
+export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+
+export async function requireUser() {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  return session.user;
+}
+```
+
+### `proxy.ts` (Next.js 16's renamed middleware)
+
+Only a **fast, optimistic** check: does a session cookie exist? If not, redirect `/onboarding` and `/w/*` to `/sign-in`. It **does not** replace the real checks in pages and actions (cookies can be faked; the database check in `requireMember` is the real gate).
+
+```ts
+// proxy.ts
+import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+
+export function proxy(request: NextRequest) {
+  if (!getSessionCookie(request)) {
+    return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+  return NextResponse.next();
+}
+export const config = { matcher: ["/onboarding", "/w/:path*"] };
+```
+
+---
+
+## 2. Roles & permissions
+
+| Action | Owner | Editor | Viewer |
+|---|:-:|:-:|:-:|
+| See budget, payments, receipts | ✅ | ✅ | ✅ |
+| Add / edit expenses, mark paid, upload proof | ✅ | ✅ | — |
+| Add / edit vendors, events, categories, plan amounts | ✅ | ✅ | — |
+| Change total budget, payers, "++" rates | ✅ | ✅ | — |
+| Invite or remove people, change roles | ✅ | — | — |
+| Export, delete wedding | ✅ | — | — |
+| Own email reminder settings | ✅ | ✅ | ✅ |
+
+Typical setup: the couple are **owners**, parents are **editors** (they pay and upload slips), aunts and planners are **viewers**.
+
+```ts
+// lib/permissions.ts
+import "server-only";
+type Role = "owner" | "editor" | "viewer";
+const rank: Record<Role, number> = { viewer: 1, editor: 2, owner: 3 };
+
+export async function requireMember(weddingId: string, min: Role = "viewer") {
+  const user = await requireUser();
+  const member = await Member.findOne({ weddingId, userId: user.id }).lean();
+  if (!member || rank[member.role] < rank[min]) notFound();   // 404, not 403: don't reveal the wedding exists
+  return { user, member };
+}
+```
+
+**Golden rule:** every Server Component data read, Server Action and Route Handler that touches wedding data starts with `requireMember(weddingId, …)`, and every query includes `weddingId`. A Vitest test ("permissions.spec.ts") calls each action as a viewer and as a stranger and expects failure.
+
+---
+
+## 3. Server Actions (all writes)
+
+Pattern for every action:
+
+```ts
+// lib/actions/payments.ts
+"use server";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+
+const AddPayment = z.object({
+  weddingId: z.string(),
+  categoryId: z.string(),
+  vendorId: z.string().optional(),
+  label: z.string().min(1).max(80),
+  amount: z.string(),                         // raw keypad text: "50000", "12.5L"
+  status: z.enum(["planned", "paid"]),
+  dueDate: z.coerce.date().optional(),
+  paidAt: z.coerce.date().optional(),
+  payerKey: z.string(),
+  attachmentIds: z.array(z.string()).max(5).default([]),
+  note: z.string().max(500).optional(),
+});
+
+export async function addPayment(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const data = AddPayment.parse(input);                         // 1. validate
+  const { user } = await requireMember(data.weddingId, "editor"); // 2. authorise
+  const amountCents = parseAmount(data.amount);                 // 3. business rules
+  if (!amountCents) return { ok: false, error: "Enter an amount" };
+  // 4. write (+ link attachments, bump attachmentCount, write activity row)
+  // 5. revalidate
+  revalidatePath(`/w/${data.weddingId}`, "layout");
+  return { ok: true, data: { id } };
+}
+```
+
+Actions return `{ ok: true, data } | { ok: false, error }` with friendly messages ("That amount looks too big. Did you mean Rs. 1,250,000?"). They never throw to the user.
+
+### Action list (MVP)
+
+| Area | Actions |
+|---|---|
+| Onboarding | `createWedding` (wedding + member + categories from template + events) |
+| Budget | `updateTotalBudget`, `updateCategoryPlan`, `addCategory`, `hideCategory`, `reorderCategories` |
+| Payments | `addPayment`, `updatePayment`, `markPaid`, `markPlanned`, `deletePayment`, `restorePayment`, `snoozePayment` |
+| Vendors | `addVendor` (with optional schedule: advance + instalments + balance → creates planned payments), `updateVendor`, `deleteVendor` |
+| Proof | `linkAttachment`, `unlinkAttachment`, `setAttachmentKind`, `deleteAttachment` |
+| Venue | `saveVenueQuote`, `chooseVenueQuote` (updates the Venue category plan if the couple agrees) |
+| Events | `addEvent`, `updateEvent`, `deleteEvent` |
+| Sharing | `createInvite`, `revokeInvite`, `acceptInvite`, `changeRole`, `removeMember` |
+| Settings | `updateReminderPrefs`, `updatePayers`, `updateTaxDefaults` |
+
+---
+
+## 4. Route Handlers (outside the app)
+
+| Route | Method | Purpose | Guard |
+|---|---|---|---|
+| `/api/auth/[...all]` | GET/POST | Better Auth | Better Auth |
+| `/api/cron/reminders` | GET | Daily reminder job | `Authorization: Bearer ${CRON_SECRET}` |
+| `/api/files/upload` | POST | Vercel Blob `handleUpload`: issues a client upload token | `requireMember(…, "editor")` in `onBeforeGenerateToken` |
+| `/api/files/[fileId]` | GET | Streams a private blob (`get(pathname, { access: "private" })`) | `requireMember(…, "viewer")` |
+| `/api/email/unsubscribe` | POST | One-click unsubscribe (`List-Unsubscribe-Post`) | Signed token |
+| `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze" from email | Signed token **+** confirm button |
+| `/api/export/[weddingId]` | GET | CSV / PDF / receipts ZIP | `requireMember(…, "owner")` |
+
+---
+
+## 5. Receipt & proof uploads
+
+```mermaid
+sequenceDiagram
+  participant P as Phone (Add expense)
+  participant N as Next.js /api/files/upload
+  participant B as Vercel Blob (private)
+  participant M as MongoDB
+  P->>P: Compress photo (≤1600px, WebP, ~300 KB)
+  P->>N: Ask for upload token (weddingId, file type, size)
+  N->>N: requireMember(editor), check type & size, build pathname w/<weddingId>/a/…
+  N-->>P: Client token
+  P->>B: Upload file directly (no 4.5 MB function limit)
+  B->>N: onUploadCompleted (pathname, size)
+  N->>M: Insert attachment {paymentId: null}
+  P->>N: addPayment(... attachmentIds)
+  N->>M: Link attachments, attachmentCount = n
+```
+
+Rules:
+- Allowed: `image/jpeg`, `image/png`, `image/webp`, `image/heic` (converted in the browser), `application/pdf`. Max **10 MB** after compression; max **5 files** per payment.
+- Compress in the browser (`browser-image-compression` or a canvas resize). Strip EXIF location data.
+- Files are **never** served from a public blob URL. `<img src="/api/files/<id>">` goes through the membership check. Send `Cache-Control: private, max-age=300`.
+- `onUploadCompleted` isn't called on localhost unless you use a tunnel (ngrok). In development, also insert the attachment from the client's upload response (idempotent on `blobPathname`).
+- A nightly job deletes attachments with `paymentId: null` older than 24 hours (abandoned uploads), from both Blob and MongoDB.
+- **Later:** read the amount and date from the image (OCR / vision model) and suggest it.
+
+---
+
+## 6. Business logic (`lib/`, pure functions, 100% unit tested)
+
+### 6.1 Amounts: `lib/money.ts`
+
+Sri Lankans talk in lakhs. The keypad and every amount field accept:
+
+| Input | Means | Cents |
+|---|---|---|
+| `50000` | Rs. 50,000 | 5,000,000 |
+| `12.5L` / `12.5 lakh` / `12.5 lakhs` | Rs. 1,250,000 | 125,000,000 |
+| `1.2M` / `1.2 mn` | Rs. 1,200,000 | 120,000,000 |
+| `50k` | Rs. 50,000 | 5,000,000 |
+| `Rs. 1,50,000` (Indian grouping) | Rs. 150,000 | 15,000,000 |
+
+```ts
+export function parseAmount(raw: string): number | null   // → cents, or null if not understood
+export function formatLKR(cents: number, opts?: { decimals?: boolean }): string  // "Rs. 1,250,000"
+export function toLakhs(cents: number): string            // "12.5 lakhs" (helper text under inputs)
+```
+Display uses **international grouping** (`1,250,000`) as in the design, with "12.5 lakhs" helper text. Use `Intl.NumberFormat("en-LK")`.
+
+Guard rails: reject zero and negative values; warn (don't block) above Rs. 50,000,000 ("Did you mean…?").
+
+### 6.2 Venue "++" calculator: `lib/venue.ts`
+
+Hotels quote "Rs. 5,200 ++" = plus service charge, plus taxes on top.
+
+```ts
+export function venueTotal(q: { platePriceCents: number; guests: number; pricing: "plus-plus" | "nett";
+                               serviceChargePct: number; taxPct: number; extrasCents?: number }) {
+  const base = q.platePriceCents * q.guests;
+  const total = q.pricing === "nett"
+    ? base
+    : Math.round(base * (1 + q.serviceChargePct / 100) * (1 + q.taxPct / 100));
+  return { baseCents: base, totalCents: total + (q.extrasCents ?? 0), perGuestCents: Math.round(total / q.guests) };
+}
+
+export function guestsThatFit(budgetCents: number, q: Omit<Parameters<typeof venueTotal>[0], "guests">): number
+```
+
+Test case from the design: 5,200 × 320 at 10% + 18% → **Rs. 2,159,872**; with a Rs. 2,000,000 plan → **296 guests fit**.
+
+> **Tax rates change.** Service charge, VAT and SSCL rates in Sri Lanka have changed several times. Defaults (10% / 18%) live in one place (`wedding.taxDefaults`), are editable per quote, and the UI says "Check the rates on your hotel's quote". Some hotels apply tax on base + service charge (compounded, as above); others apply both to the base. Offer a "How does your hotel calculate?" toggle in V1 if couples report differences.
+
+### 6.3 Budget templates: `lib/budget-templates.ts`
+
+```ts
+export const templates: Record<WeddingStyle, { categories: { key; name; icon; pct }[]; events: EventKind[] }>
+export function buildCategories(style, totalBudgetCents): Category[]   // pct → cents, remainder goes to buffer
+```
+Default split (Sinhala Buddhist): venue 40, liquor 6, photo 10, décor 7, bride 8, groom 3, jewellery 6, music 4, rituals 2, cake 2, invitations 2, transport 2, gifts 1, honeymoon 2, buffer 5. Other styles adjust (e.g. Muslim: no liquor, add mehendi; Tamil Hindu: add thali/rituals, more jewellery). Rounding must make the categories add up **exactly** to the total.
+
+### 6.4 Payer totals: `lib/payers.ts`
+
+```ts
+export function payerTotals(payments, payers): { key; label; paidCents; plannedCents; sharePct }[]
+```
+Shared payments use their `split`; if `split` is missing, divide equally among the wedding's payers (the last payer takes the leftover cents).
+
+### 6.5 Vendor schedule builder
+
+`buildSchedule({ contractCents, advanceCents, instalments: [{label, pct | cents, dueDate}], balanceDueDate })` → planned payments whose total equals the contract. Used by "Add vendor" (pick "Advance + 2 instalments + balance").
+
+### 6.6 Dates: `lib/dates.ts`
+
+```ts
+export const TZ = "Asia/Colombo";
+export function todayInColombo(): Date               // local date at 00:00
+export function daysUntil(date: Date): number        // "142 days to go"
+export function dueState(p): "paid" | "late" | "today" | "soon" | "later"   // soon = within 7 days
+```
+Use `date-fns` + `@date-fns/tz` (or Temporal when stable). Never `new Date().getDate()` on the server: Vercel runs in UTC.
+
+---
+
+## 7. Errors, loading & empty states
+
+- `app/(app)/w/[weddingId]/error.tsx`: Mate the elephant says "Something went wrong. Your data is safe." plus a retry button.
+- `loading.tsx` per route with skeleton cards in sandal colour (no spinners on full pages).
+- `not-found.tsx` for unknown weddings, vendors and payments.
+- Optimistic UI (`useOptimistic`) for **Mark paid** and **filter chips** so the phone feels instant.
+- Log server errors with the `weddingId` and action name; **never** log amounts with names, or email addresses.
+
+---
+
+## 8. Security checklist
+
+- [ ] `requireMember` in every read and write; queries always include `weddingId`
+- [ ] Zod validation on every action and route input
+- [ ] Email links: HMAC-signed (`EMAIL_ACTION_SECRET`), expire after 7 days, single purpose, and change data only after a POST confirm
+- [ ] Invite tokens stored as SHA-256 hashes, expire after 14 days
+- [ ] Private blobs only, served through the membership-checked route
+- [ ] Rate limits: magic-link requests (5 per hour per email), uploads (30 per hour per user), invites (20 per day per wedding)
+- [ ] Security headers in `next.config.ts`: CSP, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self)`
+- [ ] `server-only` imported in all server modules; no secrets in `NEXT_PUBLIC_*`
+- [ ] Dependency updates weekly (Dependabot or Renovate)

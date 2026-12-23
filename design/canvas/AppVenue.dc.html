@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Venue per-plate calculator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #FBF6EC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; width: 100%">
+<dc-import name="AppHeader" active="venue" hint-size="100%,130px"></dc-import>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 40px; color: #8C1C13">What will the venue really cost?</h1>
+    <span style="color: #6B5444; font-size: 15px">Enter the hotel's quote, switch on "++" if it says plus service charge and taxes, then slide the guest count.</span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+    <section aria-label="Quote details" style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 20px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 46px; height: 46px; border-radius: 15px; background: #F5E9D3; color: #8C1C13; display: flex; align-items: center; justify-content: center; flex: none">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg></span>
+        <div style="display: flex; flex-direction: column"><b style="font-size: 17px">Lotus Grand Hotel</b><span style="font-size: 13px; color: #6B5444">Wedding day · lunch buffet</span></div>
+      </div>
+
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800; color: #6B5444">Price per plate (Rs.)
+        <input type="number" inputmode="numeric" value="{{ plate }}" onChange="{{ onPlate }}" style="min-height: 56px; border: 2px solid #E8D7AE; border-radius: 18px; padding: 0 16px; font: 700 26px 'Plus Jakarta Sans', sans-serif; color: #2B1A12; font-variant-numeric: lining-nums tabular-nums; width: 100%; box-sizing: border-box"></label>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="guests" style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 800; color: #6B5444">Guests <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 30px; font-weight: 700; color: #8C1C13; font-variant-numeric: lining-nums tabular-nums">{{ guests }}</span></label>
+        <input id="guests" type="range" min="50" max="600" step="1" value="{{ guests }}" onChange="{{ onGuests }}" style="width: 100%; height: 44px; accent-color: #8C1C13; margin: 0">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B5444"><span>50</span><span>600</span></div>
+      </div>
+
+      <div style="background: #FBF6EC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">Quote is "++"</b><span style="font-size: 13px; color: #6B5444">Adds service charge and taxes on top</span></div>
+          <button type="button" role="switch" aria-checked="{{ ppAria }}" aria-label="Quote is plus plus" onClick="{{ togglePP }}" style="flex: none; width: 64px; height: 36px; border-radius: 999px; border: none; padding: 4px; background: {{ swBg }}; display: flex; justify-content: {{ swJustify }}; cursor: pointer">
+            <span style="width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+        </div>
+        <sc-if value="{{ pp }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; color: #6B5444">Service charge %
+              <input type="number" value="{{ sc }}" onChange="{{ onSc }}" style="min-height: 44px; border: 2px solid #E8D7AE; border-radius: 14px; padding: 0 12px; font: 700 16px 'Plus Jakarta Sans', sans-serif; width: 100%; box-sizing: border-box"></label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; color: #6B5444">Taxes %
+              <input type="number" value="{{ tax }}" onChange="{{ onTax }}" style="min-height: 44px; border: 2px solid #E8D7AE; border-radius: 14px; padding: 0 12px; font: 700 16px 'Plus Jakarta Sans', sans-serif; width: 100%; box-sizing: border-box"></label>
+          </div>
+          <span style="font-size: 12px; color: #6B5444; line-height: 1.5">Rates change. Copy them from your hotel's quote.</span>
+        </sc-if>
+      </div>
+    </section>
+
+    <section aria-label="Result" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #8C1C13; color: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 14px; font-weight: 700; color: #F3E2C7">Total venue bill</span>
+        <span aria-live="polite" style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 40px; font-weight: 700; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; color: #F3D58A; overflow-wrap: anywhere">{{ totalTxt }}</span>
+        <span style="font-size: 14px; color: #F3E2C7">{{ lakhTxt }} · really {{ effTxt }} a plate</span>
+        <div style="border-top: 1px solid rgba(255,255,255,0.2); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-variant-numeric: lining-nums tabular-nums">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span>{{ guests }} plates × {{ plateTxt }}</span><b>{{ baseTxt }}</b></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span>Service charge</span><b>{{ scTxt }}</b></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span>Taxes</span><b>{{ taxTxt }}</b></div>
+        </div>
+      </div>
+
+      <sc-if value="{{ over }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFF0DC; color: #7A4100; border-radius: 22px; padding: 16px 18px; font-size: 15px; line-height: 1.5"><b>{{ diffTxt }} over</b> your Rs. 2,000,000 venue plan. <b>{{ fits }} guests</b> would fit exactly, or move money from your safety cushion.</div>
+      </sc-if>
+      <sc-if value="{{ under }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #E4EFDF; color: #23502F; border-radius: 22px; padding: 16px 18px; font-size: 15px; line-height: 1.5"><b>Fits your plan!</b> {{ diffTxt }} to spare for that extra kavili table.</div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button type="button" style="flex: 1 1 200px; min-height: 52px; border-radius: 999px; border: none; background: #2F6B3F; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Use this quote</button>
+        <button type="button" style="flex: 1 1 160px; min-height: 52px; border-radius: 999px; border: 2px solid #E2CB97; background: #FFFFFF; color: #8C1C13; font: 800 16px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Save quote</button>
+      </div>
+
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <b style="font-size: 15px">Compare at {{ guests }} guests</b>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #F5E9D3">
+          <span style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px">Lotus Grand Hotel</b><span style="font-size: 12px; color: #6B5444">{{ plateTxt }} {{ ppLabel }}</span></span>
+          <b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 18px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">{{ totalTxt }}</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #FBF6EC">
+          <span style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px">Royal Garden Hall</b><span style="font-size: 12px; color: #6B5444">Rs. 3,900 nett</span></span>
+          <b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 18px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">{{ altTxt }}</b>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { plate: 5200, guests: 320, pp: true, sc: 10, tax: 18 }; }
+renderVals() {
+const s = this.state, plan = 2000000;
+const rs = (n) => 'Rs. ' + Math.round(n).toLocaleString('en-US');
+const num = (k) => (e) => this.setState({ [k]: Math.max(0, Number(e.target.value) || 0) });
+const base = s.plate * s.guests;
+const scAmt = s.pp ? base * s.sc / 100 : 0;
+const taxAmt = s.pp ? (base + scAmt) * s.tax / 100 : 0;
+const total = base + scAmt + taxAmt;
+const perPlate = s.plate * (s.pp ? (1 + s.sc / 100) * (1 + s.tax / 100) : 1);
+const over = total > plan;
+return {
+plate: s.plate, guests: s.guests, sc: s.sc, tax: s.tax, pp: s.pp, ppAria: s.pp ? 'true' : 'false',
+swBg: s.pp ? '#2F6B3F' : '#D8C9AE', swJustify: s.pp ? 'flex-end' : 'flex-start', ppLabel: s.pp ? '++' : 'nett',
+onPlate: num('plate'), onGuests: num('guests'), onSc: num('sc'), onTax: num('tax'), togglePP: () => this.setState({ pp: !s.pp }),
+totalTxt: rs(total), lakhTxt: (total / 100000).toFixed(1) + ' lakhs', effTxt: rs(perPlate), plateTxt: rs(s.plate),
+baseTxt: rs(base), scTxt: rs(scAmt), taxTxt: rs(taxAmt),
+over, under: !over, diffTxt: rs(Math.abs(total - plan)), fits: perPlate > 0 ? Math.floor(plan / perPlate) : 0,
+altTxt: rs(3900 * s.guests)
+};
+}
+}
+</script>
+</body>
+</html>

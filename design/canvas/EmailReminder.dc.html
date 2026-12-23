@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email · Payment reminder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; min-height: 1240px; box-sizing: border-box; background: #F1E8D8; padding: 24px 20px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; display: flex; flex-direction: column; gap: 14px">
+
+  <div style="font-size: 13px; color: #6B5444; display: flex; flex-direction: column; gap: 2px; padding: 0 8px">
+    <span><b>From:</b> MangalaMate &lt;reminders@mangalamate.lk&gt;</span>
+    <span><b>Subject:</b> Rs. 150,000 to Shiran Photography is due next Tuesday</span>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column">
+    <div style="background: #8C1C13; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span style="display: flex; align-items: center; gap: 10px; color: #F3D58A">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C9962B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-4 0-8-3-8-7 3 0 6 2 8 5 2-3 5-5 8-5 0 4-4 7-8 7z"/><path d="M12 18c-2-2-3-5-3-8 0-3 1.5-5.5 3-7 1.5 1.5 3 4 3 7 0 3-1 6-3 8z"/></svg>
+        <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 24px">MangalaMate</span>
+      </span>
+      <span style="color: #F3E2C7; font-size: 13px; font-weight: 700">142 days to go</span>
+    </div>
+    <div aria-hidden="true" style="background: #8C1C13; height: 12px; overflow: hidden"><svg width="100%" height="12" aria-hidden="true"><defs><pattern id="liya-mail" width="48" height="12" patternUnits="userSpaceOnUse"><path d="M0 6.0c6-4.6 18-4.6 24 0s18 4.6 24 0" fill="none" stroke="#C9962B" stroke-width="1.4"/><circle cx="12" cy="3.0" r="1.6" fill="#C9962B"/><circle cx="36" cy="9.0" r="1.6" fill="#C9962B"/></pattern></defs><rect width="100%" height="12" fill="url(#liya-mail)"/></svg></div>
+
+    <div style="padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div data-picture-slot style="width: 88px; height: 88px; flex: none; border-radius: 24px; background: #F5E9D3; border: 2px dashed #C9A35A; color: #8C1C13; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center">Mate with a temple bell (M3)</div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 28px; line-height: 1.15; color: #8C1C13">Hi Nimali &amp; Kasun!</h1>
+          <span style="font-size: 16px; line-height: 1.5">A friendly nudge: a payment is coming up next week.</span>
+        </div>
+      </div>
+
+      <div style="background: #FBF6EC; border: 2px solid #E8D7AE; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 18px">Shiran Photography</b><span style="font-size: 14px; color: #6B5444">2nd payment · Photography &amp; video</span></div>
+          <span style="background: #F8EBCB; color: #6E4A0E; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; white-space: nowrap">In 6 days</span>
+        </div>
+        <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 40px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 150,000</span>
+        <span style="font-size: 15px; color: #6B5444">Due <b style="color: #2B1A12">Tuesday, 29 December 2026</b> · Groom's family is paying</span>
+        <div style="height: 10px; border-radius: 999px; background: #F1E6CF; overflow: hidden"><div style="width: 50%; height: 100%; background: #2F6B3F; border-radius: 999px"></div></div>
+        <span style="font-size: 13px; color: #6B5444">Rs. 250,000 of Rs. 500,000 already paid</span>
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <a href="#mark-paid" style="flex: 1; text-decoration: none; background: #2F6B3F; color: #FFFFFF; font-weight: 800; font-size: 16px; min-height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center">Mark as paid</a>
+        <a href="#snooze" style="flex: 1; text-decoration: none; background: #FFFFFF; color: #8C1C13; border: 2px solid #E2CB97; font-weight: 800; font-size: 16px; min-height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; box-sizing: border-box">Snooze 3 days</a>
+      </div>
+
+      <div style="border-top: 2px dashed #E8D7AE; padding-top: 18px; display: flex; flex-direction: column; gap: 10px">
+        <b style="font-size: 16px">Also coming up</b>
+        <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 15px"><span>5 Jan · Rose Petal Décor advance</span><b style="font-variant-numeric: lining-nums tabular-nums">Rs. 100,000</b></div>
+        <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 15px"><span>20 Jan · Sakura Bridal Dressing</span><b style="font-variant-numeric: lining-nums tabular-nums">Rs. 50,000</b></div>
+      </div>
+
+      <div style="background: #F5E9D3; border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; gap: 14px">
+        <svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="36 percent paid" style="flex: none">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#2F6B3F" stroke-width="16" stroke-linecap="round" stroke-dasharray="109 302" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span style="font-size: 15px; line-height: 1.5">You've paid <b>36%</b> of your budget so far: <b>Rs. 17.8 lakhs</b> of Rs. 50 lakhs. Keep going!</span>
+      </div>
+
+      <a href="#open" style="align-self: center; color: #8C1C13; font-weight: 800; font-size: 15px">Open MangalaMate</a>
+    </div>
+  </div>
+
+  <div style="font-size: 12px; line-height: 1.6; color: #6B5444; text-align: center; padding: 4px 24px">
+    You're getting this because payment reminders are on for Nimali &amp; Kasun's wedding.<br>
+    <a href="#prefs" style="color: #8C1C13">Choose which emails you get</a> · <a href="#unsub" style="color: #8C1C13">Unsubscribe from reminders</a><br>
+    MangalaMate · Colombo, Sri Lanka
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

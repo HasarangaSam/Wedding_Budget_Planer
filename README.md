@@ -1,0 +1,17 @@
+# MangalaMate: Wedding Budget Planner for Sri Lankan Couples
+
+*Your wedding budget's best mate.* A friendly, playful, mobile-first wedding budget planner with email reminders and receipt/bank-transfer proof uploads.
+
+## Project docs
+
+| # | Document | What's inside |
+|---|---|---|
+| 01 | [Market research](docs/01-market-research.md) | Existing budget trackers compared, user complaints, Sri Lankan wedding realities, our opportunity |
+| 02 | [Product plan](docs/02-product-plan.md) | Vision, users, design principles, features (MVP / V1 / later), sitemap, flows, default budget split, email reminder spec, design direction, roadmap |
+| 03 | [Design](docs/03-design.md) | Colours, fonts, responsive rules, screen-by-screen decisions, picture slots. Live canvas: [MangalaMate Wedding Budget Planner](https://claude.ai/artifact/NRKARzLRarS2W8R4huiGTv) · source copy in [design/canvas](design/canvas/) |
+| 04 | [Technical workflow (Next.js + MongoDB)](docs/04-tech/README.md) | Stack & architecture, data model, auth & business logic, receipt uploads, email reminders, UI build guide, dev workflow, build phases, launch checklist. Rules for AI-assisted building: [CLAUDE.md](CLAUDE.md) |
+| 05 | AI image prompts | *Step 4* |
+
+## How we're working
+
+One step at a time, with a review after each step: **Plan → Design → Tech docs → Image prompts → Build**.

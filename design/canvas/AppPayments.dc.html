@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payments timeline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #FBF6EC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; width: 100%">
+<dc-import name="AppHeader" active="payments" hint-size="100%,130px"></dc-import>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 40px; color: #8C1C13">Payments</h1>
+      <span style="color: #6B5444; font-size: 15px">Every advance and balance, in order. We email you before each one.</span>
+    </div>
+    <div role="group" aria-label="View" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #FFFFFF; border-radius: 18px; padding: 6px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <button type="button" onClick="{{ showList }}" aria-pressed="{{ listAria }}" style="min-height: 44px; padding: 0 18px; border-radius: 14px; border: none; background: {{ listBg }}; color: {{ listFg }}; font: 800 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Timeline</button>
+      <button type="button" onClick="{{ showCal }}" aria-pressed="{{ calAria }}" style="min-height: 44px; padding: 0 18px; border-radius: 14px; border: none; background: {{ calBg }}; color: {{ calFg }}; font: 800 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Calendar</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+    <div style="background: #FFF0DC; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 800; color: #7A4100">Late</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 20,000</b><span style="font-size: 13px; color: #7A4100">1 payment, 3 days late</span></div>
+    <div style="background: #FFFFFF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE"><span style="font-size: 13px; font-weight: 800; color: #6B5444">Next 30 days</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 300,000</b><span style="font-size: 13px; color: #6B5444">3 payments</span></div>
+    <div style="background: #FFFFFF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE"><span style="font-size: 13px; font-weight: 800; color: #6B5444">Still to pay</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 1,995,000</b><span style="font-size: 13px; color: #6B5444">9 payments scheduled</span></div>
+    <a href="AppReceipts.dc.html" style="text-decoration: none; color: #2B1A12; background: #FFFFFF; border: 2px dashed #D98A2B; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 800; color: #7A4100">Missing proof</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700">3 payments</b><span style="font-size: 13px; color: #7A4100; font-weight: 700">Add receipts →</span></a>
+    <div style="background: #E4EFDF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 800; color: #23502F">Paid so far</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 1,780,000</b><span style="font-size: 13px; color: #23502F">12 payments</span></div>
+  </div>
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 22px">
+      <sc-for list="{{ months }}" as="m" hint-placeholder-count="5">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 20px; color: {{ m.color }}">{{ m.title }}</h2>
+          <sc-for list="{{ m.items }}" as="p" hint-placeholder-count="2">
+            <div style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; box-shadow: 0 2px 0 {{ p.edge }}">
+              <div style="width: 54px; flex: none; border-radius: 16px; background: {{ p.dateBg }}; text-align: center; padding: 6px 0; display: flex; flex-direction: column">
+                <span style="font-size: 11px; font-weight: 800; color: {{ p.dateFg }}; text-transform: uppercase">{{ p.mon }}</span>
+                <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 22px; font-weight: 700; line-height: 1.1">{{ p.day }}</span>
+              </div>
+              <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <b style="font-size: 15px">{{ p.vendor }}</b>
+                <span style="font-size: 13px; color: {{ p.noteFg }}; font-weight: 600">{{ p.what }} · {{ p.note }}</span>
+              </div>
+              <b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">{{ p.amount }}</b>
+              <sc-if value="{{ p.paid }}" hint-placeholder-val="{{ false }}">
+                <span style="min-height: 44px; padding: 0 14px; border-radius: 999px; background: #E4EFDF; color: #23502F; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; gap: 6px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Paid</span>
+              </sc-if>
+              <sc-if value="{{ p.unpaid }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ p.pay }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #2F6B3F; background: #FFFFFF; color: #2F6B3F; font: 800 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Mark paid</button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCal }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="January 2027" style="background: #FFFFFF; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px">January 2027</h2>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 12px; font-weight: 800; color: #6B5444; text-align: center">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ cal }}" as="d" hint-placeholder-count="35">
+          <div style="min-height: 64px; border-radius: 14px; background: {{ d.bg }}; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; overflow: hidden">
+            <span style="font-size: 13px; font-weight: 700; color: {{ d.fg }}">{{ d.n }}</span>
+            <span style="font-size: 11px; font-weight: 800; color: #8C1C13; line-height: 1.2; overflow-wrap: anywhere">{{ d.tag }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1700}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { view: 'list', paid: {} }; }
+renderVals() {
+const s = this.state;
+const item = (id, mon, day, vendor, what, amount, note, late) => {
+const paid = !!s.paid[id];
+return { mon, day, vendor, what, amount, note: paid ? 'paid today' : note, paid, unpaid: !paid,
+dateBg: late && !paid ? '#FFF0DC' : '#F5E9D3', dateFg: late && !paid ? '#7A4100' : '#8C1C13', noteFg: late && !paid ? '#7A4100' : '#6B5444', edge: late && !paid ? '#F5D3A8' : '#E8D7AE',
+pay: () => this.setState({ paid: { ...s.paid, [id]: true } }) };
+};
+const months = [
+{ title: 'Late', color: '#7A4100', items: [item('a', 'Dec', '20', 'Hewisi Drummers', 'Advance', 'Rs. 20,000', '3 days late, did you pay?', true)] },
+{ title: 'December 2026', color: '#8C1C13', items: [item('b', 'Dec', '29', 'Shiran Photography', '2nd payment', 'Rs. 150,000', 'in 6 days · reminder sent')] },
+{ title: 'January 2027', color: '#8C1C13', items: [item('c', 'Jan', '05', 'Rose Petal Décor', 'Advance', 'Rs. 100,000', 'reminder on 29 Dec'), item('d', 'Jan', '20', 'Sakura Bridal Dressing', '2nd payment', 'Rs. 50,000', 'reminder on 13 Jan')] },
+{ title: 'February 2027', color: '#8C1C13', items: [item('e', 'Feb', '15', 'Lotus Grand Hotel', '2nd payment', 'Rs. 600,000', 'bride\u2019s family'), item('f', 'Feb', '28', 'Lanka Print House', 'Invitations balance', 'Rs. 15,000', 'the couple')] },
+{ title: 'April & May 2027', color: '#8C1C13', items: [item('g', 'Apr', '14', 'Lotus Grand Hotel', 'Final balance', 'Rs. 900,000', 'one month before'), item('h', 'Apr', '30', 'Sweet Kavili', 'Cake boxes', 'Rs. 60,000', 'groom\u2019s family'), item('i', 'May', '07', 'Shiran Photography', 'Final balance', 'Rs. 100,000', 'one week before')] }
+];
+const tags = { 5: 'Décor Rs. 100k', 20: 'Bridal Rs. 50k' };
+const cal = [];
+for (let i = 0; i < 4; i++) cal.push({ n: '', tag: '', bg: 'transparent', fg: '#6B5444' });
+for (let n = 1; n <= 31; n++) cal.push({ n: String(n), tag: tags[n] || '', bg: tags[n] ? '#F5E9D3' : '#FBF6EC', fg: '#2B1A12' });
+const isList = s.view === 'list';
+return { months, cal, isList, isCal: !isList,
+listBg: isList ? '#8C1C13' : 'transparent', listFg: isList ? '#FFFFFF' : '#2B1A12', calBg: isList ? 'transparent' : '#8C1C13', calFg: isList ? '#2B1A12' : '#FFFFFF',
+listAria: isList ? 'true' : 'false', calAria: isList ? 'false' : 'true',
+showList: () => this.setState({ view: 'list' }), showCal: () => this.setState({ view: 'cal' }) };
+}
+}
+</script>
+</body>
+</html>

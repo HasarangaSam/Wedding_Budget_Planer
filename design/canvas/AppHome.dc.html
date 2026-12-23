@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #FBF6EC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; width: 100%">
+<dc-import name="AppHeader" active="home" hint-size="100%,130px"></dc-import>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 40px; color: #8C1C13">Ayubowan, Nimali &amp; Kasun!</h1>
+      <span style="color: #6B5444; font-size: 15px">Here's your wedding budget today.</span>
+    </div>
+    <span style="background: #8C1C13; color: #FFFFFF; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9962B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>142 days to go · 14 May 2027</span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+
+    <section aria-label="Budget overview" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+        <svg width="150" height="150" viewBox="0 0 180 180" role="img" aria-label="36 percent of the budget paid">
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#F5E9D3" stroke-width="22"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#2F6B3F" stroke-width="22" stroke-linecap="round" stroke-dasharray="158 440" transform="rotate(-90 90 90)"/>
+          <text x="90" y="94" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" style="font-variant-numeric: lining-nums" font-size="38" font-weight="600" fill="#2B1A12">36%</text>
+          <text x="90" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#6B5444">paid</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 140px; min-width: 0">
+          <div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #2F6B3F">Paid</span><span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 26px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 1,780,000</span></div>
+          <div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #6B5444">Left to pay</span><span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 3,220,000</span></div>
+          <span style="font-size: 13px; color: #6B5444">of Rs. 5,000,000 (50 lakhs)</span>
+        </div>
+      </div>
+      <a href="AppBudget.dc.html" style="text-decoration: none; background: #FFF0DC; color: #7A4100; border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span style="flex: 1"><b>Décor is Rs. 80,000 over plan.</b> Tap to move it from your buffer.</span>
+      </a>
+    </section>
+
+    <section aria-label="Up next" style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px">Up next</h2>
+        <a href="AppPayments.dc.html" style="color: #8C1C13; font-weight: 700; font-size: 14px">All payments</a>
+      </div>
+      <sc-for list="{{ upcoming }}" as="p" hint-placeholder-count="3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: #FBF6EC">
+          <div style="width: 52px; flex: none; border-radius: 14px; background: #FFFFFF; text-align: center; padding: 6px 0; display: flex; flex-direction: column">
+            <span style="font-size: 11px; font-weight: 800; color: #8C1C13; text-transform: uppercase">{{ p.mon }}</span>
+            <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 22px; font-weight: 700; line-height: 1.1">{{ p.day }}</span>
+          </div>
+          <div style="flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-weight: 700; font-size: 15px">{{ p.vendor }}</span>
+            <span style="font-size: 13px; color: #6B5444">{{ p.what }} · <b style="font-variant-numeric: lining-nums tabular-nums">{{ p.amount }}</b></span>
+          </div>
+          <sc-if value="{{ p.paid }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #E4EFDF; color: #2F6B3F; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 4px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Paid</span>
+          </sc-if>
+          <sc-if value="{{ p.unpaid }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ p.toggle }}" style="flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid #2F6B3F; background: #FFFFFF; color: #2F6B3F; font: 800 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Mark paid</button>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ celebrate }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background: #E4EFDF; color: #23502F; border-radius: 16px; padding: 10px 14px; font-weight: 700; font-size: 14px">Lovely! One less thing to worry about.</div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px">
+    <section aria-label="Who's paying" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px">Who's paying</h2>
+      <div role="img" aria-label="Bride's family 40 percent, groom's family 35 percent, couple 25 percent" style="display: flex; height: 18px; border-radius: 999px; overflow: hidden; gap: 3px">
+        <span style="flex: 40; background: #8C1C13"></span><span style="flex: 35; background: #C9962B"></span><span style="flex: 25; background: #4A3B32"></span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14px">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; background: #8C1C13"></span>Bride's family <b>40%</b></span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; background: #C9962B"></span>Groom's family <b>35%</b></span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 4px; background: #4A3B32"></span>The two of you <b>25%</b></span>
+      </div>
+    </section>
+    <section aria-label="Milestones" style="flex: 1 1 380px; min-width: 0; background: #F5E9D3; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px; color: #8C1C13">Milestones</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <span style="background: #FFFFFF; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6B3F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Nekath fixed</span>
+        <span style="background: #FFFFFF; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6B3F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Venue booked</span>
+        <span style="background: #FFFFFF; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6B3F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Jewellery fully paid</span>
+        <span style="background: rgba(255,255,255,0.55); border: 2px dashed #C9A35A; color: #8C1C13; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px">Next: 100 days to go</span>
+      </div>
+    </section>
+  </div>
+
+  <section aria-label="Events" style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px">Your events</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><b>Engagement</b><span style="background: #E4EFDF; color: #2F6B3F; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px">Done</span></span>
+        <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 450,000</span>
+        <span style="font-size: 13px; color: #6B5444">12 Oct 2026 · all paid</span>
+      </div>
+      <div style="background: #8C1C13; color: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><b>Wedding day</b><span style="background: #C9962B; color: #2B1A12; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px">142 days</span></span>
+        <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 3,900,000</span>
+        <span style="font-size: 13px; color: #F3E2C7">14 May 2027 · Poruwa at 10:42 AM</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><b>Homecoming</b><span style="background: #F8EBCB; color: #6E4A0E; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px">144 days</span></span>
+        <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 650,000</span>
+        <span style="font-size: 13px; color: #6B5444">16 May 2027 · Kandy</span>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { paid: {} }; }
+renderVals() {
+const base = [
+{ id: 'a', mon: 'Dec', day: '29', vendor: 'Shiran Photography', what: '2nd payment', amount: 'Rs. 150,000' },
+{ id: 'b', mon: 'Jan', day: '05', vendor: 'Rose Petal Décor', what: 'Advance', amount: 'Rs. 100,000' },
+{ id: 'c', mon: 'Feb', day: '15', vendor: 'Lotus Grand Hotel', what: '2nd payment', amount: 'Rs. 600,000' }
+];
+const paid = this.state.paid;
+const upcoming = base.map((p) => ({ ...p, paid: !!paid[p.id], unpaid: !paid[p.id], toggle: () => this.setState({ paid: { ...paid, [p.id]: true } }) }));
+return { upcoming, celebrate: Object.keys(paid).length > 0 };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budget cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #FBF6EC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #2B1A12; width: 100%">
+<dc-import name="AppHeader" active="budget" hint-size="100%,130px"></dc-import>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 40px; color: #8C1C13">Your budget</h1>
+      <span style="color: #6B5444; font-size: 15px">15 categories · tap a card to see its expenses</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 10px 16px; display: flex; flex-direction: column; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE"><span style="font-size: 12px; font-weight: 700; color: #6B5444">Planned</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 5,000,000</b></div>
+      <div style="background: #E4EFDF; border-radius: 18px; padding: 10px 16px; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; color: #23502F">Paid</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 1,780,000</b></div>
+      <div style="background: #F8EBCB; border-radius: 18px; padding: 10px 16px; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 700; color: #6E4A0E">Safety cushion</span><b style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 20px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">Rs. 250,000</b></div>
+    </div>
+  </div>
+
+  <div role="group" aria-label="Show budget for" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+      <button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.fg }}; font: 700 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer">{{ f.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px">
+    <sc-for list="{{ cats }}" as="c" hint-placeholder-count="15">
+      <a href="#category" style="text-decoration: none; color: #2B1A12; background: #FFFFFF; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #E8D7AE; box-shadow: 0 2px 0 #E8D7AE">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 46px; height: 46px; flex: none; border-radius: 15px; background: {{ c.tint }}; color: {{ c.ink }}; display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.d }}"/></svg>
+          </span>
+          <span style="font-weight: 800; font-size: 16px; line-height: 1.25; flex: 1; min-width: 0">{{ c.name }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums">{{ c.paidTxt }}</span>
+          <span style="font-size: 13px; color: #6B5444; font-variant-numeric: lining-nums tabular-nums">paid of {{ c.planTxt }}</span>
+        </div>
+        <div style="height: 10px; border-radius: 999px; background: #F1E6CF; overflow: hidden"><div style="height: 100%; width: {{ c.pct }}; border-radius: 999px; background: {{ c.bar }}"></div></div>
+        <span style="align-self: flex-start; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: {{ c.chipBg }}; color: {{ c.chipFg }}">{{ c.chip }}</span>
+      </a>
+    </sc-for>
+    <a href="#new-category" style="text-decoration: none; border: 2px dashed #C9A35A; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #8C1C13; font-weight: 800; min-height: 180px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a category</a>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { filter: 'All events' }; }
+renderVals() {
+const rs = (n) => 'Rs. ' + n.toLocaleString('en-US');
+const P = { pink: ['#F5E9D3', '#8C1C13'], gold: ['#F8EBCB', '#6E4A0E'], green: ['#E4EFDF', '#23502F'] };
+const raw = [
+['Venue & catering', 2000000, 500000, 0, 'pink', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7'],
+['Photography & video', 500000, 250000, 0, 'gold', 'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6 3 3 0 1 0 0-6z'],
+['Décor & Poruwa', 350000, 100000, 80000, 'green', 'M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z'],
+['Bride\u2019s attire & dressing', 400000, 320000, 0, 'pink', 'M9 2l1 5-5 15h14l-5-15 1-5M9 2h6M10 7h4'],
+['Drinks & liquor', 300000, 0, 0, 'gold', 'M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5z'],
+['Jewellery & rings', 300000, 300000, 0, 'green', 'M6 3h12l4 6-10 13L2 9ZM11 3 8 9l4 13 4-13-3-6M2 9h20'],
+['Music & entertainment', 200000, 50000, 0, 'pink', 'M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM18 13a3 3 0 1 0 0 6 3 3 0 1 0 0-6z'],
+['Groom\u2019s attire', 150000, 150000, 0, 'gold', 'M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z'],
+['Rituals & traditions', 100000, 25000, 0, 'green', 'm12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z'],
+['Cake, cake boxes & sweets', 100000, 0, 0, 'pink', 'M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3'],
+['Invitations', 100000, 85000, 0, 'gold', 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm18 3-10 6L2 7'],
+['Transport', 100000, 0, 0, 'green', 'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6M7 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM17 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4z'],
+['Honeymoon', 100000, 0, 0, 'pink', 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'],
+['Gifts & thank-yous', 50000, 0, 0, 'gold', 'M3 8h18v4H3zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5'],
+['Safety cushion', 250000, 0, 0, 'green', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']
+];
+const cats = raw.map(([name, plan, paid, over, tone, d]) => {
+const pct = Math.round((paid / plan) * 100);
+let chip = pct + '% paid', chipBg = '#FBF6EC', chipFg = '#6B5444', bar = '#8C1C13';
+if (paid >= plan) { chip = 'Fully paid'; chipBg = '#E4EFDF'; chipFg = '#23502F'; bar = '#2F6B3F'; }
+if (over > 0) { chip = 'Booked ' + rs(over) + ' over plan'; chipBg = '#FFF0DC'; chipFg = '#7A4100'; bar = '#D98A2B'; }
+if (paid === 0) { chip = name === 'Safety cushion' ? 'Ready if you need it' : 'Nothing paid yet'; }
+return { name, d, tint: P[tone][0], ink: P[tone][1], paidTxt: rs(paid), planTxt: rs(plan), pct: Math.max(pct, 0) + '%', bar, chip, chipBg, chipFg };
+});
+const f = this.state.filter;
+const filters = ['All events', 'Engagement', 'Wedding day', 'Homecoming', 'Bride\u2019s side', 'Groom\u2019s side'].map((label) => {
+const on = label === f;
+return { label, on: on ? 'true' : 'false', bg: on ? '#8C1C13' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2B1A12', border: on ? '#8C1C13' : '#E2CB97', pick: () => this.setState({ filter: label }) };
+});
+return { cats, filters };
+}
+}
+</script>
+</body>
+</html>
