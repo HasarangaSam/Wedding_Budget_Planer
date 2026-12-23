@@ -17,7 +17,7 @@ MangalaMate is a playful, mobile-first **responsive web app** (not a native app)
 
 ## Stack
 
-Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeScript · Tailwind v4 · MongoDB Atlas + Mongoose · Better Auth (magic link + Google) · Resend + React Email · Vercel (bom1) + Vercel Cron · Cloudinary (receipts, authenticated assets) · Zod · Vitest + Playwright · pnpm.
+Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeScript · Tailwind v4 · MongoDB Atlas + Mongoose · Better Auth (magic link + Google) · Nodemailer + Gmail SMTP + React Email · Vercel (bom1) + Vercel Cron · Cloudinary (receipts, authenticated assets) · Zod · Vitest + Playwright · pnpm.
 
 ## Hard rules
 
@@ -26,13 +26,13 @@ Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeSc
 3. **Totals are calculated from `payments`**, not stored.
 4. **Dates:** store UTC; compute "today", "late" and "days to go" in `Asia/Colombo` with `lib/dates.ts`.
 5. **Receipts/proof live in Cloudinary as `type: "authenticated"` assets.** The server picks and signs every upload (no unsigned presets). Images are reached only through `/api/files/[fileId]`, which checks membership and then redirects to a signed URL. Never store, log or email Cloudinary URLs.
-6. **Emails are idempotent:** insert into `emailLog` (unique `idempotencyKey`) before sending, and pass the same key to Resend.
+6. **Emails are sent at most once:** insert into `emailLog` (unique `idempotencyKey`) before sending; never resend a row left `queued`. Send only through `lib/email/send.ts` (Gmail SMTP).
 7. **Email links never change data on GET.** Show a confirm page; change on POST.
 8. **Mobile first**, touch targets ≥ 44 px, cards not tables, no bottom tab bar. Check 390 px and 1280 px.
 9. **Use the Kandyan tokens** from `app/globals.css`; don't invent colours.
 10. **Copy:** say "wedding", never "Mangala" on its own. Amounts as "Rs. 150,000". Friendly, short sentences.
 11. Add `import "server-only"` to server modules (`lib/db`, `lib/auth`, `lib/data`, `lib/actions`, `lib/permissions`). `lib/models` and pure `lib/*.ts` helpers skip it because the seed script and tests import them. No secrets in `NEXT_PUBLIC_*`.
-12. **Check current library docs** before using an API (Next.js 16, Better Auth, Resend and Cloudinary change often).
+12. **Check current library docs** before using an API (Next.js 16, Better Auth, Nodemailer and Cloudinary change often).
 13. **Next.js 16.5:** read the bundled docs in `node_modules/next/dist/docs/` (see `AGENTS.md`) before using a Next.js API. Keep the `mongodb` driver on v7.
 
 ## Commands

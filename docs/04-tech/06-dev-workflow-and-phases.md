@@ -13,7 +13,7 @@
 | MongoDB Atlas | Database. Create an M0 cluster in **Mumbai (ap-south-1)**, a DB user, and allow Vercel's IPs (or 0.0.0.0/0 with a strong password at first) | ✅ |
 | Vercel | Hosting and cron. Set the function region to **bom1 (Mumbai)** | ✅ Hobby to start |
 | Cloudinary | Receipt & proof storage, thumbnails. Create **two product environments** (dev and production); turn on "Allow delivery of PDF and ZIP files" in Security settings | ✅ Free plan to start |
-| Resend | Email. Verify the sending domain (SPF + DKIM + DMARC) | ✅ |
+| Gmail account | Sends the emails. Turn on 2-Step Verification, then create an **App Password** (Google Account → Security → App passwords). A separate Gmail just for the app keeps the couple's inbox tidy | ✅ |
 | Google Cloud console | OAuth client for "Continue with Google" | ✅ |
 | Domain | e.g. `mangalamate.lk` or `.com` (`.lk` via the LK Domain Registry) | Paid |
 
@@ -29,7 +29,8 @@ The app lives **in this same repository**, next to `docs/` and `design/`. It was
 pnpm create next-app@latest mangalamate --yes --ts --tailwind --eslint --app --no-src-dir \
   --import-alias "@/*" --use-pnpm --no-cache-components --disable-git --skip-install
 # then the files were copied into the repo root and installed:
-pnpm add mongoose mongodb@^7.9 better-auth zod resend server-only date-fns @date-fns/tz
+pnpm add mongoose mongodb@^7.9 better-auth zod nodemailer server-only date-fns @date-fns/tz
+pnpm add -D @types/nodemailer
 pnpm add -D vitest @vitest/coverage-v8 tsx @playwright/test prettier prettier-plugin-tailwindcss
 ```
 
@@ -83,7 +84,7 @@ flowchart LR
 | | Local | Preview | Production |
 |---|---|---|---|
 | Database | Local Docker MongoDB or Atlas `mangalamate_dev` | Atlas `mangalamate_preview` | Atlas `mangalamate` |
-| Email | Dry run / `delivered@resend.dev` | Dry run | Real |
+| Email | Dry run (printed in the log) | Dry run | Real, through Gmail |
 | Cloudinary | Dev environment | Dev environment | Production environment |
 | Cron | Call manually with curl | Not run | Runs |
 
@@ -126,7 +127,7 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 - [x] Better Auth: magic link (+ Google when keys are set), sign-in page, `proxy.ts`
 - [x] AppHeader with tabs and "+ Add"; placeholder pages for every route; 404 and error pages
 - [x] CI workflow written (`.github/workflows/ci.yml`): lint, type check, unit tests, build
-- [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Resend domain, Google OAuth client, Cloudinary
+- [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Gmail App Password, Google OAuth client, Cloudinary
 - [ ] Playwright end-to-end tests: set up in Phase 1 with the first real flows
 
 ### Phase 1: Budget core (≈ 2 weeks)
@@ -172,7 +173,7 @@ Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · 
 - [ ] Production env vars set; secrets are long random strings; `.env*` not in git
 - [ ] Atlas: production user with least privilege, IP access list, backups on
 - [ ] Receipts are Cloudinary **authenticated** assets; the plain (unsigned) URL returns an error; `/api/files/<id>` while signed out → denied; no unsigned upload presets exist
-- [ ] Resend domain verified; test email lands in Gmail inbox (not spam) with SPF/DKIM/DMARC passing
+- [ ] Gmail App Password set in Vercel; a test email from production reaches the couple's inbox (not spam)
 - [ ] Cron jobs visible in Vercel → Settings → Cron Jobs; first run's logs checked
 - [ ] Google OAuth consent screen published with the production domain
 - [ ] Error monitoring on (Vercel logs, or Sentry)
@@ -185,5 +186,5 @@ Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · 
 
 - `CLAUDE.md` at the repo root points to these docs and lists the hard rules (money in cents, `requireMember` everywhere, mobile first, Kandyan tokens, "wedding" not "Mangala").
 - Ask for **one phase item at a time**, with tests, then review the preview at 390 px and 1280 px.
-- Before using a library API, have Claude check current docs (Next.js 16, Better Auth, Resend, Cloudinary change often).
+- Before using a library API, have Claude check current docs (Next.js 16, Better Auth, Nodemailer, Cloudinary change often).
 - Keep `docs/` up to date in the same PR when a decision changes.

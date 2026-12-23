@@ -278,7 +278,7 @@ One row per email we decide to send. It is what makes reminders **idempotent** (
   type: "payment-due" | "payment-overdue" | "digest" | "budget-alert" | "milestone" | "invite" | "missing-proof",
   refId?: ObjectId,
   status: "queued" | "sent" | "failed" | "skipped",
-  resendId?: string, error?: string,
+  messageId?: string, error?: string,   // SMTP Message-ID from Gmail
   sendAfter?: Date,             // for quiet hours
   createdAt, sentAt?
 }

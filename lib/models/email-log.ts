@@ -14,7 +14,7 @@ const EmailLogSchema = new Schema(
     },
     refId: Schema.Types.ObjectId,
     status: { type: String, enum: ["queued", "sent", "failed", "skipped"], default: "queued" },
-    resendId: String,
+    messageId: String,
     error: String,
     sendAfter: Date,
     sentAt: Date,

@@ -1,7 +1,7 @@
 # 04.1 · Stack & Architecture
 
 > Step 3 of the project. What we build MangalaMate with, how the pieces fit, and where every file goes.
-> Library facts were checked against current docs on 23 Dec 2026 (Next.js 16, Better Auth, Resend, Vercel). **Re-check versions when you start building.**
+> Library facts were checked against current docs on 23 Dec 2026 (Next.js 16, Better Auth, Nodemailer, Vercel). **Re-check versions when you start building.**
 
 ---
 
@@ -13,7 +13,7 @@
 | Styling | **Tailwind CSS v4** (`@theme` tokens in CSS) | Comes with `create-next-app`. The Kandyan design tokens map straight into it (see [05-ui-build-guide.md](05-ui-build-guide.md)). |
 | Database | **MongoDB Atlas** + **Mongoose** | Flexible documents suit weddings, which all differ (events, categories, schedules). Free M0 cluster to start. |
 | Auth | **Better Auth** (MongoDB adapter, magic-link email, Google sign-in) | Modern, TypeScript-first, works with MongoDB and Next.js. **Alternative:** Auth.js v5 (`next-auth`) with `@auth/mongodb-adapter`, if you prefer it. |
-| Email | **Resend** + **React Email** | Simple API, idempotency keys (no duplicate reminders), React templates that match the design |
+| Email | **Nodemailer + Gmail SMTP** + **React Email** | Personal app: sends from the couple's own Gmail with an App Password, no email service account or domain. ~500 recipients/day is far more than needed. `emailLog` stops duplicates. React templates match the design |
 | Scheduling | **Vercel Cron** (start) → **Vercel Schedules** or Pro cron when needed | Runs the daily reminder job. The job is written so any scheduler can call it. |
 | Validation | **Zod** | One schema validates forms on the client and the server |
 | File storage (receipts & proof) | **Cloudinary** (`cloudinary` Node SDK): signed direct uploads from the browser as **`type: "authenticated"`** (private) assets; our own route checks membership, then hands out a signed URL. Cloudinary also makes the thumbnails and compressed versions. | Receipts and bank screenshots are private financial documents: never public URLs |
@@ -54,7 +54,7 @@ flowchart LR
   end
 
   CRON["Vercel Cron<br/>daily 02:00 UTC ≈ 7:30–8:30 AM Sri Lanka"]
-  RESEND["Resend<br/>email delivery"]
+  SMTP["Gmail SMTP<br/>(Nodemailer)"]
   CLD["Cloudinary<br/>private receipts & proof"]
   INBOX["Couple's inbox"]
 
@@ -64,7 +64,7 @@ flowchart LR
   API -- "signed URL after membership check" --> CLD
   CRON --> API
   API --> DB
-  API --> RESEND --> INBOX
+  API --> SMTP --> INBOX
   INBOX -- "Mark as paid link" --> API
 ```
 
@@ -72,7 +72,7 @@ flowchart LR
 
 1. **Open dashboard:** `proxy.ts` checks the session cookie → `app/(app)/w/[weddingId]/page.tsx` (Server Component) calls `getDashboard(weddingId)` → MongoDB aggregation → HTML streamed to the phone.
 2. **Add expense:** the keypad form (Client Component) calls the `addPayment` Server Action → Zod validation → membership check → insert → `revalidatePath` → the dashboard updates.
-3. **Morning reminders:** Vercel Cron calls `GET /api/cron/reminders` with `Authorization: Bearer CRON_SECRET` → finds due payments → writes `emailLog` rows → sends through Resend with idempotency keys.
+3. **Morning reminders:** Vercel Cron calls `GET /api/cron/reminders` with `Authorization: Bearer CRON_SECRET` → finds due payments → writes `emailLog` rows → sends through Gmail SMTP (each email once, guarded by the unique `emailLog` key).
 4. **"Mark as paid" from email:** the link opens `/email/action?token=…` → a page asks "Mark Rs. 150,000 to Shiran Photography as paid?" → the user taps **Confirm** (a POST) → the payment is updated. **Links in emails never change data on GET**, because email scanners open links automatically.
 
 ---
@@ -161,8 +161,10 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | `BETTER_AUTH_SECRET` | Long random string (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | `http://localhost:3000` locally, the real domain in production |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth app for "Sign in with Google" |
-| `RESEND_API_KEY` | Resend API key |
-| `EMAIL_FROM` | `MangalaMate <reminders@mangalamate.lk>` (verified domain) |
+| `GMAIL_USER` | The Gmail address that sends emails (e.g. the couple's own, or a new `mangalamate.yourname@gmail.com`) |
+| `GMAIL_APP_PASSWORD` | 16-character Google **App Password** for that account (needs 2-Step Verification). Not the normal password. Server-only. |
+| `EMAIL_FROM_NAME` | Display name, `MangalaMate`. Gmail always uses `GMAIL_USER` as the address. |
+| `EMAIL_DRY_RUN` | `true` → print emails in the server log instead of sending (also automatic when the Gmail variables are empty) |
 | `CRON_SECRET` | Random string. Vercel sends it as `Authorization: Bearer …` to cron routes. |
 | `EMAIL_ACTION_SECRET` | Random string used to sign "Mark as paid" / "Snooze" / unsubscribe links |
 | `NEXT_PUBLIC_APP_URL` | Public base URL for links in emails |
@@ -182,4 +184,5 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D6 | Email links confirm on a page (POST), never on GET | Email security scanners pre-open links | Never |
 | D7 | Multi-couple accounts from day one | Costs little; supports parents, partner and future couples | — |
 | D9 | Cache Components off; MongoDB driver pinned to v7; app in the same repo as the docs | Per-user live pages; Better Auth adapter supports driver 6/7 only; one place for everything | Landing page needs caching → enable per route; Better Auth supports driver 8 |
+| D10 | Email through Gmail SMTP (Nodemailer) instead of Resend | Personal use by one couple: no extra account, no domain or DNS setup | Many users, or Google starts blocking the server's sign-ins → move to an email service (Resend, SES, Brevo) |
 | D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |

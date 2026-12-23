@@ -12,9 +12,9 @@
 | Scheduler | Vercel Cron (`vercel.json`) | `vercel.json` |
 | Job endpoints | Route Handlers, protected by `CRON_SECRET` | `app/api/cron/*/route.ts` |
 | Planner (who gets what today) | Pure TypeScript, unit tested | `lib/reminders/plan.ts` |
-| Sender | Resend Node SDK with idempotency keys | `lib/reminders/send.ts` |
+| Sender | Nodemailer over **Gmail SMTP** (the couple's own Gmail + App Password) | `lib/email/send.ts`, `lib/reminders/send.ts` |
 | Ledger | `emailLog` collection (unique `idempotencyKey`) | `lib/models/email-log.ts` |
-| Templates | React Email, rendered by Resend | `emails/*.tsx` |
+| Templates | React Email, rendered to HTML + text with `@react-email/render` | `emails/*.tsx` |
 | Signed links | HMAC tokens (`EMAIL_ACTION_SECRET`) | `lib/reminders/tokens.ts` |
 | Action page | Confirm page + Server Action | `app/email/action/page.tsx` |
 
@@ -82,9 +82,9 @@ flowchart TD
   D --> E["plan(): decide reminders per member<br/>(pure function)"]
   E --> F["Group per member:<br/>one email per person per day"]
   F --> G["Insert emailLog rows (status queued)<br/>unique idempotencyKey → duplicates rejected"]
-  G -->|inserted| H["Send via Resend<br/>idempotencyKey = same key"]
+  G -->|inserted| H["Send via Gmail SMTP<br/>(Nodemailer)"]
   G -->|duplicate key| S[Skip: already sent]
-  H -->|ok| I[emailLog.status = sent, resendId]
+  H -->|ok| I[emailLog.status = sent, messageId]
   H -->|error| J[emailLog.status = failed, error; retried next run if still relevant]
 ```
 
@@ -129,12 +129,12 @@ Two layers:
    - Merged daily email: `daily/<weddingId>/<userId>/<yyyy-mm-dd>`
    - Digest: `digest/<weddingId>/<userId>/<yyyy-Www>`
    If the cron fires twice, or a run is retried, the insert fails with a duplicate-key error and we skip.
-2. **Resend:** pass the same string as `idempotencyKey` when sending. Resend remembers keys for **24 hours** and won't deliver a second copy. Keys must be ≤ 256 characters.
+2. **Send once, at most.** Gmail SMTP has no idempotency keys, so the ledger is the only guard. The row is written as `queued` **before** sending and set to `sent` or `failed` after. A row left `queued` (the function died mid-send) is **never resent automatically**: a missed reminder is better than a double one, and the next day's email repeats anything still due.
 
 ```ts
 // lib/reminders/send.ts
-import { Resend } from "resend";
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { sendMail } from "@/lib/email/send";      // Nodemailer + Gmail SMTP
+import { render } from "@react-email/render";
 
 export async function deliver(email: PlannedEmail) {
   try {
@@ -143,27 +143,24 @@ export async function deliver(email: PlannedEmail) {
     if (isDuplicateKey(e)) return "skipped";
     throw e;
   }
-  const { data, error } = await resend.emails.send(
-    {
-      from: process.env.EMAIL_FROM!,
-      to: email.to,
-      subject: email.subject,
-      react: email.template,                       // React Email component
+  try {
+    const html = await render(email.template);
+    const text = await render(email.template, { plainText: true });
+    const { id } = await sendMail({ to: email.to, subject: email.subject, html, text,
       headers: {
         "List-Unsubscribe": `<${email.unsubscribeUrl}>`,
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
-      tags: [{ name: "type", value: email.type }],
-    },
-    { idempotencyKey: email.key }
-  );
-  await EmailLog.updateOne({ idempotencyKey: email.key },
-    error ? { status: "failed", error: error.message } : { status: "sent", resendId: data!.id, sentAt: new Date() });
-  return error ? "failed" : "sent";
+      } });
+    await EmailLog.updateOne({ idempotencyKey: email.key }, { status: "sent", messageId: id, sentAt: new Date() });
+    return "sent";
+  } catch (e) {
+    await EmailLog.updateOne({ idempotencyKey: email.key }, { status: "failed", error: String(e) });
+    return "failed";
+  }
 }
 ```
 
-Send with a small concurrency limit (e.g. 5 at a time) or Resend's **batch** endpoint (check its per-call limit) to stay under Resend's rate limit. A failed row is retried next run by deleting it first **only if** the reminder is still relevant (e.g. the payment is still unpaid).
+Send **one at a time** (Nodemailer reuses the connection). Gmail allows about **500 recipients a day** on a personal account; one wedding sends a handful. A `failed` row is retried next run by deleting it first **only if** the reminder is still relevant (e.g. the payment is still unpaid).
 
 ### 4.3 Quiet hours & "one per day"
 
@@ -214,7 +211,7 @@ Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 Email design rules:
 - Max width 600 px, one column, buttons ≥ 44 px tall, Kandyan red (#8C1C13) buttons with white text.
 - Web fonts are not reliable in email: Cormorant Garamond → fallback `Georgia, serif`; Plus Jakarta Sans → `Arial, sans-serif`.
-- Always include a plain-text version (React Email `render(..., { plainText: true })` or Resend's auto text).
+- Always include a plain-text version (React Email `render(..., { plainText: true })`).
 - Subject lines lead with the amount and vendor: "Rs. 150,000 to Shiran Photography is due next Tuesday".
 - Preview locally with `pnpm email:dev` (React Email preview server).
 
@@ -226,11 +223,11 @@ Email design rules:
 # Unit tests for the planner with fixed dates (most important tests in the app)
 pnpm test lib/reminders
 
-# Run the job against your local DB with emails going to Resend's test address
+# Run the job against your local DB (emails print in the server log while EMAIL_DRY_RUN=true)
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/reminders
 ```
 
-- In development, set `EMAIL_DRY_RUN=true` to log emails instead of sending them, or send only to `delivered@resend.dev` (Resend's test inbox).
+- In development, keep `EMAIL_DRY_RUN=true` to log emails instead of sending them. To try a real send, set the Gmail variables, turn dry run off, and send only to your own address.
 - Planner test cases to cover: 7-day / 1-day / day-of / overdue chain; snoozed; reminders off; viewer gets no nudges; two payments merged into one email; job run twice → second run sends 0; wedding-day milestone; time-zone edge (02:00 UTC = 07:30 Colombo, same calendar day).
 
 ---
@@ -238,6 +235,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/remi
 ## 9. Monitoring
 
 - Each job returns and logs `{ planned, sent, skipped, failed, ms }`. Watch Vercel function logs.
-- Resend dashboard: bounces and complaints. A **bounce webhook** (`/api/email/resend-webhook`, V1) turns off emails for addresses that hard-bounce.
+- Bounces come back to the Gmail inbox as "Delivery Status Notification" emails; check it now and then. (No bounce webhook: Gmail SMTP has none, and a personal app doesn't need one.)
 - Alert yourself if `failed > 0` two days in a row (simple email to the developer from the job itself).
-- Domain setup: SPF, DKIM (from Resend) and a DMARC record on the sending domain, or Gmail will put reminders in spam.
+- No domain setup needed: mail is sent by Gmail itself from a real @gmail.com address, so SPF/DKIM already pass. Ask the couple to mark the first email "Not spam" if it lands there.
+- If Google blocks the sign-in (it can flag logins from an unusual place, such as a server in Mumbai), it emails a security alert to that Gmail account. Approve it, or create a new App Password.
