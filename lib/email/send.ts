@@ -38,17 +38,20 @@ export async function sendMail(mail: Mail): Promise<{ id: string }> {
   return { id: info.messageId };
 }
 
-/** Sign-in link email. Replaced by the React Email template in Phase 4. */
-export async function sendMagicLinkEmail({ to, url }: { to: string; url: string }) {
-  const safeUrl = url.replace(/"/g, "&quot;");
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Password reset email. Replaced by the React Email template in Phase 4. */
+export async function sendResetPasswordEmail({ to, firstName, url }: { to: string; firstName?: string; url: string }) {
+  const hi = firstName ? `Hi ${firstName}!` : "Hi!";
   await sendMail({
     to,
-    subject: "Your MangalaMate sign-in link",
-    text: `Hi! Tap this link to sign in to MangalaMate. It works for 15 minutes.\n\n${url}\n\nIf you didn't ask for this, you can ignore this email.`,
+    subject: "Reset your MangalaMate password",
+    text: `${hi} Tap this link to choose a new MangalaMate password. It works for 1 hour.\n\n${url}\n\nIf you didn't ask for this, you can ignore this email. Your password stays the same.`,
     html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#FBF6EC;color:#2B1A12">
-<h1 style="font-family:Georgia,serif;color:#8C1C13;margin:0 0 12px">Sign in to MangalaMate</h1>
-<p style="font-size:16px;line-height:1.5">Tap the button to sign in. The link works for 15 minutes.</p>
-<p><a href="${safeUrl}" style="display:inline-block;background:#8C1C13;color:#fff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Sign in</a></p>
-<p style="font-size:13px;color:#6B5444">If you didn't ask for this, you can ignore this email.</p></div>`,
+<h1 style="font-family:Georgia,serif;color:#8C1C13;margin:0 0 12px">Choose a new password</h1>
+<p style="font-size:16px;line-height:1.5">${escapeHtml(hi)} Tap the button to choose a new password. The link works for 1 hour.</p>
+<p><a href="${escapeHtml(url)}" style="display:inline-block;background:#8C1C13;color:#fff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Choose a new password</a></p>
+<p style="font-size:13px;color:#6B5444">If you didn't ask for this, you can ignore this email. Your password stays the same.</p></div>`,
   });
 }

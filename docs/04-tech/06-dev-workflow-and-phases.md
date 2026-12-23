@@ -43,9 +43,9 @@ Notes from setting it up:
 ### Run it locally
 
 1. **Database:** any MongoDB 7+ on `localhost:27017`. This PC already has the **MongoDB Community server running as a Windows service**. Alternatively `pnpm db:up` starts one in Docker (`docker-compose.yml`), if Docker Desktop works.
-2. `.env.local` (git-ignored) holds local values; copy `.env.example` on a new machine. With `EMAIL_DRY_RUN=true`, emails (including sign-in links) are printed in the dev server log instead of sent.
+2. `.env.local` (git-ignored) holds local values; copy `.env.example` on a new machine. With `EMAIL_DRY_RUN=true`, emails (including password-reset links) are printed in the dev server log instead of sent.
 3. `pnpm dev` → http://localhost:3000
-4. Sign in once at `/sign-in` (take the link from the server log), then `pnpm seed --email <that email>` to load the demo wedding (Nimali & Kasun) as its owner, and open `/home`.
+4. Create an account at `/register`, then `pnpm seed --email <that email>` to load the demo wedding (Nimali & Kasun) as its owner, and open `/home`.
 
 ### Scripts
 
@@ -124,7 +124,7 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 ### Phase 0: Foundations (code done 23 Dec 2026)
 - [x] Project created, tokens, fonts, Liyawela/Lotus/Arch components
 - [x] `lib/db.ts`, models with indexes, seed script with demo wedding
-- [x] Better Auth: magic link (+ Google when keys are set), sign-in page, `proxy.ts`
+- [x] Better Auth: register / sign in with email + password, forgot and reset password (+ Google when keys are set), `proxy.ts`
 - [x] AppHeader with tabs and "+ Add"; placeholder pages for every route; 404 and error pages
 - [x] CI workflow written (`.github/workflows/ci.yml`): lint, type check, unit tests, build
 - [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Gmail App Password, Google OAuth client, Cloudinary
@@ -151,7 +151,7 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 
 ### Phase 4: Reminders & sharing (≈ 2 weeks)
 - [ ] `emailLog`, planner + tests, sender with idempotency, cron routes
-- [ ] React Email templates (daily, digest, alert, milestone, invite, magic link)
+- [ ] React Email templates (daily, digest, alert, milestone, invite, password reset)
 - [ ] Signed action links + confirm page; one-click unsubscribe
 - [ ] Invites (owner), roles, member list, per-person reminder settings
 

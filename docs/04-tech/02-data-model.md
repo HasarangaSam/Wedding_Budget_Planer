@@ -46,10 +46,10 @@ Better Auth's MongoDB adapter creates and owns these. **Don't write to them dire
 
 | Collection | Holds |
 |---|---|
-| `user` | id, name, email, emailVerified, image |
+| `user` | id, name ("First Last"), **firstName**, **lastName**, email, emailVerified, image |
 | `session` | session token, userId, expiresAt, ipAddress, userAgent |
-| `account` | linked sign-in methods (Google) |
-| `verification` | magic-link tokens |
+| `account` | sign-in methods: `credential` (password, stored as a hash by Better Auth) and Google |
+| `verification` | password-reset tokens |
 
 App data links to a user with `userId` (the Better Auth user id, stored as a string).
 

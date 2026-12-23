@@ -6,34 +6,40 @@
 
 ## 1. Sign-in (Better Auth)
 
-**Methods:** email magic link (no passwords to forget) and "Continue with Google". Nothing else in the MVP.
+**Methods:** email + password (with first and last name) and "Continue with Google" (only when its keys are set). Nothing else in the MVP.
+
+| Page | What it does |
+|---|---|
+| `/register` | First name, last name, email, password (8–128 characters, Show/Hide button). Signs straight in, then `/home` → onboarding |
+| `/sign-in` | Email + password, "Forgot password?", link to register |
+| `/forgot-password` | Emails a reset link (1 hour). Always says "if there's an account…", so it never reveals who has one |
+| `/reset-password?token=…` | New password typed twice. A reset **signs out every other device**. Used or expired links show "ask for a new one" |
+
+Decisions: **no email verification step** (personal app for one couple; turn on `requireEmailVerification` if it ever opens to the public). Form rules live in `lib/validation/auth.ts` (Zod, unit tested) and run in the browser before calling Better Auth; Better Auth checks the password length again on the server. Error codes become friendly sentences with `authErrorMessage`.
 
 ```ts
-// lib/auth.ts
-import "server-only";
-import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { magicLink } from "better-auth/plugins";
-import { nextCookies } from "better-auth/next-js";
-import { authDb } from "@/lib/mongo-client";
-import { sendMagicLinkEmail } from "@/lib/email/send";
-
+// lib/auth.ts (shortened)
 export const auth = betterAuth({
   database: mongodbAdapter(authDb()),
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    autoSignIn: true,
+    requireEmailVerification: false,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => sendResetPasswordEmail({ to: user.email, firstName: user.firstName, url }),
+  },
+  user: {
+    additionalFields: {
+      firstName: { type: "string", required: false, input: true },
+      lastName: { type: "string", required: false, input: true },
     },
   },
+  socialProviders: { google: { /* …, */ mapProfileToUser: (p) => ({ firstName: p.given_name, lastName: p.family_name }) } },
   session: { expiresIn: 60 * 60 * 24 * 30 },          // 30 days: couples use this for months
-  plugins: [
-    magicLink({
-      expiresIn: 60 * 15,                               // 15 minutes
-      sendMagicLink: async ({ email, url }) => sendMagicLinkEmail({ to: email, url }),
-    }),
-    nextCookies(),                                      // must be the LAST plugin
-  ],
+  plugins: [nextCookies()],                            // nextCookies must be the LAST plugin
 });
 ```
 
@@ -47,11 +53,17 @@ export const { GET, POST } = toNextJsHandler(auth);
 ```ts
 // lib/auth-client.ts  (Client Components)
 import { createAuthClient } from "better-auth/react";
-import { magicLinkClient } from "better-auth/client/plugins";
-export const authClient = createAuthClient({ plugins: [magicLinkClient()] });
-// authClient.signIn.magicLink({ email, callbackURL: "/onboarding" })
-// authClient.signIn.social({ provider: "google", callbackURL: "/onboarding" })
+import { inferAdditionalFields } from "better-auth/client/plugins";
+import type { auth } from "@/lib/auth";
+export const authClient = createAuthClient({ plugins: [inferAdditionalFields<typeof auth>()] });
+// authClient.signUp.email({ email, password, name: "Nimali Perera", firstName, lastName })
+// authClient.signIn.email({ email, password, rememberMe: true })
+// authClient.requestPasswordReset({ email, redirectTo: "/reset-password" })
+// authClient.resetPassword({ newPassword, token })
+// authClient.signIn.social({ provider: "google", callbackURL: "/home", newUserCallbackURL: "/onboarding" })
 ```
+
+`user.name` is kept as "First Last" for Better Auth and anything that expects one name; greetings use `firstName`.
 
 **Check every API call against current Better Auth docs when building**: plugin import paths change between versions.
 
@@ -365,7 +377,7 @@ Use `date-fns` + `@date-fns/tz` (or Temporal when stable). Never `new Date().get
 - [ ] Email links: HMAC-signed (`EMAIL_ACTION_SECRET`), expire after 7 days, single purpose, and change data only after a POST confirm
 - [ ] Invite tokens stored as SHA-256 hashes, expire after 14 days
 - [ ] Receipts uploaded as Cloudinary `authenticated` assets only; URLs handed out only by the membership-checked route; upload presets that allow unsigned uploads are **off**
-- [ ] Rate limits: magic-link requests (5 per hour per email), uploads (30 per hour per user), invites (20 per day per wedding)
+- [ ] Rate limits: sign-in and password-reset requests (Better Auth's built-in limits are on; tighten to 5 per hour per email for resets), uploads (30 per hour per user), invites (20 per day per wedding)
 - [ ] Security headers in `next.config.ts`: CSP, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self)`
 - [ ] `server-only` imported in all server modules; no secrets in `NEXT_PUBLIC_*`
 - [ ] Dependency updates weekly (Dependabot or Renovate)

@@ -22,7 +22,7 @@ pnpm dev            # http://localhost:3000
 pnpm check          # lint, types, unit tests
 ```
 
-Sign in at `/sign-in` (the link is printed in the server log while `EMAIL_DRY_RUN=true`), then `pnpm seed --email <your email>` and open `/home`. Details: [docs/04-tech/06-dev-workflow-and-phases.md](docs/04-tech/06-dev-workflow-and-phases.md).
+Create an account at `/register`, then `pnpm seed --email <your email>` and open `/home`. Details: [docs/04-tech/06-dev-workflow-and-phases.md](docs/04-tech/06-dev-workflow-and-phases.md).
 
 ## How we're working
 

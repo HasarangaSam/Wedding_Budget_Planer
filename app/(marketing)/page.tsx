@@ -11,7 +11,7 @@ export default function LandingPage() {
       <LiyawelaBand />
       <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-5">
         <Logo size="lg" />
-        <Link href="/sign-in" className="font-semibold text-kandyan-red">
+        <Link href="/sign-in" className="inline-flex min-h-11 items-center font-semibold text-kandyan-red">
           Sign in
         </Link>
       </header>
@@ -26,7 +26,7 @@ export default function LandingPage() {
             share and every advance payment, in one happy place. We&apos;ll email you before anything is due.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/sign-in" className="inline-flex min-h-12 items-center rounded-full bg-kandyan-red px-7 text-[17px] font-bold text-white">
+            <Link href="/register" className="inline-flex min-h-12 items-center rounded-full bg-kandyan-red px-7 text-[17px] font-bold text-white">
               Start planning free
             </Link>
           </div>

@@ -24,6 +24,8 @@ describe("safeNext", () => {
     ["//evil.example", "/home"],
     ["/\\evil.example", "/home"],
     ["/sign-in", "/home"],
+    ["/register", "/home"],
+    ["/reset-password?token=x", "/home"],
     ["/api/auth/x", "/home"],
   ])("%s → %s", (input, expected) => {
     expect(safeNext(input)).toBe(expected);

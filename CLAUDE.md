@@ -17,7 +17,7 @@ MangalaMate is a playful, mobile-first **responsive web app** (not a native app)
 
 ## Stack
 
-Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeScript · Tailwind v4 · MongoDB Atlas + Mongoose · Better Auth (magic link + Google) · Nodemailer + Gmail SMTP + React Email · Vercel (bom1) + Vercel Cron · Cloudinary (receipts, authenticated assets) · Zod · Vitest + Playwright · pnpm.
+Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) · TypeScript · Tailwind v4 · MongoDB Atlas + Mongoose · Better Auth (email + password with first/last name, Google) · Nodemailer + Gmail SMTP + React Email · Vercel (bom1) + Vercel Cron · Cloudinary (receipts, authenticated assets) · Zod · Vitest + Playwright · pnpm.
 
 ## Hard rules
 

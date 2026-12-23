@@ -41,7 +41,7 @@ Vercel Cron runs in **UTC only**. Sri Lanka is **UTC+5:30**. On the free Hobby p
 | `digest` | 03:00–03:59 Sunday | **08:30–09:29** | Weekly digest to members who want it |
 | `cleanup` | 20:00–20:59 daily | 01:30–02:29 | Delete abandoned uploads, hard-delete soft-deleted items older than 30 days, release `queued` emails stuck > 1 hour |
 
-All send windows sit outside quiet hours (9 PM–7 AM). Invites and magic links are sent **immediately** from Server Actions, not by cron.
+All send windows sit outside quiet hours (9 PM–7 AM). Invites and password-reset emails are sent **immediately** from Server Actions, not by cron.
 
 **Upgrade path:** if couples want a chosen send time (e.g. 6 PM), move to Vercel Pro (per-minute cron) or Vercel Schedules (any IANA timezone, every 15 minutes on Hobby), run hourly, and let the planner pick members whose preferred hour is now. The planner and ledger don't change.
 
@@ -192,7 +192,7 @@ Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 - Every email footer: "Email settings" (opens Settings → Reminders) · "Unsubscribe from payment reminders" · "Unsubscribe from all".
 - One-click (RFC 8058): `List-Unsubscribe` + `List-Unsubscribe-Post` headers point to `POST /api/email/unsubscribe?t=<token>`, which sets the preference and returns 200. Gmail and Yahoo expect this for bulk senders.
 - Unsubscribe tokens don't expire (people find old emails), but only change email preferences.
-- Magic-link and invite emails are transactional and have no unsubscribe link.
+- Password-reset and invite emails are transactional and have no unsubscribe link.
 
 ---
 
@@ -205,7 +205,7 @@ Same pattern for **Snooze 3 days** (`snoozedUntil = today + 3`).
 | `BudgetAlert.tsx` | Category over plan, with "Rebalance" button |
 | `Milestone.tsx` | 180 / 100 / 30 / 7 days, progress ring as an image-free table |
 | `Invite.tsx` | "Kasun invited you to plan your wedding budget" |
-| `MagicLink.tsx` | Sign-in link |
+| `ResetPassword.tsx` | "Choose a new password" link (1 hour) |
 | `components/EmailShell.tsx` | Ivory background, Liyawela band (as a small PNG, since email clients don't support SVG reliably), lotus divider, footer |
 
 Email design rules:

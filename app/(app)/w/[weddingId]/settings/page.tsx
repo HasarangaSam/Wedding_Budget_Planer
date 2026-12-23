@@ -13,7 +13,8 @@ export default async function SettingsPage(props: PageProps<"/w/[weddingId]/sett
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-gold-line bg-white p-5 shadow-gold">
         <div className="flex min-w-0 flex-col">
           <span className="text-sm font-bold text-muted-ink">Signed in as</span>
-          <b className="break-all">{user.email}</b>
+          {user.name && <b>{user.name}</b>}
+          <span className="break-all">{user.email}</span>
           <span className="text-sm text-muted-ink">Your role: {member.role}</span>
         </div>
         <SignOutButton />

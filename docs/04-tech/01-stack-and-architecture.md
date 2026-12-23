@@ -12,7 +12,7 @@
 | Framework | **Next.js 16** (App Router, TypeScript, React Server Components, Server Actions) | One codebase for the landing page, the app and the API. Fast on phones because most pages render on the server. |
 | Styling | **Tailwind CSS v4** (`@theme` tokens in CSS) | Comes with `create-next-app`. The Kandyan design tokens map straight into it (see [05-ui-build-guide.md](05-ui-build-guide.md)). |
 | Database | **MongoDB Atlas** + **Mongoose** | Flexible documents suit weddings, which all differ (events, categories, schedules). Free M0 cluster to start. |
-| Auth | **Better Auth** (MongoDB adapter, magic-link email, Google sign-in) | Modern, TypeScript-first, works with MongoDB and Next.js. **Alternative:** Auth.js v5 (`next-auth`) with `@auth/mongodb-adapter`, if you prefer it. |
+| Auth | **Better Auth** (MongoDB adapter, email + password with first/last name, password reset by email, Google sign-in) | Modern, TypeScript-first, works with MongoDB and Next.js. **Alternative:** Auth.js v5 (`next-auth`) with `@auth/mongodb-adapter`, if you prefer it. |
 | Email | **Nodemailer + Gmail SMTP** + **React Email** | Personal app: sends from the couple's own Gmail with an App Password, no email service account or domain. ~500 recipients/day is far more than needed. `emailLog` stops duplicates. React templates match the design |
 | Scheduling | **Vercel Cron** (start) → **Vercel Schedules** or Pro cron when needed | Runs the daily reminder job. The job is written so any scheduler can call it. |
 | Validation | **Zod** | One schema validates forms on the client and the server |
@@ -87,7 +87,8 @@ mangalamate/
 │   │   ├── privacy/page.tsx
 │   │   └── terms/page.tsx
 │   ├── (auth)/
-│   │   ├── sign-in/page.tsx          # Magic link + Google
+│   │   ├── register/ sign-in/        # Email + password (+ Google)
+│   │   ├── forgot-password/ reset-password/
 │   │   └── invite/[token]/page.tsx   # Accept partner/family invite
 │   ├── (app)/                        # Signed-in area (AppHeader layout)
 │   │   ├── layout.tsx                # Loads session, renders AppHeader
@@ -179,10 +180,11 @@ Put these in `.env.local` (never commit it) and in Vercel → Project → Settin
 | D1 | One responsive web app, no native app | The couple asked for this; one codebase; works on every phone | Users ask for push notifications → add a PWA first |
 | D2 | MongoDB + Mongoose | Requested stack; flexible wedding structures | Heavy reporting needs → add aggregation views |
 | D3 | Money in integer cents | No rounding bugs | Never |
-| D4 | Better Auth over Auth.js | Current, TypeScript-first, MongoDB adapter, magic link + Google | If the team already knows Auth.js, switching is fine |
+| D4 | Better Auth over Auth.js | Current, TypeScript-first, MongoDB adapter, email + password + Google | If the team already knows Auth.js, switching is fine |
 | D5 | Daily cron, idempotent job | Works on the free Vercel plan; safe to re-run | More precise send times needed → hourly via Vercel Schedules or Pro |
 | D6 | Email links confirm on a page (POST), never on GET | Email security scanners pre-open links | Never |
 | D7 | Multi-couple accounts from day one | Costs little; supports parents, partner and future couples | — |
 | D9 | Cache Components off; MongoDB driver pinned to v7; app in the same repo as the docs | Per-user live pages; Better Auth adapter supports driver 6/7 only; one place for everything | Landing page needs caching → enable per route; Better Auth supports driver 8 |
 | D10 | Email through Gmail SMTP (Nodemailer) instead of Resend | Personal use by one couple: no extra account, no domain or DNS setup | Many users, or Google starts blocking the server's sign-ins → move to an email service (Resend, SES, Brevo) |
+| D11 | Email + password accounts (first name, last name) instead of email sign-in links | The couple asked for register and login pages; works without waiting for an email; matches the original product plan | Couples forget passwords often → add sign-in links back as "Email me a link instead" |
 | D8 | Proof files in Cloudinary (authenticated assets), metadata in MongoDB | Receipts are private; Cloudinary gives uploads, thumbnails and compression in one service; MongoDB is not a file store | Storage or bandwidth costs grow → compare Cloudinary paid plans with Cloudflare R2 / S3 |

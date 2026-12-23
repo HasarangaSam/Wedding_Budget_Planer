@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Let's set up your wedding" };
 
 export default async function OnboardingPage() {
   const user = await requireUser();
+  const firstName = user.firstName || user.name?.split(" ")[0];
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <LiyawelaBand />
@@ -23,7 +24,7 @@ export default async function OnboardingPage() {
           </div>
         </div>
         <section className="flex max-w-[460px] flex-[1_1_320px] flex-col gap-4">
-          <h1 className="text-[40px] leading-tight">Ayubowan{user.name ? `, ${user.name}` : ""}!</h1>
+          <h1 className="text-[40px] leading-tight">Ayubowan{firstName ? `, ${firstName}` : ""}!</h1>
           <p className="text-lg leading-relaxed text-muted-ink">
             The 5-step setup (names, date, wedding style, total budget and who&apos;s paying) arrives in Phase 1.
           </p>
