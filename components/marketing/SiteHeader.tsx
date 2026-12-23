@@ -2,10 +2,9 @@ import Link from "next/link";
 import { Logo } from "@/components/kandyan/Logo";
 
 const NAV = [
-  { href: "/#try", label: "Try it" },
-  { href: "/#features", label: "Features" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#reminders", label: "Reminders" },
+  { href: "/#tour", label: "How it works" },
+  { href: "/#step-remind", label: "Reminders" },
+  { href: "/#private", label: "Privacy" },
   { href: "/#faq", label: "Questions" },
 ];
 

@@ -1,25 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LiyawelaBand } from "@/components/kandyan/LiyawelaBand";
-import { BudgetPlayground } from "@/components/marketing/BudgetPlayground";
-import { HowItWorks } from "@/components/marketing/HowItWorks";
-import { ReminderDemo } from "@/components/marketing/ReminderDemo";
-import { SheetVsCards } from "@/components/marketing/SheetVsCards";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
+import { Bell, DemoProvider, Phone } from "@/components/marketing/tour/demo";
+import { HomeScreen } from "@/components/marketing/tour/screens";
+import { Tour } from "@/components/marketing/tour/Tour";
 import { getSession } from "@/lib/session";
 
 /**
- * Landing page (D20). The hero is the product: visitors type their own budget and watch the
- * ready-made budget build itself. Each later section has one thing to press that answers back
- * (spreadsheet vs cards, the how-it-works phone, a reminder email). Copy matches what's built.
+ * Landing page (D20). One demo wedding runs the whole page: the hero phone, then an eight-step tour
+ * in the order couples use MangalaMate (set up, vendors, expenses, reminders, receipts, home,
+ * events and families, together). Every phone shares the same state, so what you do in one step
+ * shows up in the others. Copy matches what's built.
  */
 
-const WAYS = [
-  { title: "Every event", text: "Engagement, Poruwa, church, Nikah, homecoming. Each gets its date, venue, guests and its own spend." },
-  { title: "Both families", text: "Tag each payment to the bride's side, the groom's side or the two of you, and see who has paid what." },
-  { title: "Advances and balances", text: "Add a vendor's advance, 2nd payment and balance with their dates. The next one is always on top." },
-  { title: "A safety cushion", text: "5% is kept aside. When the photographer costs more, move it from the cushion with one tap." },
+const MADE_FOR = [
+  { title: "Lakhs and crores", text: "Type 12.5L or 1 crore. Amounts read the way you say them, in rupees." },
+  { title: "Every kind of wedding", text: "Sinhala Buddhist, Tamil Hindu, Muslim, Christian or mixed. The starting budget fits your traditions." },
+  { title: "Nekath to homecoming", text: "The astrologer, the Poruwa, the drummers, the kavili. Categories you'd actually use." },
+  { title: "Nothing to install", text: "It's a website that works on any phone, tablet or computer. Open it and you're in." },
 ];
 
 const PRIVATE = [
@@ -47,190 +47,171 @@ export default async function LandingPage() {
       <LiyawelaBand />
       <SiteHeader signedIn={signedIn} />
 
-      <main className="flex flex-col">
-        {/* Hero: the promise on the left, the product working on the right */}
-        <section id="try" className="relative scroll-mt-16 overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_70%_at_75%_10%,var(--color-gold-soft),transparent)]" />
-          <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-start gap-8 px-4 pt-8 pb-14 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:pb-24">
-            <div className="page-in flex min-w-0 flex-col gap-5 lg:sticky lg:top-28">
-              <span className="flex w-fit items-center gap-2 rounded-full bg-gold-soft py-1 pr-4 pl-1 text-sm font-bold text-gold-ink">
-                <Image src="/images/mate-wave.webp" alt="" width={32} height={32} className="size-8 rounded-full bg-white object-contain" loading="eager" />
-                Ayubowan! Made for Sri Lankan weddings
-              </span>
-              <h1 className="text-[48px] leading-[0.98] sm:text-[72px]">
-                Your wedding budget&apos;s <i className="text-gold-italic">best mate.</i>
-              </h1>
-              <p className="max-w-[34rem] text-[18px] leading-relaxed text-muted-ink sm:text-[20px]">
-                Plan every rupee from the engagement to the homecoming: vendor advances, both families&apos; share, receipts and bank slips. We email you
-                before anything is due.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link href={start.href} className="inline-flex min-h-12 items-center rounded-full bg-kandyan-red px-7 text-[17px] font-bold text-white no-underline">
-                  {start.label}
-                </Link>
-                <Link href="#how" className="inline-flex min-h-12 items-center rounded-full border-2 border-kandyan-red px-6 text-[17px] font-bold text-kandyan-red no-underline">
-                  See how it works
-                </Link>
-              </div>
-              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold text-muted-ink">
-                {["Free for couples", "No ads, no vendor spam", "Works on any phone"].map((t) => (
-                  <li key={t} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className="text-betel-green">
-                      ✓
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="[animation:pop-in_700ms_var(--ease-out-soft)_150ms_both]">
-              <BudgetPlayground signedIn={signedIn} />
-            </div>
-          </div>
-        </section>
-
-        {/* Spreadsheet vs cards */}
-        <section id="features" aria-labelledby="features-h" className="scroll-mt-16 border-y border-gold-line bg-sandal/60 py-14 md:py-20">
-          <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 px-4 sm:px-6">
-            <div className="mx-auto flex max-w-[40rem] flex-col gap-3 text-center">
-              <h2 id="features-h" className="text-[36px] leading-tight sm:text-[48px]">
-                The same wedding, without the spreadsheet
-              </h2>
-              <p className="text-[17px] leading-relaxed text-muted-ink">Switch between the two and see which one you&apos;d rather open at 11 at night.</p>
-            </div>
-            <SheetVsCards />
-          </div>
-        </section>
-
-        {/* How it works (animated phone) */}
-        <section id="how" aria-labelledby="how-h" className="scroll-mt-16 py-14 md:py-20">
-          <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6">
-            <div className="mx-auto mb-8 flex max-w-[40rem] flex-col gap-3 text-center">
-              <h2 id="how-h" className="text-[36px] leading-tight sm:text-[48px]">
-                From a 50k advance to a safe receipt
-              </h2>
-              <p className="text-[17px] leading-relaxed text-muted-ink">Four steps you&apos;ll do every week. Tap a step to see it.</p>
-            </div>
-            <HowItWorks />
-          </div>
-        </section>
-
-        {/* Reminders: an email you can press */}
-        <section id="reminders" aria-labelledby="rem" className="scroll-mt-16 border-y border-gold-line bg-white py-14 md:py-20">
-          <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 px-4 sm:px-6 md:grid-cols-2">
-            <div className="flex flex-col gap-5">
-              <h2 id="rem" className="text-[36px] leading-tight sm:text-[48px]">
-                An email before every advance and balance
-              </h2>
-              <ul className="flex flex-col gap-3 text-[17px]">
-                {[
-                  "7 days and 1 day before, around 7:30 in the morning",
-                  "On Sundays, a short look at the week ahead",
-                  "Your partner and parents choose what they get",
-                  "At most one email a day, never at night",
-                ].map((t) => (
-                  <li key={t} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-0.5 flex size-6 flex-none items-center justify-center rounded-full bg-green-soft text-[13px] font-bold text-green-ink">
-                      ✓
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <p className="text-[15px] font-semibold text-gold-ink">Go on, press a button in the email.</p>
-            </div>
-            <ReminderDemo />
-          </div>
-        </section>
-
-        {/* The Sri Lankan way */}
-        <section aria-labelledby="way" className="mx-auto grid w-full max-w-[1100px] items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] md:py-20">
-          <div className="relative mx-auto w-full max-w-[360px] px-4">
-            <div className="rounded-arch relative aspect-[4/5] w-full overflow-hidden bg-sandal outline-2 outline-offset-8 outline-antique-gold">
-              <Image
-                src="/images/hero-poruwa.webp"
-                alt="A Kandyan bride and groom on a decorated Poruwa, with Mate the little elephant"
-                fill
-                sizes="(min-width: 768px) 360px, 80vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-6">
-            <h2 id="way" className="text-[36px] leading-tight sm:text-[48px]">
-              Made for the way Sri Lankan weddings are paid for
-            </h2>
-            <dl className="grid gap-5 sm:grid-cols-2">
-              {WAYS.map((w) => (
-                <div key={w.title} className="flex flex-col gap-1 border-l-4 border-antique-gold pl-4">
-                  <dt className="text-[18px] font-extrabold text-ink">{w.title}</dt>
-                  <dd className="text-[16px] leading-relaxed text-muted-ink">{w.text}</dd>
+      <DemoProvider signedIn={signedIn}>
+        <main className="flex flex-col">
+          {/* Hero: the promise, and the demo wedding's home screen */}
+          <section className="relative overflow-hidden">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_78%_20%,var(--color-gold-soft),transparent)]" />
+            <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pt-8 pb-14 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-20">
+              <div className="page-in flex min-w-0 flex-col gap-5">
+                <span className="flex w-fit items-center gap-2 rounded-full bg-gold-soft py-1 pr-4 pl-1 text-sm font-bold text-gold-ink">
+                  <Image src="/images/mate-wave.webp" alt="" width={32} height={32} className="size-8 rounded-full bg-white object-contain" loading="eager" />
+                  Ayubowan! Made for Sri Lankan weddings
+                </span>
+                <h1 className="text-[48px] leading-[0.98] sm:text-[72px]">
+                  Your wedding budget&apos;s <i className="text-gold-italic">best mate.</i>
+                </h1>
+                <p className="max-w-[34rem] text-[18px] leading-relaxed text-muted-ink sm:text-[20px]">
+                  Every advance, balance and bank slip in one place, from the engagement to the homecoming. Both families, one budget, and an email
+                  before anything is due.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href={start.href} className="inline-flex min-h-12 items-center rounded-full bg-kandyan-red px-7 text-[17px] font-bold text-white no-underline">
+                    {start.label}
+                  </Link>
+                  <Link href="#tour" className="inline-flex min-h-12 items-center rounded-full border-2 border-kandyan-red px-6 text-[17px] font-bold text-kandyan-red no-underline">
+                    Take the tour
+                  </Link>
                 </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* Free and private, then questions */}
-        <section aria-labelledby="private" className="border-t border-gold-line bg-gold-soft/50">
-          <div className="mx-auto grid w-full max-w-[1100px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:py-20">
-            <div className="flex flex-col gap-5">
-              <div className="relative size-36 overflow-hidden rounded-t-full border-2 border-antique-gold bg-sandal">
-                <Image src="/images/mate-receipts.webp" alt="Mate the elephant keeping receipts safe" fill sizes="144px" className="object-contain object-bottom p-2" />
-              </div>
-              <h2 id="private" className="text-[34px] leading-tight sm:text-[42px]">
-                Free, and private
-              </h2>
-              <ul className="grid gap-3 text-[16px]">
-                {PRIVATE.map(([t, d]) => (
-                  <li key={t} className="flex flex-col">
-                    <b>{t}</b>
-                    <span className="text-muted-ink">{d}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/privacy" className="w-fit font-bold text-kandyan-red">
-                Read the privacy policy
-              </Link>
-            </div>
-            <div id="faq" className="flex scroll-mt-20 flex-col gap-4">
-              <h2 className="text-[34px] leading-tight sm:text-[42px]">Questions couples ask</h2>
-              <div className="flex flex-col gap-2">
-                {FAQ.map((f) => (
-                  <details key={f.q} className="group rounded-[20px] border border-gold-line bg-white open:shadow-gold">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
-                      {f.q}
-                      <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-full bg-sandal text-kandyan-red transition-transform group-open:rotate-45">
-                        +
+                <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold text-muted-ink">
+                  {["Free for couples", "No ads, no vendor spam", "Works on any phone"].map((t) => (
+                    <li key={t} className="flex items-center gap-1.5">
+                      <span aria-hidden="true" className="text-betel-green">
+                        ✓
                       </span>
-                    </summary>
-                    <p className="px-5 pb-5 text-[16px] leading-relaxed text-muted-ink">{f.a}</p>
-                  </details>
-                ))}
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[380px] [animation:pop-in_700ms_var(--ease-out-soft)_120ms_both]">
+                <Phone title="Home" label="Demo: Nimali and Kasun's wedding at a glance">
+                  <HomeScreen compact />
+                </Phone>
+                <div
+                  aria-hidden="true"
+                  className="absolute -top-4 -right-2 left-8 flex items-start gap-2.5 rounded-[18px] border border-gold-line bg-white/95 p-3 shadow-[0_24px_40px_-24px_rgb(43_26_18/0.6)] backdrop-blur sm:-right-10 [animation:notif-in_600ms_var(--ease-spring)_1.1s_both]"
+                >
+                  <span className="flex size-8 flex-none items-center justify-center rounded-full bg-kandyan-red text-white">
+                    <Bell />
+                  </span>
+                  <span className="text-[13px] leading-snug">
+                    <b>MangalaMate · now</b>
+                    <br />
+                    Rs. 600,000 to Lotus Grand Hotel is due in 7 days.
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Final call to action */}
-        <section aria-labelledby="cta" className="relative overflow-hidden bg-kandyan-red text-white">
-          <LiyawelaBand className="opacity-60" />
-          <div className="mx-auto grid w-full max-w-[1100px] items-center gap-6 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:py-16">
-            <div className="flex flex-col items-start gap-4">
-              <h2 id="cta" className="text-[38px] leading-tight text-white sm:text-[52px]">
-                Start planning your wedding today
-              </h2>
-              <p className="text-[18px] text-white/85">Free for couples. Ready in two minutes. Invite your partner in one tap.</p>
-              <Link href={start.href} className="inline-flex min-h-12 items-center rounded-full bg-white px-7 text-[17px] font-extrabold text-kandyan-red no-underline">
-                {signedIn ? "Open my wedding" : "Create our wedding budget"}
-              </Link>
+          {/* The tour: the whole journey, one working demo wedding */}
+          <section id="tour" aria-labelledby="tour-h" className="scroll-mt-16 border-t border-gold-line bg-white/60">
+            <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+              <div className="mx-auto flex max-w-[44rem] flex-col gap-3 py-12 text-center md:py-16">
+                <h2 id="tour-h" className="text-[38px] leading-tight sm:text-[52px]">
+                  From the first advance to the homecoming
+                </h2>
+                <p className="text-[17px] leading-relaxed text-muted-ink sm:text-[18px]">
+                  Eight steps, one wedding: Nimali and Kasun&apos;s. Tap anything on the phone. It all works, it all connects, and nothing is saved.
+                </p>
+              </div>
+              <Tour />
             </div>
-            <div className="relative mx-auto h-[240px] w-[192px] sm:h-[300px] sm:w-[240px]">
-              <Image src="/images/mate-wave.webp" alt="Mate the elephant waving" fill sizes="240px" className="mate object-contain object-bottom" />
+          </section>
+
+          {/* Made for Sri Lankan weddings */}
+          <section aria-labelledby="made" className="border-t border-gold-line bg-sandal/50">
+            <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)] md:py-20">
+              <div className="relative mx-auto w-full max-w-[320px] px-4">
+                <div className="rounded-arch relative aspect-[4/5] w-full overflow-hidden bg-sandal outline-2 outline-offset-8 outline-antique-gold">
+                  <Image
+                    src="/images/hero-poruwa.webp"
+                    alt="A Kandyan bride and groom on a decorated Poruwa, with Mate the little elephant"
+                    fill
+                    sizes="(min-width: 768px) 320px, 80vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-6">
+                <h2 id="made" className="text-[36px] leading-tight sm:text-[48px]">
+                  Made for Sri Lankan weddings
+                </h2>
+                <dl className="grid gap-5 sm:grid-cols-2">
+                  {MADE_FOR.map((w) => (
+                    <div key={w.title} className="flex flex-col gap-1 border-l-4 border-antique-gold pl-4">
+                      <dt className="text-[18px] font-extrabold text-ink">{w.title}</dt>
+                      <dd className="text-[16px] leading-relaxed text-muted-ink">{w.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+
+          {/* Free and private, then questions */}
+          <section id="private" aria-labelledby="private-h" className="scroll-mt-16 border-t border-gold-line bg-gold-soft/40">
+            <div className="mx-auto grid w-full max-w-[1100px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:py-20">
+              <div className="flex flex-col gap-5">
+                <div className="relative size-36 overflow-hidden rounded-t-full border-2 border-antique-gold bg-sandal">
+                  <Image src="/images/mate-receipts.webp" alt="Mate the elephant keeping receipts safe" fill sizes="144px" className="object-contain object-bottom p-2" />
+                </div>
+                <h2 id="private-h" className="text-[34px] leading-tight sm:text-[42px]">
+                  Free, and private
+                </h2>
+                <ul className="grid gap-3 text-[16px]">
+                  {PRIVATE.map(([t, d]) => (
+                    <li key={t} className="flex flex-col">
+                      <b>{t}</b>
+                      <span className="text-muted-ink">{d}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/privacy" className="w-fit font-bold text-kandyan-red">
+                  Read the privacy policy
+                </Link>
+              </div>
+              <div id="faq" className="flex scroll-mt-20 flex-col gap-4">
+                <h2 className="text-[34px] leading-tight sm:text-[42px]">Questions couples ask</h2>
+                <div className="flex flex-col gap-2">
+                  {FAQ.map((f) => (
+                    <details key={f.q} className="group rounded-[20px] border border-gold-line bg-white open:shadow-gold">
+                      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+                        {f.q}
+                        <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-full bg-sandal text-kandyan-red transition-transform group-open:rotate-45">
+                          +
+                        </span>
+                      </summary>
+                      <p className="px-5 pb-5 text-[16px] leading-relaxed text-muted-ink">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Final call to action */}
+          <section aria-labelledby="cta" className="relative overflow-hidden bg-kandyan-red text-white">
+            <LiyawelaBand className="opacity-60" />
+            <div className="mx-auto grid w-full max-w-[1100px] items-center gap-6 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:py-16">
+              <div className="flex flex-col items-start gap-4">
+                <h2 id="cta" className="text-[38px] leading-tight text-white sm:text-[52px]">
+                  Start planning your wedding today
+                </h2>
+                <p className="text-[18px] text-white/85">Free for couples. Ready in two minutes. Invite your partner in one tap.</p>
+                <Link href={start.href} className="inline-flex min-h-12 items-center rounded-full bg-white px-7 text-[17px] font-extrabold text-kandyan-red no-underline">
+                  {signedIn ? "Open my wedding" : "Create our wedding budget"}
+                </Link>
+              </div>
+              <div className="relative mx-auto h-[240px] w-[192px] sm:h-[300px] sm:w-[240px]">
+                <Image src="/images/mate-wave.webp" alt="Mate the elephant waving" fill sizes="240px" className="mate object-contain object-bottom" />
+              </div>
+            </div>
+          </section>
+        </main>
+      </DemoProvider>
       <SiteFooter />
     </div>
   );

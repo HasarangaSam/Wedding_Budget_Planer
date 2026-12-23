@@ -110,7 +110,7 @@ For the build (Step 3), the matching Tailwind breakpoints are `sm 640`, `md 768`
 
 | Screen | Key decisions |
 |---|---|
-| **Landing** | Lead with the promise ("Your wedding budget's best mate.") beside a live "Try it" budget: the visitor types their own total and wedding style and the ready-made budget builds itself (D20). Then: spreadsheet vs cards (tabs), the animated how-it-works phone (D18), a reminder email whose buttons respond, the Sri Lankan way (events, families, advances, safety cushion), free & private with the questions, and the red call to action. No all-caps labels above headings; the italic gold accent is kept for the brand tagline only. |
+| **Landing** | Lead with the promise ("Your wedding budget's best mate.") beside the demo wedding's home screen, then "From the first advance to the homecoming": an 8-step tour with a sticky step bar, each step one working phone screen (D20). Then "Made for Sri Lankan weddings", free & private with the questions, and the red call to action. No all-caps labels above headings; the italic gold accent is kept for the brand tagline only. |
 | **Onboarding** | One question per screen, a progress bar, and Mate the mascot speaking. Lakh shortcuts (25L, 35L, 50L, 75L, 1 crore). Ends with "Build our budget" → a filled-in dashboard. |
 | **Home** | Budget ring (36% paid), "Left to pay", a warm over-budget nudge with a fix, *Up next* payments with one-tap "Mark paid", who's paying split, milestones, and event cards. |
 | **Budget** | 15 category cards with icon, paid / planned and a progress bar, plus a status chip (x% paid · Fully paid · Booked over plan · Nothing paid yet). Filters by event and by family. |
