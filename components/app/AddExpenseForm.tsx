@@ -9,6 +9,8 @@ import { addDays, localDate, toInputDate } from "@/lib/dates";
 import { amountWarning, formatLKR, parseAmount, toLakhs } from "@/lib/money";
 import { DEFAULT_LABEL, STATUS_OPTIONS, type AddStatus } from "@/lib/validation/payment";
 import { Chip, ChipRow } from "@/components/ui/Chip";
+import { ProofPicker } from "@/components/app/ProofPicker";
+import type { Uploaded } from "@/lib/upload-client";
 
 type Props = {
   weddingId: string;
@@ -36,6 +38,8 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
   const [label, setLabel] = useState("");
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
+  const [proof, setProof] = useState<Uploaded[]>([]);
+  const [proofKey, setProofKey] = useState(0);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -64,6 +68,7 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
         label: label.trim() || undefined,
         payerKey,
         note: note.trim() || undefined,
+        attachmentIds: proof.map((f) => f.id),
       });
       if (!res.ok) {
         setErrors(res.fields ?? {});
@@ -81,6 +86,8 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
     setLabel("");
     setNote("");
     setShowNote(false);
+    setProof([]);
+    setProofKey((k) => k + 1);
   }
 
   const close = () => (inModal ? router.back() : router.push(`/w/${weddingId}`));
@@ -111,7 +118,8 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
           </span>
           <b className="font-display text-2xl font-bold text-green-ink">Saved!</b>
           <span className="text-[15px] leading-normal">
-            {amountText} added to <b>{vendor?.name ?? categoryName}</b> as <b>{statusLabel}</b>.
+            {amountText} added to <b>{vendor?.name ?? categoryName}</b> as <b>{statusLabel}</b>
+            {proof.length ? ` with ${proof.length === 1 ? "1 file" : `${proof.length} files`}` : ""}.
           </span>
           <div className="flex flex-wrap justify-center gap-2.5">
             <button type="button" onClick={again} className="min-h-12 rounded-full border-2 border-betel-green bg-white px-5 text-[15px] font-extrabold text-betel-green">
@@ -248,6 +256,8 @@ export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, in
             {payerKey === SHARED && <span className="text-[13px] text-muted-ink">Split equally between {payers.length} families.</span>}
             {errors.payerKey && <span className="text-sm font-bold text-amber-ink">{errors.payerKey}</span>}
           </div>
+
+          {status !== "due" && <ProofPicker key={proofKey} weddingId={weddingId} onChange={setProof} />}
 
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-extrabold text-muted-ink">What for? (optional)</span>

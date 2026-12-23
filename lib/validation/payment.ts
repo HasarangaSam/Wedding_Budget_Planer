@@ -30,6 +30,7 @@ export const addPaymentSchema = z
     label: z.string().trim().max(80, "Up to 80 letters.").optional(),
     payerKey: z.string().min(1, "Pick who's paying.").max(40),
     note: z.string().trim().max(500, "Up to 500 letters.").optional(),
+    attachmentIds: z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(5, "Up to 5 files.").optional(),
   })
   .superRefine((v, ctx) => {
     const d = parseLocalDate(v.date);

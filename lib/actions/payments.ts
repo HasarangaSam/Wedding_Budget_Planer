@@ -6,6 +6,7 @@ import { isValidObjectId } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { Category, Payment, Vendor, Wedding } from "@/lib/models";
 import { logActivity } from "@/lib/activity";
+import { linkUploads } from "@/lib/attachments";
 import { SHARED, splitEqually } from "@/lib/budget";
 import { formatDate, localDate, parseLocalDate } from "@/lib/dates";
 import { SNOOZE_DAYS, snoozeUntil } from "@/lib/timeline";
@@ -77,6 +78,7 @@ export async function addPayment(
     note: v.note || undefined,
     createdBy: user.id,
   });
+  if (v.attachmentIds?.length) await linkUploads(weddingId, user.id, created._id.toString(), v.attachmentIds);
   const label = `${vendor?.name ?? category.name} · ${created.label}`;
   await logActivity(weddingId, user.id, paid ? "payment.paid" : "payment.created", { type: "payment", id: created._id.toString(), label }, v.amountCents);
   revalidatePath(`/w/${weddingId}`, "layout");
