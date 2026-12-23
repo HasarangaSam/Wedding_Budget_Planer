@@ -6,9 +6,8 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, fieldErrors, PASSWORD_MIN, registerSchema, type FieldErrors } from "@/lib/validation/auth";
 import { Field, FormAlert, PasswordField, SubmitButton } from "@/components/auth/fields";
-import { GoogleButton } from "@/components/auth/GoogleButton";
 
-export function RegisterForm({ next, googleEnabled }: { next: string; googleEnabled: boolean }) {
+export function RegisterForm({ next }: { next: string }) {
   const router = useRouter();
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -88,8 +87,6 @@ export function RegisterForm({ next, googleEnabled }: { next: string; googleEnab
           Create account
         </SubmitButton>
       </form>
-
-      {googleEnabled && <GoogleButton next={next} />}
 
       <p className="text-center text-[16px] text-muted-ink">
         Already have an account?{" "}

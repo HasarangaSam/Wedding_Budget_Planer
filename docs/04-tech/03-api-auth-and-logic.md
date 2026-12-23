@@ -6,7 +6,7 @@
 
 ## 1. Sign-in (Better Auth)
 
-**Methods:** email + password (with first and last name) and "Continue with Google" (only when its keys are set). Nothing else in the MVP.
+**Method:** email + password (with first and last name). Nothing else: no Google sign-in (decision D12).
 
 | Page | What it does |
 |---|---|
@@ -37,7 +37,6 @@ export const auth = betterAuth({
       lastName: { type: "string", required: false, input: true },
     },
   },
-  socialProviders: { google: { /* …, */ mapProfileToUser: (p) => ({ firstName: p.given_name, lastName: p.family_name }) } },
   session: { expiresIn: 60 * 60 * 24 * 30 },          // 30 days: couples use this for months
   plugins: [nextCookies()],                            // nextCookies must be the LAST plugin
 });
@@ -60,7 +59,6 @@ export const authClient = createAuthClient({ plugins: [inferAdditionalFields<typ
 // authClient.signIn.email({ email, password, rememberMe: true })
 // authClient.requestPasswordReset({ email, redirectTo: "/reset-password" })
 // authClient.resetPassword({ newPassword, token })
-// authClient.signIn.social({ provider: "google", callbackURL: "/home", newUserCallbackURL: "/onboarding" })
 ```
 
 `user.name` is kept as "First Last" for Better Auth and anything that expects one name; greetings use `firstName`.

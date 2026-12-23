@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { googleEnabled } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { safeNext } from "@/lib/safe-next";
 import { RegisterForm } from "./RegisterForm";
@@ -20,7 +19,7 @@ export default async function RegisterPage(props: PageProps<"/register">) {
       title="Let's plan your wedding"
       intro="Create your free account. It takes less than a minute."
     >
-      <RegisterForm next={target} googleEnabled={googleEnabled} />
+      <RegisterForm next={target} />
     </AuthShell>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { googleEnabled } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { safeNext } from "@/lib/safe-next";
 import { SignInForm } from "./SignInForm";
@@ -20,7 +19,7 @@ export default async function SignInPage(props: PageProps<"/sign-in">) {
       title="Welcome back to your wedding plan"
       intro="Sign in with your email and password."
     >
-      <SignInForm next={target} googleEnabled={googleEnabled} passwordChanged={reset === "done"} />
+      <SignInForm next={target} passwordChanged={reset === "done"} />
     </AuthShell>
   );
 }

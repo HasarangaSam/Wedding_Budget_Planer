@@ -6,15 +6,12 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, fieldErrors, signInSchema, type FieldErrors } from "@/lib/validation/auth";
 import { Field, FormAlert, PasswordField, SubmitButton } from "@/components/auth/fields";
-import { GoogleButton } from "@/components/auth/GoogleButton";
 
 export function SignInForm({
   next,
-  googleEnabled,
   passwordChanged,
 }: {
   next: string;
-  googleEnabled: boolean;
   passwordChanged: boolean;
 }) {
   const router = useRouter();
@@ -79,8 +76,6 @@ export function SignInForm({
           Sign in
         </SubmitButton>
       </form>
-
-      {googleEnabled && <GoogleButton next={next} />}
 
       <p className="text-center text-[16px] text-muted-ink">
         New to MangalaMate?{" "}

@@ -14,7 +14,6 @@
 | Vercel | Hosting and cron. Set the function region to **bom1 (Mumbai)** | ✅ Hobby to start |
 | Cloudinary | Receipt & proof storage, thumbnails. Create **two product environments** (dev and production); turn on "Allow delivery of PDF and ZIP files" in Security settings | ✅ Free plan to start |
 | Gmail account | Sends the emails. Turn on 2-Step Verification, then create an **App Password** (Google Account → Security → App passwords). A separate Gmail just for the app keeps the couple's inbox tidy | ✅ |
-| Google Cloud console | OAuth client for "Continue with Google" | ✅ |
 | Domain | e.g. `mangalamate.lk` or `.com` (`.lk` via the LK Domain Registry) | Paid |
 
 > **Hobby plan note:** Vercel's Hobby plan is for personal, non-commercial projects. If this becomes a paid product, move to Pro.
@@ -124,10 +123,10 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 ### Phase 0: Foundations (code done 23 Dec 2026)
 - [x] Project created, tokens, fonts, Liyawela/Lotus/Arch components
 - [x] `lib/db.ts`, models with indexes, seed script with demo wedding
-- [x] Better Auth: register / sign in with email + password, forgot and reset password (+ Google when keys are set), `proxy.ts`
+- [x] Better Auth: register / sign in with email + password, forgot and reset password, `proxy.ts`
 - [x] AppHeader with tabs and "+ Add"; placeholder pages for every route; 404 and error pages
 - [x] CI workflow written (`.github/workflows/ci.yml`): lint, type check, unit tests, build
-- [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Gmail App Password, Google OAuth client, Cloudinary
+- [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Gmail App Password, Cloudinary
 - [ ] Playwright end-to-end tests: set up in Phase 1 with the first real flows
 
 ### Phase 1: Budget core (≈ 2 weeks)
@@ -175,7 +174,6 @@ Gifts tracker · checklist · PDF summary for parents · receipts ZIP export · 
 - [ ] Receipts are Cloudinary **authenticated** assets; the plain (unsigned) URL returns an error; `/api/files/<id>` while signed out → denied; no unsigned upload presets exist
 - [ ] Gmail App Password set in Vercel; a test email from production reaches the couple's inbox (not spam)
 - [ ] Cron jobs visible in Vercel → Settings → Cron Jobs; first run's logs checked
-- [ ] Google OAuth consent screen published with the production domain
 - [ ] Error monitoring on (Vercel logs, or Sentry)
 - [ ] Seed script refuses production; demo data not in production
 - [ ] The couple has created their real wedding and invited their parents

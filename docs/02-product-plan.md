@@ -166,7 +166,7 @@ Vendor marketplace, ads, lead generation, paid upgrades in the middle of a task,
 ```
 Public
 ├── /                     Landing page (hero, features, how it works, CTA)
-├── /register  /sign-in   Email + password (first & last name), Google sign-in
+├── /register  /sign-in   Email + password (first & last name)
 ├── /forgot-password      Reset link by email
 └── /invite/[token]       Accept a partner/family invite
 

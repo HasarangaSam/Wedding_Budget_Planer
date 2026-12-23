@@ -6,20 +6,6 @@ import { authDb } from "@/lib/mongo-client";
 import { sendResetPasswordEmail } from "@/lib/email/send";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/validation/auth";
 
-const google =
-  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-    ? {
-        google: {
-          clientId: process.env.GOOGLE_CLIENT_ID,
-          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          mapProfileToUser: (profile: { given_name?: string; family_name?: string }) => ({
-            firstName: profile.given_name ?? "",
-            lastName: profile.family_name ?? "",
-          }),
-        },
-      }
-    : undefined;
-
 export const auth = betterAuth({
   appName: "MangalaMate",
   database: mongodbAdapter(authDb()),
@@ -42,7 +28,6 @@ export const auth = betterAuth({
       lastName: { type: "string", required: false, input: true },
     },
   },
-  socialProviders: google,
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 days: couples use this for months
     updateAge: 60 * 60 * 24,
@@ -52,5 +37,3 @@ export const auth = betterAuth({
     nextCookies(), // must stay the LAST plugin
   ],
 });
-
-export const googleEnabled = Boolean(google);
