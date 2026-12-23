@@ -62,3 +62,18 @@ export const getBudgetData = cache(async (weddingId: string) => {
 });
 
 export type BudgetData = NonNullable<Awaited<ReturnType<typeof getBudgetData>>>;
+
+/** Props for the Add expense form (page and pop-up). Default payer is your own side when it's one of the payers. */
+export async function getAddExpenseData(weddingId: string, side: string | null | undefined, category?: string | string[]) {
+  const data = await getBudgetData(weddingId);
+  if (!data) return null;
+  const payers = data.wedding.payers;
+  const pick = typeof category === "string" ? category : undefined;
+  return {
+    weddingId,
+    categories: data.categories.map((c) => ({ id: c.id, name: c.name })),
+    payers,
+    defaultPayer: payers.find((p) => p.key === side)?.key ?? payers[0]?.key ?? "couple",
+    initialCategoryId: data.categories.some((c) => c.id === pick) ? pick : undefined,
+  };
+}

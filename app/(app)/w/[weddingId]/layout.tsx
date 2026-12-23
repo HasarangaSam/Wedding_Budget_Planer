@@ -20,6 +20,7 @@ export default async function WeddingLayout(props: LayoutProps<"/w/[weddingId]">
         canEdit={canEdit(member.role)}
       />
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-5 pt-6 pb-12">{props.children}</main>
+      {props.modal}
     </>
   );
 }

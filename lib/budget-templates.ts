@@ -19,7 +19,7 @@ const BASE: TemplateCategory[] = [
   { key: "transport", name: "Transport", icon: "car", pct: 2 },
   { key: "gifts", name: "Gifts & thank-yous", icon: "gift", pct: 1 },
   { key: "honeymoon", name: "Honeymoon", icon: "palm", pct: 2 },
-  { key: "buffer", name: "Buffer", icon: "shield", pct: 5 },
+  { key: "buffer", name: "Safety cushion", icon: "shield", pct: 5 },
 ];
 
 function adjust(changes: Record<string, number>, add: TemplateCategory[] = [], remove: string[] = []): TemplateCategory[] {

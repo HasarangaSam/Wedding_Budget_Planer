@@ -1,0 +1,292 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { addPayment } from "@/lib/actions/payments";
+import { SHARED, type Payer } from "@/lib/budget";
+import { addDays, localDate, toInputDate } from "@/lib/dates";
+import { formatLKR, toLakhs } from "@/lib/money";
+import { DEFAULT_LABEL, STATUS_OPTIONS, pressKey, type AddStatus } from "@/lib/validation/payment";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"] as const;
+
+type Props = {
+  weddingId: string;
+  categories: { id: string; name: string }[];
+  payers: Payer[];
+  defaultPayer: string;
+  initialCategoryId?: string;
+  /** In the pop-up, "close" goes back to the page underneath. */
+  inModal?: boolean;
+};
+
+/** Add an expense: big keypad, category, status, who's paying. Mobile first. */
+export function AddExpenseForm({ weddingId, categories, payers, defaultPayer, initialCategoryId, inModal }: Props) {
+  const router = useRouter();
+  const today = toInputDate(localDate());
+  const [digits, setDigits] = useState("");
+  const [categoryId, setCategoryId] = useState(initialCategoryId ?? "");
+  const [status, setStatus] = useState<AddStatus>("paid");
+  const [paidOn, setPaidOn] = useState(today);
+  const [dueOn, setDueOn] = useState(toInputDate(addDays(localDate(), 30)));
+  const [payerKey, setPayerKey] = useState(defaultPayer);
+  const [label, setLabel] = useState("");
+  const [note, setNote] = useState("");
+  const [showNote, setShowNote] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const cents = digits ? Number(digits) * 100 : 0;
+  const amountText = formatLKR(cents);
+  const lakhs = toLakhs(cents);
+  const statusLabel = STATUS_OPTIONS.find((s) => s.value === status)!.label.toLowerCase();
+
+  function press(key: string) {
+    setDigits((d) => pressKey(d, key));
+    if (errors.amountCents) setErrors((e) => ({ ...e, amountCents: undefined }));
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    // Typing on a laptop keyboard works too, unless you're in a text box.
+    const t = e.target as HTMLElement;
+    if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") return;
+    if (/^\d$/.test(e.key)) press(e.key);
+    else if (e.key === "Backspace") press("back");
+    else return;
+    e.preventDefault();
+  }
+
+  function save() {
+    setFormError(null);
+    start(async () => {
+      const res = await addPayment(weddingId, {
+        categoryId,
+        amountCents: cents,
+        status,
+        date: status === "due" ? dueOn : paidOn,
+        label: label.trim() || undefined,
+        payerKey,
+        note: note.trim() || undefined,
+      });
+      if (!res.ok) {
+        setErrors(res.fields ?? {});
+        setFormError(res.error);
+        return;
+      }
+      setErrors({});
+      setSaved(res.data.message);
+    });
+  }
+
+  function again() {
+    setSaved(null);
+    setDigits("");
+    setLabel("");
+    setNote("");
+    setShowNote(false);
+  }
+
+  const close = () => (inModal ? router.back() : router.push(`/w/${weddingId}`));
+  const categoryName = categories.find((c) => c.id === categoryId)?.name ?? "";
+
+  return (
+    <section
+      aria-labelledby="add-title"
+      onKeyDown={onKeyDown}
+      className="flex w-full max-w-[560px] flex-col gap-[18px] rounded-[32px] bg-white p-[22px] shadow-[0_24px_60px_rgba(43,26,18,0.22)]"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h1 id="add-title" className="font-display text-[26px] font-bold text-kandyan-red">
+          Add an expense
+        </h1>
+        <button type="button" onClick={close} aria-label="Close" className="flex size-11 flex-none items-center justify-center rounded-full bg-ivory text-muted-ink">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      {saved ? (
+        <div role="status" className="flex flex-col items-center gap-3 rounded-[24px] bg-green-soft px-5 py-7 text-center">
+          <span className="flex size-16 items-center justify-center rounded-full bg-betel-green text-white">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <b className="font-display text-2xl font-bold text-green-ink">Saved!</b>
+          <span className="text-[15px] leading-normal">
+            {amountText} added to <b>{categoryName}</b> as <b>{statusLabel}</b>.
+          </span>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <button type="button" onClick={again} className="min-h-12 rounded-full border-2 border-betel-green bg-white px-5 text-[15px] font-extrabold text-betel-green">
+              Add another
+            </button>
+            {inModal ? (
+              <button type="button" onClick={close} className="min-h-12 rounded-full bg-betel-green px-5 text-[15px] font-extrabold text-white">
+                Done
+              </button>
+            ) : (
+              <Link href={`/w/${weddingId}`} className="inline-flex min-h-12 items-center rounded-full bg-betel-green px-5 text-[15px] font-extrabold text-white">
+                Back to home
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        <form
+          className="flex flex-col gap-[18px]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <div className={`flex flex-col gap-1 rounded-[24px] px-[18px] py-4 ${errors.amountCents ? "bg-amber-soft" : "bg-ivory"}`}>
+            <span className="text-[13px] font-bold text-muted-ink">Amount</span>
+            <span aria-live="polite" className={`font-display text-[40px] leading-tight font-bold [overflow-wrap:anywhere] num ${digits ? "" : "text-muted-ink/60"}`}>
+              {amountText}
+            </span>
+            <span className={`min-h-5 text-[13px] font-bold ${errors.amountCents ? "text-amber-ink" : "text-gold-ink"}`}>
+              {errors.amountCents ?? (lakhs || "Tap the keys, or type on your keyboard")}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Keypad">
+            {KEYS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => press(k)}
+                aria-label={k === "back" ? "Delete last digit" : k === "000" ? "Three zeros" : k}
+                className="min-h-[52px] rounded-2xl bg-sandal text-[22px] font-bold text-ink active:bg-gold-soft"
+              >
+                {k === "back" ? (
+                  <svg className="mx-auto" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM18 9l-6 6M12 9l6 6" />
+                  </svg>
+                ) : (
+                  k
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-extrabold text-muted-ink">Category</span>
+            <ChipRow label="Category">
+              {categories.map((c) => (
+                <Chip
+                  key={c.id}
+                  size="sm"
+                  pressed={c.id === categoryId}
+                  onClick={() => {
+                    setCategoryId(c.id);
+                    setErrors((e) => ({ ...e, categoryId: undefined }));
+                  }}
+                >
+                  {c.name}
+                </Chip>
+              ))}
+            </ChipRow>
+            {errors.categoryId && <span className="text-sm font-bold text-amber-ink">{errors.categoryId}</span>}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-extrabold text-muted-ink">Status</span>
+            <div role="group" aria-label="Status" className="grid grid-cols-3 gap-1.5 rounded-[18px] bg-ivory p-1.5">
+              {STATUS_OPTIONS.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  aria-pressed={s.value === status}
+                  onClick={() => setStatus(s.value)}
+                  className={`min-h-11 rounded-[14px] px-1 text-sm font-extrabold ${s.value === status ? "bg-kandyan-red text-white" : "text-ink"}`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <label className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ivory px-3.5 py-2.5 text-sm font-bold">
+              {status === "due" ? "Due date" : "Paid on"}
+              <input
+                type="date"
+                value={status === "due" ? dueOn : paidOn}
+                max={status === "due" ? undefined : today}
+                min={status === "due" ? today : undefined}
+                onChange={(e) => (status === "due" ? setDueOn(e.target.value) : setPaidOn(e.target.value))}
+                aria-invalid={Boolean(errors.date)}
+                className="min-h-11 rounded-[10px] bg-white px-2.5 text-sm font-semibold text-ink"
+              />
+            </label>
+            {errors.date ? (
+              <span className="text-sm font-bold text-amber-ink">{errors.date}</span>
+            ) : (
+              status === "due" && <span className="text-[13px] text-muted-ink">We&apos;ll email you 7 days and 1 day before.</span>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-extrabold text-muted-ink">Who&apos;s paying?</span>
+            <ChipRow label="Who's paying">
+              {payers.map((p) => (
+                <Chip key={p.key} size="sm" pressed={payerKey === p.key} onClick={() => setPayerKey(p.key)}>
+                  {p.label}
+                </Chip>
+              ))}
+              {payers.length > 1 && (
+                <Chip size="sm" pressed={payerKey === SHARED} onClick={() => setPayerKey(SHARED)}>
+                  Shared
+                </Chip>
+              )}
+            </ChipRow>
+            {payerKey === SHARED && <span className="text-[13px] text-muted-ink">Split equally between {payers.length} families.</span>}
+            {errors.payerKey && <span className="text-sm font-bold text-amber-ink">{errors.payerKey}</span>}
+          </div>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-extrabold text-muted-ink">What for? (optional)</span>
+            <input
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              maxLength={80}
+              placeholder={DEFAULT_LABEL[status]}
+              className="min-h-12 rounded-2xl border-2 border-gold-line bg-white px-4 outline-none focus:border-antique-gold"
+            />
+          </label>
+
+          {showNote ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-extrabold text-muted-ink">Note</span>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+                rows={3}
+                autoFocus
+                placeholder="Bank ref, who you spoke to…"
+                className="rounded-2xl border-2 border-gold-line bg-white px-4 py-3 outline-none focus:border-antique-gold"
+              />
+            </label>
+          ) : (
+            <button type="button" onClick={() => setShowNote(true)} className="inline-flex min-h-11 items-center self-start text-[15px] font-bold text-kandyan-red underline">
+              Add a note
+            </button>
+          )}
+
+          {formError && (
+            <p role="alert" className="rounded-2xl bg-amber-soft px-4 py-3 text-sm font-bold text-amber-ink">
+              {formError}
+            </p>
+          )}
+
+          <button type="submit" disabled={pending} className="min-h-14 rounded-full bg-kandyan-red text-[17px] font-extrabold text-white disabled:opacity-60">
+            {pending ? "Saving…" : "Save expense"}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}

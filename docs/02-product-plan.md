@@ -41,7 +41,7 @@ A wedding budget planner that a Sri Lankan couple **actually enjoys opening**. I
 2. **One thumb, one tap.** A responsive web app that feels natural on a phone. The **"+ Add"** button is always in the header and opens a panel with a number keypad and category chips.
 3. **Say it like a friend.** "You've paid 62% so far. Nice!" not "Paid/Planned ratio: 0.62".
 4. **Small celebrations.** Confetti when a vendor is fully paid, milestone badges ("Venue booked!", "100 days to go").
-5. **Calm about money.** Warm colours for over-budget, never alarm red. Always show *what to do*: "Over by Rs. 80,000. Move it from the buffer?"
+5. **Calm about money.** Warm colours for over-budget, never alarm red. Always show *what to do*: "Over by Rs. 80,000. Move it from the safety cushion?"
 6. **Rupees the Sri Lankan way.** `Rs. 1,250,000` plus `12.5 lakhs` where it helps. Lakhs can be typed in ("12.5L").
 7. **Mobile responsive everywhere.** Designed at 390 px first, then tablet (768) and desktop (1280+). No horizontal scrolling, touch targets at least 44 px, works one-handed.
 8. **Accessible.** Real buttons and labels, 4.5:1 text contrast, works with screen readers, respects "reduce motion".
