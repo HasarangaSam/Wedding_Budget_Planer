@@ -11,6 +11,7 @@ build/
 coverage/
 playwright-report/
 .e2e-outbox/
+promo/out/
 test-results/
 .vercel/
 *.tsbuildinfo
