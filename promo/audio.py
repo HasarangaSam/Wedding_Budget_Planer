@@ -5,12 +5,13 @@ Soundtrack for the MangalaMate promo: voice-over, original music and sound effec
                                   promo/out/audio/mix.wav (final mix, before loudness)
 Then: node promo/render.mjs (reads timing.json, adds mix.wav).
 
-Voice: Microsoft neural voices via edge-tts (only the script text is sent). Music and effects are
+Voice: Kokoro-82M (open source, Apache-2.0), run on this PC: nothing is sent anywhere.
+Set "engine": "edge" in voiceover.json to use Microsoft neural voices via edge-tts instead. Music and effects are
 synthesised here from scratch (no samples), so the whole track is original and free to post.
 """
 import asyncio, json, pathlib, subprocess
 import numpy as np
-import edge_tts, imageio_ffmpeg
+import imageio_ffmpeg
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "out"
@@ -31,11 +32,41 @@ def decode(path):
     return np.frombuffer(raw, np.float32).copy()
 
 
-async def make_voice(cfg):
-    clips = []
-    for i, text in enumerate(cfg["lines"]):
+def synth_kokoro(cfg, lines, prefix="vo"):
+    """One WAV per line. Voices: af_heart, af_bella, bf_emma, am_michael, bm_george... ('a' = US, 'b' = UK)."""
+    from kokoro import KPipeline
+    import soundfile as sf
+    voice = cfg["voice"]
+    pipe = KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M")
+    paths = []
+    for i, text in enumerate(lines):
+        # [word](/phonemes/) tells Kokoro how to say a word; "MangalaMate" → MUNG-guh-luh Mate.
+        text = text.replace("MangalaMate", "[MangalaMate](/mˈʌŋɡələ mˈAt/)")
+        parts = [a for _, _, a in pipe(text, voice=voice, speed=cfg.get("speed", 1.0), split_pattern=None)]
+        audio = np.concatenate([np.asarray(a, dtype=np.float32) for a in parts])
+        path = AUD / f"{prefix}-{i:02d}.wav"
+        sf.write(str(path), audio, 24000)
+        paths.append(path)
+    return paths
+
+
+async def synth_edge(cfg, lines):
+    import edge_tts
+    paths = []
+    for i, text in enumerate(lines):
         p = AUD / f"vo-{i:02d}.mp3"
-        await edge_tts.Communicate(text, cfg["voice"], rate=cfg.get("rate", "+0%")).save(str(p))
+        await edge_tts.Communicate(text.replace("MangalaMate", "Mangala Mate"), cfg["voice"], rate=cfg.get("rate", "+0%")).save(str(p))
+        paths.append(p)
+    return paths
+
+
+def make_voice(cfg):
+    if cfg.get("engine", "kokoro") == "edge":
+        paths = asyncio.run(synth_edge(cfg, cfg["lines"]))
+    else:
+        paths = synth_kokoro(cfg, cfg["lines"])
+    clips = []
+    for p in paths:
         x = decode(p)
         idx = np.nonzero(np.abs(x) > 0.015)[0]
         x = x[max(0, idx[0] - int(0.03 * SR)): idx[-1] + int(0.12 * SR)]  # trim padding
@@ -305,7 +336,7 @@ def duck(voice_mono, n):
 def main():
     AUD.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((ROOT / "voiceover.json").read_text(encoding="utf-8"))
-    clips = asyncio.run(make_voice(cfg))
+    clips = make_voice(cfg)
     segs = plan_timing(clips)
     total = segs[-1]["end"]
     (OUT / "timing.json").write_text(json.dumps({"duration": total, "segments": segs}, indent=2))
