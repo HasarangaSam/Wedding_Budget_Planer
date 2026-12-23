@@ -44,6 +44,10 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Cormorant's default figures are old-style (a "1" looks like a small "I" and digits bob up and
+       down), which makes amounts hard to read. Lining figures everywhere. This is font-feature-settings,
+       not font-variant-numeric, so Tailwind's tabular-nums and friends can't switch it off. */
+    font-feature-settings: "lnum" 1;
   }
   body {
     @apply bg-ivory font-sans text-ink antialiased;

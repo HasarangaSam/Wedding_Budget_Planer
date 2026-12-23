@@ -68,7 +68,11 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>Cookies</h2>
-      <p>One cookie keeps you signed in (for up to 30 days). There are no advertising or analytics cookies.</p>
+      <p>
+        One cookie keeps you signed in (for up to 30 days). If you press &ldquo;Start with this budget&rdquo; on the home page, a second cookie remembers
+        that budget and wedding style for up to an hour, so you don&apos;t have to type them again when you set up your wedding. It&apos;s removed
+        once your wedding is created. There are no advertising or analytics cookies.
+      </p>
 
       <h2>Emails</h2>
       <p>

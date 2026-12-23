@@ -1,12 +1,14 @@
 "use server";
 
 import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connectDb } from "@/lib/db";
 import { Category, Member, Wedding, WeddingEvent } from "@/lib/models";
 import { buildCategories, type WeddingStyle } from "@/lib/budget-templates";
 import { addDays, daysUntil, parseLocalDate } from "@/lib/dates";
 import { parseAmount } from "@/lib/money";
+import { TRY_KEY } from "@/lib/try-budget";
 import { requireUser } from "@/lib/session";
 import { EXTRA_EVENTS, PAYER_OPTIONS, onboardingSchema } from "@/lib/validation/wedding";
 import type { ActionResult } from "./result";
@@ -76,5 +78,6 @@ export async function createWedding(input: unknown): Promise<ActionResult> {
     return { ok: false, error: "We couldn't save your wedding just now. Please try again." };
   }
 
+  (await cookies()).delete(TRY_KEY); // the landing page try-out has done its job
   redirect(`/w/${weddingId.toString()}`);
 }

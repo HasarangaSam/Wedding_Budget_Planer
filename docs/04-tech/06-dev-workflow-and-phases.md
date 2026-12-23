@@ -194,6 +194,7 @@ Notes from the build:
 Notes from the build:
 - "How it works" is CSS/SVG in a phone frame, not Three.js (D18). Scroll reveals use CSS scroll-driven animations and are skipped with reduced motion or in browsers without them.
 - Landing copy matches what's built: no "++", guest slider or parents' PDF.
+- Landing redesigned after Phase 5 (D20): live "Try it" budget in the hero that pre-fills onboarding, spreadsheet-vs-cards tabs, a reminder email you can press. Lining figures app-wide (D21). Playwright covers the try-out, the tabs, the email demo and the onboarding pre-fill.
 - Settings (owner): wedding details, payers, CSV export, delete wedding (D19). Home shows a first-expense card for a new wedding; Payments has a Mate empty state.
 - Next 16 deprecates `Image priority`: use `loading="eager"` (+ `fetchPriority="high"` for the header logo, the phone LCP).
 - Axe found a name/label mismatch on the header avatar link (fixed); small chips, header tabs and Snooze are now 44 px tall.

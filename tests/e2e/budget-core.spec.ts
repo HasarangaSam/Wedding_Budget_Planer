@@ -51,6 +51,8 @@ function linkAfter(text: string, label: string) {
 async function register(page: Page, project: string) {
   const email = `e2e-${project}-${Date.now()}@mangalamate.test`;
   await open(page, "/register");
+  // As if they tried "40L" for a Sinhala Buddhist wedding on the landing page first.
+  await page.context().addCookies([{ name: "mm-try", value: encodeURIComponent(JSON.stringify({ budget: "40L", style: "sinhala-buddhist" })), url: new URL(page.url()).origin }]);
   await page.getByLabel("First name").fill("Nimali");
   await page.getByLabel("Last name").fill("Perera");
   await page.getByLabel("Email").fill(email);
@@ -73,17 +75,18 @@ async function onboard(page: Page) {
   await page.getByLabel("Wedding date").fill(inDays(150));
   await expect(page.getByText(/150 days to go/)).toBeVisible();
   await next.click();
-  // 3. Style (payers are all on by default)
-  await page.getByRole("radio", { name: /Sinhala Buddhist/ }).click();
+  // 3. Style (payers are all on by default): already picked from the landing page try-out
+  await expect(page.getByRole("radio", { name: /Sinhala Buddhist/ })).toHaveAttribute("aria-checked", "true");
   await next.click();
   // 4. Events: keep the suggestions
   await expect(page.getByRole("heading", { name: "Which events are you planning?" })).toBeVisible();
   await next.click();
-  // 5. Budget
-  await page.getByLabel("Total budget for all events").fill("40L");
+  // 5. Budget: the try-out's 40L is already in
+  await expect(page.getByLabel("Total budget for all events")).toHaveValue("4,000,000");
   await expect(page.getByText("= 40 lakhs", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Build our budget" }).click();
   await expect(page).toHaveURL(/\/w\/[a-f0-9]{24}$/);
+  expect((await page.context().cookies()).some((c) => c.name === "mm-try")).toBe(false); // used once, then gone
   await expect(page.getByRole("heading", { name: "Ayubowan, Nimali & Kasun!" })).toBeVisible();
 }
 

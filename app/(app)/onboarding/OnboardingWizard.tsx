@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { createWedding } from "@/lib/actions/wedding";
 import { addDays, daysUntil, formatDate, parseLocalDate, toInputDate } from "@/lib/dates";
 import { formatLKR, parseAmount, toLakhs } from "@/lib/money";
+import type { TryBudget } from "@/lib/try-budget";
 import {
   BUDGET_CHIPS,
   EXTRA_EVENTS,
@@ -37,7 +38,8 @@ const MATE = [
   { src: "/images/mate-till.webp", alt: "Mate the elephant holding a gold money box" },
 ];
 
-export function OnboardingWizard({ firstName }: { firstName: string }) {
+/** `initial`: the budget and style tried on the landing page, if any. */
+export function OnboardingWizard({ firstName, initial }: { firstName: string; initial?: TryBudget | null }) {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [alert, setAlert] = useState<string | null>(null);
@@ -48,11 +50,14 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
   const [side, setSide] = useState<"bride" | "groom" | "planner" | undefined>();
   const [weddingDate, setWeddingDate] = useState("");
   const [poruwaTime, setPoruwaTime] = useState("");
-  const [style, setStyle] = useState<Style | "">("");
+  const [style, setStyle] = useState<Style | "">(initial?.style ?? "");
   const [payers, setPayers] = useState<PayerKey[]>(["bride", "groom", "couple"]);
   const [events, setEvents] = useState<Partial<Record<Kind, string>>>({});
   const [eventsTouched, setEventsTouched] = useState(false);
-  const [totalBudget, setTotalBudget] = useState("5,000,000");
+  const [totalBudget, setTotalBudget] = useState(() => {
+    const cents = initial ? parseAmount(initial.budget) : null;
+    return cents ? formatLKR(cents).replace("Rs. ", "") : "5,000,000";
+  });
   const [guests, setGuests] = useState(250);
 
   const wDate = parseLocalDate(weddingDate);
