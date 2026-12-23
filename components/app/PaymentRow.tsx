@@ -28,9 +28,7 @@ export function PaymentRow({
     ? `paid ${formatDate(date)} · ${payer}`
     : late
       ? `${relativeDue(date)}, did you pay?`
-      : snoozed
-        ? `${relativeDue(date)} · reminder snoozed until ${formatDate(p.snoozedUntil!)}`
-        : `${relativeDue(date)} · ${payer}`;
+      : `${relativeDue(date)} · ${payer}`;
   const base = `/w/${weddingId}`;
 
   return (
@@ -67,7 +65,13 @@ export function PaymentRow({
       ) : (
         canEdit && (
           <div className="flex flex-wrap items-center justify-end gap-1">
-            {days <= 7 && !snoozed && <SnoozeButton weddingId={weddingId} paymentId={p.id} />}
+            {snoozed ? (
+              <span role="status" className="px-2 text-xs font-bold text-green-ink">
+                Snoozed until {formatDate(p.snoozedUntil!)}
+              </span>
+            ) : (
+              days <= 7 && <SnoozeButton weddingId={weddingId} paymentId={p.id} />
+            )}
             <MarkPaidButton weddingId={weddingId} paymentId={p.id} />
           </div>
         )

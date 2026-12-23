@@ -34,6 +34,10 @@
 
 An elegant Sri Lankan wedding look inspired by the **Kandyan bride**: an ivory Osariya, antique gold jewellery, deep Kandyan red, Liyawela vine borders, lotus (Nelum) motifs and arched Magul Maduwa frames. It stays light, friendly and easy to use. The ornaments decorate the edges and never get in the way of the numbers.
 
+### Logo
+
+The logo is the Sinhala word **මංගල** in Kandyan red over **Mate** in antique gold, joined by a gold Liyawela vine with a lotus and a little elephant. Original: [design/brand/logo-original.png](../design/brand/logo-original.png). In the app it's `public/images/logo.webp` (trimmed, transparent), drawn by `components/kandyan/Logo.tsx` at 52 px tall on phones and 60 px on desktop (96–112 px on the welcome and sign-in pages). The tab and home-screen icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) use its first letter **ම** on an ivory tile with a gold edge. Its alt text is "MangalaMate".
+
 ### Colours
 
 | Token | Hex | Used for |

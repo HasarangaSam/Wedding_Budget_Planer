@@ -193,9 +193,7 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 |---|---|---|---|
 | `/api/auth/[...all]` | GET/POST | Better Auth | Better Auth |
 | `/api/cron/reminders` | GET | Daily reminder job | `Authorization: Bearer ${CRON_SECRET}` |
-| `/api/files/sign` | POST | Returns a Cloudinary upload signature (`api_sign_request`) for a server-chosen `public_id` | `requireMember(…, "editor")` |
-| `/api/files/complete` | POST | Verifies Cloudinary's upload response, saves the `attachments` row | `requireMember(…, "editor")` |
-| `/api/files/[fileId]?v=thumb\|full\|download` | GET | Redirects to a signed Cloudinary URL for that size | `requireMember(…, "viewer")` |
+| `/api/files/[fileId]?v=thumb\|full\|download` | GET | Redirects to a signed Cloudinary URL for that size | Signed in + member of the file's wedding (else 401 / 404) |
 | `/api/email/unsubscribe` | POST | One-click unsubscribe (`List-Unsubscribe-Post`) | Signed token |
 | `/email/action` (page) | GET shows, POST does | "Mark as paid" / "Snooze" from email | Signed token **+** confirm button |
 | `/api/export/[weddingId]` | GET | CSV / PDF / receipts ZIP | `requireMember(…, "owner")` |
@@ -204,6 +202,8 @@ Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/action
 
 ## 5. Receipt & proof uploads (Cloudinary)
 
+Signing and finishing an upload are **Server Actions** in `lib/actions/files.ts` (`startUpload`, `finishUpload`, plus `attachToPayment`, `setFileKind`, `removeFile`), not API routes (D14). The browser side is `lib/upload-client.ts`; the UI is `components/app/ProofPicker.tsx`. `lib/cloudinary.ts` is the source of truth for the exact Cloudinary calls; the snippet below is the idea.
+
 ```mermaid
 sequenceDiagram
   participant P as Phone (Add expense)
@@ -211,13 +211,13 @@ sequenceDiagram
   participant C as Cloudinary
   participant M as MongoDB
   P->>P: Compress photo (≤1600px, JPEG/WebP, ~300 KB), strip location data
-  P->>N: POST /api/files/sign {weddingId, kind, contentType, size}
+  P->>N: startUpload(weddingId, {contentType, size})
   N->>N: requireMember(editor), check type & size,<br/>choose public_id mangalamate/w/<weddingId>/a/<random>
   N-->>P: {signature, timestamp, apiKey, cloudName, public_id, type: "authenticated"}
-  P->>C: Upload directly to api.cloudinary.com/v1_1/<cloud>/auto/upload
+  P->>C: Upload directly to api.cloudinary.com/v1_1/<cloud>/image/upload
   C-->>P: Upload response (public_id, version, format, bytes, signature)
-  P->>N: POST /api/files/complete {upload response}
-  N->>N: Verify response signature + public_id matches what we signed
+  P->>N: finishUpload(weddingId, {upload response, kind, paymentId?})
+  N->>N: Verify response signature (verify_api_response_signature),<br/>public_id is in this wedding's folder, type authenticated, format, size
   N->>M: Insert attachment {paymentId: null}
   P->>N: addPayment(... attachmentIds)
   N->>M: Link attachments, attachmentCount = n
@@ -270,6 +270,8 @@ export const downloadUrl = (a: AttachmentDoc) =>
 
 Rules:
 - **Every parameter sent to Cloudinary must be signed by the server.** Never create an *unsigned* upload preset, because anyone could then upload to the account.
+- PDFs and HEIC photos are delivered as JPEG (`format: "jpg"`, PDF page 1), so every thumbnail is a normal image.
+- Activity: `attachment.added` / `attachment.removed` rows; a payment's `attachmentCount` is recounted on every link, unlink and removal (`lib/attachments.ts`).
 - Allowed: JPEG, PNG, WebP, HEIC, PDF. Max **10 MB** after compression; max **5 files** per payment. Cloudinary turns HEIC into JPEG/WebP on delivery (`fetch_format: "auto"`), so iPhone photos just work.
 - Compress in the browser anyway (`browser-image-compression`): it saves the couple's mobile data and Cloudinary storage.
 - `<img src="/api/files/<id>?v=thumb">`: our route runs `requireMember`, then answers with a **302 redirect** to the signed URL and `Cache-Control: private, no-store`. The signed URL is never stored, logged or sent in emails.

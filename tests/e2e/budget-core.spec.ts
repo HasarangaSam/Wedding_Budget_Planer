@@ -106,4 +106,40 @@ test("register, set up the wedding, add expenses, mark one paid", async ({ page 
   await expect(page.getByText("Saved!")).toBeVisible();
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(overview.getByText("Rs. 575,000")).toBeVisible();
+
+  // Phase 2. A vendor with an advance (already paid) and a balance due tomorrow.
+  await open(page, `${home}/vendors/new`);
+  await page.getByLabel("Vendor name").fill("Test Photography");
+  await page.getByRole("button", { name: "Photography & video", exact: true }).click();
+  await page.getByLabel("Contract total (optional)").fill("2L");
+  await page.getByRole("button", { name: "Advance + balance", exact: true }).click();
+  await expect(page.getByText("Adds up to Rs. 200,000")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Already paid" }).first().check();
+  await page.getByLabel("Due on").fill(inDays(1));
+  await page.getByRole("button", { name: "Save vendor" }).click();
+  await expect(page.getByRole("heading", { name: "Test Photography" })).toBeVisible();
+  await expect(page.getByText("Rs. 140,000").first()).toBeVisible();
+
+  // The Payments timeline lists the balance; snooze its reminder for a week.
+  await open(page, `${home}/payments`);
+  const balance = page.getByRole("listitem").filter({ hasText: "Test Photography" }).filter({ hasText: "Balance" });
+  await expect(balance).toContainText("Rs. 140,000");
+  await balance.getByRole("button", { name: "Remind me later" }).click();
+  await balance.getByRole("button", { name: "In a week" }).click();
+  await expect(balance.getByRole("status")).toContainText("Snoozed until");
+
+  // The calendar view opens on this month.
+  await page.getByRole("link", { name: "Calendar" }).click();
+  await expect(page.getByRole("link", { name: "Next month" })).toBeVisible();
+
+  // Receipts: the four paid payments have no proof yet; "Add proof" opens the upload box for one.
+  await open(page, `${home}/receipts`);
+  await expect(page.getByText("4 paid payments have no proof yet")).toBeVisible();
+  await page.getByRole("link", { name: "Add proof" }).first().click();
+  await expect(page.getByRole("heading", { name: "Add proof" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take a photo" })).toBeVisible();
+
+  // The home feed shows what happened.
+  await open(page, home);
+  await expect(page.getByRole("region", { name: "Recent activity" })).toContainText("Nimali added a vendor: Test Photography");
 });

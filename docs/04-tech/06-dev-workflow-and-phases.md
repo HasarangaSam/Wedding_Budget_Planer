@@ -144,11 +144,19 @@ Notes from Phase 1:
 - Event filters on the Budget page wait for Phase 3 (events tagging).
 
 ### Phase 2: Vendors, payments & proof (≈ 2 weeks)
-- [ ] Vendors list + vendor page with payment schedule builder and stepper
-- [ ] Payments timeline + calendar, Mark paid (optimistic), snooze
-- [ ] Cloudinary signed uploads (authenticated assets), ProofPicker in Add expense and vendor instalments
-- [ ] Receipts page: gallery, filters, viewer, missing-proof list, download
-- [ ] Activity feed rows for paid / uploaded
+- [x] Vendors list + vendor page with payment schedule builder and stepper
+- [x] Payments timeline + calendar, Mark paid (optimistic), snooze
+- [x] Cloudinary signed uploads (authenticated assets), ProofPicker in Add expense and vendor instalments
+- [x] Receipts page: gallery, filters, viewer, missing-proof list, download
+- [x] Activity feed rows for paid / uploaded
+- [x] Playwright: vendor with advance + balance → Payments timeline → snooze → calendar → Receipts missing-proof list → home activity feed
+
+Notes from Phase 2:
+- Uploads go through Server Actions, not `/api/files/sign` and `/complete` routes (D14). Only the image redirect `/api/files/[fileId]` is a route.
+- Instalment proof: the vendor page's "Add proof" opens `/receipts?add=<paymentId>`, which uploads straight onto that payment.
+- "Remind me later" (1 day, 3 days, a week) sets `snoozedUntil`; it shows on payments due within 7 days or late. The due date doesn't change.
+- Real uploads aren't in the Playwright test (CI has no Cloudinary keys); they were checked by hand: signed upload, thumbnail, download, and the unsigned URL returns 401.
+- The new logo (`design/brand/logo-original.png`) is in the header, the welcome page and the sign-in pages; the tab and home-screen icons use its first letter "ම".
 
 ### Phase 3: Venue & events (≈ 1 week)
 - [ ] `lib/venue` + tests; Venue calculator with ++ toggle, guest slider, "guests that fit"
@@ -163,6 +171,7 @@ Notes from Phase 1:
 
 ### Phase 5: Landing, polish & launch (≈ 1–2 weeks)
 - [ ] Landing page with hero art and guest-slider demo (Step 4 images)
+- [ ] Animated "how it works" on the landing page (add an expense → see the ring fill → get a reminder → snap a receipt). Three.js or a lighter option, chosen then; it must stay fast on phones and respect reduced motion
 - [ ] Empty / loading / error states with Mate; celebrations
 - [ ] Settings: wedding details, payers, ++ defaults, delete wedding, export CSV
 - [ ] Privacy policy & terms (receipts are financial data: say who can see them and how long they're kept)
