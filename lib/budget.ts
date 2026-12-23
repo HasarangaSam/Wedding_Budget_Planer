@@ -22,6 +22,9 @@ export type PlainPayment = {
   paidAt?: Date;
   payerKey: string;
   split?: { payerKey: string; cents: number }[];
+  attachmentCount?: number;
+  snoozedUntil?: Date;
+  note?: string;
 };
 
 /** Split an amount equally; the last payer takes the leftover cents so it adds up exactly. */

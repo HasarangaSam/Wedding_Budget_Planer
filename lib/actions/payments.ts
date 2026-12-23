@@ -7,7 +7,8 @@ import { connectDb } from "@/lib/db";
 import { Category, Payment, Vendor, Wedding } from "@/lib/models";
 import { logActivity } from "@/lib/activity";
 import { SHARED, splitEqually } from "@/lib/budget";
-import { localDate, parseLocalDate } from "@/lib/dates";
+import { formatDate, localDate, parseLocalDate } from "@/lib/dates";
+import { SNOOZE_DAYS, snoozeUntil } from "@/lib/timeline";
 import { formatLKR } from "@/lib/money";
 import { fieldErrors } from "@/lib/validation/auth";
 import { addPaymentSchema, DEFAULT_LABEL } from "@/lib/validation/payment";
@@ -84,4 +85,22 @@ export async function addPayment(
     ok: true,
     data: { message: paid ? `${amount} for ${category.name} is saved.` : `${amount} for ${category.name} is saved as due.` },
   };
+}
+
+/** "Remind me later": no reminder emails until the chosen day. The due date doesn't change. */
+export async function snoozePayment(weddingId: string, paymentId: string, days: number): Promise<ActionResult<{ message: string }>> {
+  const { user } = await requireMember(weddingId, "editor");
+  if (!isValidObjectId(paymentId) || !SNOOZE_DAYS.includes(days as (typeof SNOOZE_DAYS)[number])) {
+    return { ok: false, error: "We couldn't snooze that." };
+  }
+  await connectDb();
+  const until = snoozeUntil(days);
+  const payment = await Payment.findOneAndUpdate(
+    { _id: paymentId, weddingId, deletedAt: null, status: "planned" },
+    { $set: { snoozedUntil: until } },
+  ).lean();
+  if (!payment) return { ok: false, error: "That payment is already paid or was removed." };
+  await logActivity(weddingId, user.id, "payment.snoozed", { type: "payment", id: paymentId, label: payment.label }, payment.amountCents);
+  revalidatePath(`/w/${weddingId}`, "layout");
+  return { ok: true, data: { message: `Okay, we'll remind you again on ${formatDate(until)}.` } };
 }

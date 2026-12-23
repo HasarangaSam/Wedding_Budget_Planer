@@ -47,6 +47,9 @@ export const getBudgetData = cache(async (weddingId: string) => {
         paidAt: p.paidAt ?? undefined,
         payerKey: p.payerKey,
         split: p.split?.map((s) => ({ payerKey: s.payerKey ?? "", cents: s.cents ?? 0 })),
+        attachmentCount: p.attachmentCount ?? 0,
+        snoozedUntil: p.snoozedUntil ?? undefined,
+        note: p.note ?? undefined,
       }),
     ),
     events: events.map((e) => ({
