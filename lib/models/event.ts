@@ -1,6 +1,8 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
-export const EVENT_KINDS = ["engagement", "wedding", "homecoming", "mehendi", "church", "nikah", "other"] as const;
+export const EVENT_KINDS = [
+  "engagement", "registration", "preshoot", "mehendi", "wedding", "homecoming", "church", "nikah", "other",
+] as const;
 
 const EventSchema = new Schema(
   {

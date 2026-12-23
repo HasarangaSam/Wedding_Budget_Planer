@@ -46,11 +46,11 @@ export function parseAmount(raw: string): number | null {
   const [whole, frac = ""] = num.split(".");
   const decimals = frac.length;
   if (factor === 1 && decimals > 2) return null; // "Rs. 10.505" is not a real amount
-  const scaled = BigInt((whole || "0") + frac) * BigInt(factor) * 100n;
-  const divisor = 10n ** BigInt(decimals);
-  if (scaled % divisor !== 0n) return null; // "1.234567L" would land on a fraction of a cent
+  const scaled = BigInt((whole || "0") + frac) * BigInt(factor) * BigInt(100);
+  const divisor = BigInt(10) ** BigInt(decimals);
+  if (scaled % divisor !== BigInt(0)) return null; // "1.234567L" would land on a fraction of a cent
   const cents = scaled / divisor;
-  if (cents <= 0n || cents > BigInt(MAX_RUPEES) * 100n) return null;
+  if (cents <= BigInt(0) || cents > BigInt(MAX_RUPEES) * BigInt(100)) return null;
   return Number(cents);
 }
 
