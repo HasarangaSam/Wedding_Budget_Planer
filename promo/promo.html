@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <title>MangalaMate promo (9:16)</title>
 <!--
-  MangalaMate promotional video, 1080x1920, 42 s: hook → problem → meet → 4-step workflow → together → features → call to action.
+  MangalaMate promotional video, 1080x1920. Scenes (window.SCENES): hook → mess → meet → 5-step workflow
+  (setup, add, vendor, remind, proof) → home → events & families → promise → call to action.
+  window.CUES lists sound-effect moments; promo/audio.py reads both (through render.mjs).
   Every frame is drawn by render(t) from the time alone (no CSS animations), so promo/render.mjs can
   step through it frame by frame and encode a smooth MP4. Open it in a browser to watch it play live.
 -->
@@ -38,6 +40,13 @@
   .tile { position: absolute; width: 400px; height: 270px; padding: 32px; border-radius: 34px; background: #fff; border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line), 0 24px 40px -30px rgba(110,74,14,.6); }
   .tile .ic { width: 84px; height: 84px; border-radius: 24px; display: flex; align-items: center; justify-content: center; }
   .tile b { display: block; margin-top: 20px; font-size: 31px; line-height: 1.18; }
+  .row { display: flex; align-items: center; gap: 18px; }
+  .opt { margin-top: 16px; padding: 24px 28px; border-radius: 28px; background: #fff; border: 3px solid var(--line); font-weight: 800; font-size: 30px; display: flex; justify-content: space-between; align-items: center; }
+  .seg { flex: 1; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .seg > div { height: 100%; width: 0; background: var(--gold); }
+  .step { display: flex; gap: 20px; margin-top: 22px; }
+  .dot { width: 58px; height: 58px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; border: 4px solid var(--line2); background: #fff; color: var(--muted); }
+  .ev { position: absolute; top: 560px; width: 286px; padding: 26px 24px; }
   .petal { position: absolute; width: 26px; height: 16px; border-radius: 999px 0; opacity: 0; }
 
   /* Phone */
@@ -59,16 +68,25 @@
   <!-- Floating gold specks, all through -->
   <div id="specks"></div>
 
-  <!-- 0. Hook -->
-  <div id="s0" class="layer">
+  <!-- 1. Hook -->
+  <div id="s-hook" class="layer">
     <div id="h1" class="a center eyebrow" style="top:690px;font-size:34px">For couples getting married in Sri Lanka</div>
     <div id="h2" class="a center title" style="top:770px;font-size:144px">Planning a</div>
     <div id="h3" class="a center title" style="top:915px;font-size:144px"><i>wedding?</i></div>
     <div id="h5" class="a center" style="top:1150px;font-size:44px;font-weight:600;color:var(--muted)">The fun part is easy. The money part…</div>
   </div>
 
+  <!-- 2. The mess -->
+  <div id="s-mess" class="layer">
+    <div id="s2q" class="a center title" style="top:250px;font-size:92px">The money side<br /><i>gets messy.</i></div>
+    <div id="chaos"></div>
+    <div id="stamp" class="a" style="left:0;right:0;top:1640px;text-align:center">
+      <span style="display:inline-block;padding:22px 54px;border-radius:99px;border:6px solid var(--red);color:var(--red);font-family:'Cormorant Garamond';font-weight:700;font-style:italic;font-size:72px;background:rgba(255,255,255,.85)">Sound familiar?</span>
+    </div>
+  </div>
+
   <!-- 3. Meet MangalaMate -->
-  <div id="s1" class="layer">
+  <div id="s-meet" class="layer">
     <img id="s1mate" class="a" src="../public/images/mate-wave.webp" style="left:355px;top:110px;width:370px" alt="" />
     <div id="s1meet" class="a center serif" style="top:585px;font-size:76px;font-weight:700;color:var(--ink)">Meet</div>
     <img id="s1logo" class="a" src="../public/images/logo.png" style="left:150px;top:690px;width:780px" alt="" />
@@ -84,29 +102,49 @@
     </div>
   </div>
 
-  <!-- 2. The mess → Meet MangalaMate -->
-  <div id="s2" class="layer">
-    <div id="s2q" class="a center title" style="top:250px;font-size:92px">The money side<br /><i>gets messy.</i></div>
-    <div id="chaos"></div>
-    <div id="stamp" class="a" style="left:0;right:0;top:1640px;text-align:center">
-      <span style="display:inline-block;padding:22px 54px;border-radius:99px;border:6px solid var(--red);color:var(--red);font-family:'Cormorant Garamond';font-weight:700;font-style:italic;font-size:72px;background:rgba(255,255,255,.85)">Sound familiar?</span>
-    </div>
-  </div>
-
   <!-- Titles above the phone -->
-  <div id="tA" class="layer"><div class="a center eyebrow" style="top:230px">Step 1 · Type 12.5L, tap, done</div><div class="a center title" style="top:290px">Add an expense<br /><i>in seconds</i></div></div>
-  <div id="tB" class="layer"><div class="a center eyebrow" style="top:230px">Step 2 · Cards, not spreadsheets</div><div class="a center title" style="top:290px">See every rupee<br /><i>at a glance</i></div></div>
-  <div id="tC" class="layer"><div class="a center eyebrow" style="top:230px">Step 3 · 7 days &amp; 1 day before</div><div class="a center title" style="top:290px">Get reminded,<br /><i>mark it paid</i></div></div>
-  <div id="tD" class="layer"><div class="a center eyebrow" style="top:230px">Step 4 · Kept private</div><div class="a center title" style="top:290px">Snap the receipt<br /><i>or bank slip</i></div></div>
+  <div id="t-setup" class="layer"><div class="a center eyebrow" style="top:230px">Step 1 · Ready in 2 minutes</div><div class="a center title" style="top:290px">A ready-made budget<br /><i>for your wedding</i></div></div>
+  <div id="t-add" class="layer"><div class="a center eyebrow" style="top:230px">Step 2 · Type 12.5L, tap, done</div><div class="a center title" style="top:290px">Add an expense<br /><i>in seconds</i></div></div>
+  <div id="t-vendor" class="layer"><div class="a center eyebrow" style="top:230px">Step 3 · Every vendor</div><div class="a center title" style="top:290px">Advances &amp; balances,<br /><i>with due dates</i></div></div>
+  <div id="t-remind" class="layer"><div class="a center eyebrow" style="top:230px">Step 4 · 7 days &amp; 1 day before</div><div class="a center title" style="top:290px">Get reminded,<br /><i>mark it paid</i></div></div>
+  <div id="t-proof" class="layer"><div class="a center eyebrow" style="top:230px">Step 5 · Kept private</div><div class="a center title" style="top:290px">Snap the receipt<br /><i>or bank slip</i></div></div>
+  <div id="t-home" class="layer"><div class="a center eyebrow" style="top:230px">Cards, not spreadsheets</div><div class="a center title" style="top:290px">Your whole wedding<br /><i>at a glance</i></div></div>
 
   <div id="rail" class="a" style="left:0;right:0;top:488px;display:flex;justify-content:center;gap:14px;opacity:0">
-    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
   </div>
 
-  <!-- The phone (workflow steps 1–4) -->
+  <!-- The phone -->
   <div id="phone"><div id="screen"><div id="notch"></div>
-    <!-- A: Add expense -->
-    <div id="scrA" class="scr">
+    <!-- Setup wizard → ready-made budget -->
+    <div id="scr-setup" class="scr">
+      <div class="row" style="gap:10px"><div class="seg"><div id="g0"></div></div><div class="seg"><div id="g1"></div></div><div class="seg"><div id="g2"></div></div><div class="seg"><div id="g3"></div></div><div class="seg"><div id="g4"></div></div></div>
+      <div id="stepLbl" class="lbl" style="margin-top:14px">Step 3 of 5</div>
+      <div class="h" style="margin-top:26px">What kind of wedding?</div>
+      <div style="font-size:26px;color:var(--muted);margin-top:10px;font-weight:600">We'll fill in the usual costs for you.</div>
+      <div id="opts" style="margin-top:20px">
+        <div class="opt" id="optSB">Sinhala Buddhist <span id="optTick" style="opacity:0;color:#fff">✓</span></div>
+        <div class="opt">Tamil Hindu</div>
+        <div class="opt">Muslim</div>
+        <div class="opt">Christian</div>
+        <div class="opt">Mixed</div>
+      </div>
+      <div id="buildBtn" class="a btn" style="left:40px;right:40px;bottom:60px;background:var(--red);color:#fff">Build our budget</div>
+      <div id="tapS1" class="tap"></div><div id="tapS2" class="tap"></div>
+      <!-- Ready -->
+      <div id="ready" class="a" style="inset:0;padding:100px 40px 40px;background:var(--ivory);opacity:0">
+        <div class="row" style="gap:20px">
+          <img src="../public/images/mate-wave.webp" style="width:130px;flex:none" alt="" />
+          <div><div class="h" style="font-size:46px">Your budget<br />is ready!</div></div>
+        </div>
+        <div style="margin-top:14px;font-size:25px;font-weight:700;color:var(--muted)">Rs. 5,200,000 planned · 16 categories</div>
+        <div id="readyCats"></div>
+      </div>
+      <div id="burstS" class="a" style="left:292px;top:300px"></div>
+    </div>
+
+    <!-- Add expense -->
+    <div id="scr-add" class="scr">
       <div class="h">Add an expense</div>
       <div style="margin-top:34px;border:4px solid var(--gold);border-radius:34px;background:#fff;padding:26px 30px">
         <div class="lbl">How much?</div>
@@ -118,9 +156,7 @@
         <div id="readout" style="font-size:27px;font-weight:800;color:var(--greenink)">= Rs. 1,250,000 · 12.5 lakhs</div>
       </div>
       <div class="lbl" style="margin:34px 0 16px">For what?</div>
-      <div style="position:relative">
-        <span class="pill" id="pVenue" style="position:relative">Venue &amp; food</span><span class="pill">Photography</span><span class="pill">Décor &amp; Poruwa</span><span class="pill">Cake &amp; kavili</span><span class="pill">Drummers</span>
-      </div>
+      <div><span class="pill" id="pVenue" style="position:relative">Venue &amp; food</span><span class="pill">Photography</span><span class="pill">Décor &amp; Poruwa</span><span class="pill">Cake &amp; kavili</span><span class="pill">Drummers</span></div>
       <div class="lbl" style="margin:24px 0 16px">Who's paying?</div>
       <div><span class="pill" style="background:var(--red);color:#fff;border-color:var(--red)">Bride's family</span><span class="pill">Groom's family</span></div>
       <div id="saveBtn" class="a btn" style="left:40px;right:40px;bottom:150px;background:var(--red);color:#fff">Save expense</div>
@@ -129,28 +165,33 @@
       <div id="burstA" class="a" style="left:292px;bottom:80px"></div>
     </div>
 
-    <!-- B: Home -->
-    <div id="scrB" class="scr">
-      <div class="h" style="font-size:46px">Ayubowan,<br />Nimali &amp; Kasun!</div>
-      <div class="card" style="margin-top:30px;padding:28px;display:flex;align-items:center;gap:26px">
-        <div style="position:relative;width:180px;height:180px;flex:none">
-          <svg width="180" height="180" viewBox="0 0 210 210"><circle cx="105" cy="105" r="86" fill="none" stroke="#f5e9d3" stroke-width="26" />
-            <circle id="ring" cx="105" cy="105" r="86" fill="none" stroke="#2f6b3f" stroke-width="26" stroke-linecap="round" transform="rotate(-90 105 105)" stroke-dasharray="0 999" /></svg>
-          <div id="ringTxt" class="a serif" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:52px;font-weight:700;line-height:1">36%<span style="font-family:'Plus Jakarta Sans';font-size:22px;color:var(--muted);font-weight:700">paid</span></div>
+    <!-- Vendor: payment schedule -->
+    <div id="scr-vendor" class="scr">
+      <div style="font-weight:800;font-size:24px;color:var(--red)">‹ All vendors</div>
+      <div id="vCard" class="card" style="margin-top:20px;padding:30px">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div class="h" style="font-size:50px">Lotus Grand<br />Hotel</div>
+          <span style="padding:10px 20px;border-radius:99px;background:var(--greensoft);color:var(--greenink);font-weight:800;font-size:22px">Booked</span>
         </div>
-        <div style="flex:1;min-width:0;white-space:nowrap">
-          <div style="font-size:21px;font-weight:800;color:var(--green)">Paid</div>
-          <div class="serif" style="font-size:40px;font-weight:700;line-height:1.1">Rs. 1,780,000</div>
-          <div style="font-size:21px;font-weight:800;color:var(--muted);margin-top:8px">Left to pay</div>
-          <div class="serif" style="font-size:34px;font-weight:700;line-height:1.1">Rs. 3,220,000</div>
-          <div style="font-size:19px;color:var(--muted);margin-top:4px">of Rs. 50 lakhs</div>
+        <div style="font-size:23px;color:var(--muted);margin-top:8px;font-weight:600">Venue &amp; food · 320 guests</div>
+        <div class="row" style="margin-top:20px;justify-content:space-between;align-items:baseline">
+          <div><span class="serif" style="font-size:44px;font-weight:700">Rs. 500,000</span> <span style="font-size:22px;color:var(--muted)">of 2,000,000</span></div>
+          <b style="color:var(--green);font-size:26px">25%</b>
         </div>
+        <div class="bar" style="margin-top:14px"><div id="vBar" style="background:var(--green)"></div></div>
       </div>
-      <div id="cats"></div>
+      <div id="vSched" class="card" style="margin-top:22px;padding:30px">
+        <div class="h" style="font-size:40px">Payment schedule</div>
+        <div id="vRem" style="display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;background:var(--goldsoft);color:var(--goldink);font-weight:800;font-size:21px;white-space:nowrap">🔔 Reminders 7 days &amp; 1 day before</div>
+        <div class="step" id="st0"><div class="dot" style="background:var(--green);border-color:var(--green);color:#fff">✓</div><div><b style="font-size:27px">Advance · Rs. 500,000</b><div style="font-size:22px;color:var(--green);font-weight:700">Paid 2 Oct by Bride's family</div></div></div>
+        <div class="step" id="st1"><div class="dot">2</div><div><b style="font-size:27px">2nd payment · Rs. 750,000</b><div style="font-size:22px;color:var(--muted);font-weight:700">Due 15 Mar · in 82 days</div></div></div>
+        <div class="step" id="st2"><div class="dot">3</div><div><b style="font-size:27px">Balance · Rs. 750,000</b><div style="font-size:22px;color:var(--muted);font-weight:700">Due 7 May · in 135 days</div></div></div>
+      </div>
+      <div id="vLeft" style="margin-top:22px;text-align:center;font-weight:800;font-size:25px;color:var(--goldink)">Rs. 1,500,000 left to pay</div>
     </div>
 
-    <!-- C: Reminder -->
-    <div id="scrC" class="scr" style="padding:0;background:linear-gradient(180deg,#5b1410,#8c1c13 55%,#a8781e)">
+    <!-- Reminder -->
+    <div id="scr-remind" class="scr" style="padding:0;background:linear-gradient(180deg,#5b1410,#8c1c13 55%,#a8781e)">
       <div class="a center serif" style="top:150px;color:#fff;font-size:150px;font-weight:700;line-height:1">7:30</div>
       <div class="a center" style="top:320px;color:rgba(255,255,255,.85);font-size:30px;font-weight:600">Tuesday, 29 December</div>
       <div id="notif" class="a" style="left:28px;right:28px;top:420px;background:rgba(255,255,255,.96);border-radius:34px;padding:24px;display:flex;gap:20px">
@@ -174,8 +215,8 @@
       <div id="burstC" class="a" style="left:292px;top:1000px"></div>
     </div>
 
-    <!-- D: Receipt -->
-    <div id="scrD" class="scr">
+    <!-- Receipt -->
+    <div id="scr-proof" class="scr">
       <div class="h">Add the receipt</div>
       <div style="position:relative;margin-top:30px;height:640px;border-radius:34px;background:var(--charcoal);overflow:hidden">
         <div class="a" style="left:28px;top:28px;width:56px;height:56px;border-left:6px solid #fff;border-top:6px solid #fff;border-radius:6px"></div>
@@ -202,39 +243,71 @@
       </div>
       <div id="lockLine" style="margin-top:22px;text-align:center;font-weight:800;font-size:24px;color:var(--goldink)">🔒 Only people in your wedding can see it</div>
     </div>
+
+    <!-- Home -->
+    <div id="scr-home" class="scr">
+      <div class="h" style="font-size:46px">Ayubowan,<br />Nimali &amp; Kasun!</div>
+      <div id="countdown" style="display:inline-block;margin-top:18px;padding:14px 26px;border-radius:99px;background:var(--red);color:#fff;font-weight:800;font-size:26px">♡ 142 days to go · 14 May 2027</div>
+      <div class="card" style="margin-top:22px;padding:28px;display:flex;align-items:center;gap:26px">
+        <div style="position:relative;width:180px;height:180px;flex:none">
+          <svg width="180" height="180" viewBox="0 0 210 210"><circle cx="105" cy="105" r="86" fill="none" stroke="#f5e9d3" stroke-width="26" />
+            <circle id="ring" cx="105" cy="105" r="86" fill="none" stroke="#2f6b3f" stroke-width="26" stroke-linecap="round" transform="rotate(-90 105 105)" stroke-dasharray="0 999" /></svg>
+          <div id="ringTxt" class="a serif" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:52px;font-weight:700;line-height:1">42%<span style="font-family:'Plus Jakarta Sans';font-size:22px;color:var(--muted);font-weight:700">paid</span></div>
+        </div>
+        <div style="flex:1;min-width:0;white-space:nowrap">
+          <div style="font-size:21px;font-weight:800;color:var(--green)">Paid</div>
+          <div class="serif" style="font-size:40px;font-weight:700;line-height:1.1">Rs. 2,201,000</div>
+          <div style="font-size:21px;font-weight:800;color:var(--muted);margin-top:8px">Left to pay</div>
+          <div class="serif" style="font-size:34px;font-weight:700;line-height:1.1">Rs. 2,999,000</div>
+          <div style="font-size:19px;color:var(--muted);margin-top:4px">of Rs. 52 lakhs</div>
+        </div>
+      </div>
+      <div id="nudge" style="margin-top:22px;padding:24px 26px;border-radius:28px;background:#fdf0d8;border:3px solid #ecc77a;font-size:24px;line-height:1.35;font-weight:700;color:#6e4a0e">
+        Photography is Rs. 115,000 over plan.<br /><u>Move it from your safety cushion</u> →
+      </div>
+      <div class="lbl" style="margin:26px 0 12px">Up next</div>
+      <div id="upNext" class="card" style="padding:20px 24px;display:flex;align-items:center;gap:20px">
+        <div style="width:80px;flex:none;text-align:center;border-radius:20px;background:var(--goldsoft);padding:10px 0"><div style="font-size:18px;font-weight:800;color:var(--goldink)">JAN</div><div class="serif" style="font-size:40px;font-weight:700;line-height:1">22</div></div>
+        <div style="flex:1;font-size:22px;line-height:1.3;white-space:nowrap"><b style="font-size:24px">Photography</b><br />Balance · Rs. 75,000<br /><span style="color:var(--muted)">Due in 30 days</span></div>
+        <span style="padding:12px 18px;border-radius:99px;background:var(--red);color:#fff;font-weight:800;font-size:21px;white-space:nowrap;flex:none">Mark paid</span>
+      </div>
+      <div class="lbl" style="margin:26px 0 12px">Milestones</div>
+      <div id="miles"><span class="pill" style="background:var(--greensoft);color:var(--greenink);border-color:#cfe3c8">✓ Nekath fixed</span><span class="pill" style="background:var(--greensoft);color:var(--greenink);border-color:#cfe3c8">✓ Venue booked</span><span class="pill">Next: 100 days to go</span></div>
+    </div>
   </div></div>
 
-  <!-- 7. Together -->
-  <div id="s7" class="layer">
-    <div class="a center eyebrow" style="top:270px">Both families, one budget</div>
-    <div class="a center title" style="top:330px;font-size:100px">Plan it <i>together</i></div>
-    <div id="splitCard" class="a card" style="left:110px;right:110px;top:560px;padding:44px">
+  <!-- 10. Every event, both families -->
+  <div id="s-together" class="layer">
+    <div class="a center eyebrow" style="top:230px">Engagement to homecoming</div>
+    <div class="a center title" style="top:290px;font-size:92px">Every event,<br /><i>both families</i></div>
+    <div id="events"></div>
+    <div id="splitCard" class="a card" style="left:90px;right:90px;top:840px;padding:40px">
       <div style="font-weight:800;font-size:32px">Who's paying</div>
-      <div style="display:flex;height:40px;border-radius:99px;overflow:hidden;background:var(--sandal);margin:26px 0">
+      <div style="display:flex;height:40px;border-radius:99px;overflow:hidden;background:var(--sandal);margin:24px 0">
         <div id="sp1" style="background:var(--red);width:0"></div><div id="sp2" style="background:var(--gold);width:0"></div><div id="sp3" style="background:var(--charcoal);width:0"></div>
       </div>
-      <div style="display:grid;gap:14px;font-size:30px;font-weight:700">
-        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--red)"></span>Bride's family<span style="margin-left:auto;color:var(--muted)">45%</span></div>
-        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--gold)"></span>Groom's family<span style="margin-left:auto;color:var(--muted)">35%</span></div>
-        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--charcoal)"></span>The couple<span style="margin-left:auto;color:var(--muted)">20%</span></div>
+      <div style="display:grid;gap:12px;font-size:30px;font-weight:700">
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--red)"></span>Bride's family<span style="margin-left:auto;color:var(--muted)">62%</span></div>
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--gold)"></span>Groom's family<span style="margin-left:auto;color:var(--muted)">30%</span></div>
+        <div style="display:flex;align-items:center;gap:16px"><span style="width:24px;height:24px;border-radius:50%;background:var(--charcoal)"></span>The couple<span style="margin-left:auto;color:var(--muted)">8%</span></div>
       </div>
     </div>
     <div id="people"></div>
-    <div id="inviteChip" class="a" style="left:0;right:0;top:1640px;text-align:center">
+    <div id="inviteChip" class="a" style="left:0;right:0;top:1700px;text-align:center">
       <span style="display:inline-block;padding:24px 44px;border-radius:99px;background:var(--goldsoft);color:var(--goldink);font-weight:800;font-size:38px">Invite your partner &amp; parents</span>
     </div>
   </div>
 
-  <!-- 6. Feature recap -->
-  <div id="s9" class="layer">
-    <div class="a center eyebrow" style="top:240px">All in one place</div>
-    <div id="s9t" class="a center title" style="top:300px;font-size:96px">Everything your<br /><i>wedding budget needs</i></div>
+  <!-- 11. The promise -->
+  <div id="s-promise" class="layer">
+    <div class="a center eyebrow" style="top:240px">Made for couples</div>
+    <div id="s9t" class="a center title" style="top:300px;font-size:96px">Not for advertisers,<br /><i>not for vendors</i></div>
     <div id="tiles"></div>
-    <div id="s9free" class="a center" style="top:1700px;font-size:36px;font-weight:800;color:var(--goldink)">Free for couples · No ads · Works on any phone</div>
+    <div id="s9free" class="a center" style="top:1680px;font-size:38px;font-weight:800;color:var(--goldink)">Works on any phone, right in the browser</div>
   </div>
 
-  <!-- 7. End card -->
-  <div id="s8" class="layer">
+  <!-- 12. End card -->
+  <div id="s-cta" class="layer">
     <div id="arch" class="a" style="left:270px;top:240px;width:540px;height:676px;border-radius:999px 999px 44px 44px;overflow:hidden;background:var(--sandal);outline:5px solid var(--gold);outline-offset:16px">
       <img src="../public/images/hero-poruwa.webp" style="width:100%;height:100%;object-fit:cover" alt="" />
     </div>
@@ -260,6 +333,31 @@
 </div>
 
 <script>
+  /**
+   * Scenes in page time (seconds). promo/audio.py gives each one a voice line (by id, from voiceover.json)
+   * and stretches it when the line runs longer; render.mjs maps video time back to page time.
+   */
+  const SCENES = [
+    { id: "hook", from: 0, to: 3.3, lead: 0.35 },
+    { id: "mess", from: 3.3, to: 9.3 },
+    { id: "meet", from: 9.3, to: 13.0, lead: 0.35 },
+    { id: "setup", from: 13.0, to: 18.6 },
+    { id: "add", from: 18.6, to: 22.8 },
+    { id: "vendor", from: 22.8, to: 27.0 },
+    { id: "remind", from: 27.0, to: 31.4 },
+    { id: "proof", from: 31.4, to: 35.0 },
+    { id: "home", from: 35.0, to: 39.4 },
+    { id: "together", from: 39.4, to: 43.4 },
+    { id: "promise", from: 43.4, to: 47.2 },
+    { id: "cta", from: 47.2, to: 53.2, lead: 0.6 },
+  ];
+  const S = Object.fromEntries(SCENES.map((s) => [s.id, s.from]));
+  const DURATION = SCENES.at(-1).to;
+
+  /** Sound-effect moments: [page time, kind, gain]. Kinds are made in audio.py. */
+  const CUES = [];
+  const cue = (t, kind, gain = 1) => CUES.push([+t.toFixed(3), kind, gain]);
+
   const $ = (s) => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const eo = (x) => 1 - Math.pow(1 - x, 3);
@@ -272,7 +370,6 @@
     el.style.opacity = o;
     el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
   }
-  /** Rise in: from 60px lower, fading. */
   const rise = (el, t, s, d = 0.6, dist = 60) => { const k = eo(p(t, s, d)); set(el, k, 0, (1 - k) * dist); };
   const pop = (el, t, s, d = 0.6) => { const k = p(t, s, d); set(el, clamp(k * 2.5), 0, (1 - eo(k)) * 30, 0.82 + 0.18 * back(k)); };
   const tap = (el, t, s, x, y) => { const k = p(t, s, 0.6); el.style.left = x + "px"; el.style.top = y + "px"; set(el, k > 0 && k < 1 ? (k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7) : 0, 0, 0, 0.5 + k); };
@@ -280,7 +377,6 @@
   const COLS = ["#c9962b", "#8c1c13", "#2f6b3f", "#e2cb97"];
   const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-  // Build repeated bits
   function burst(host, n, spread) {
     for (let i = 0; i < n; i++) { const e = document.createElement("div"); e.className = "petal"; e.style.background = COLS[i % 4]; host.appendChild(e); }
     return (t, s) => {
@@ -290,50 +386,74 @@
       });
     };
   }
-  const burstA = burst($("#burstA"), 14, 190), burstC = burst($("#burstC"), 14, 220);
+  const burstA = burst($("#burstA"), 14, 190), burstC = burst($("#burstC"), 14, 220), burstS = burst($("#burstS"), 16, 240);
 
+  // --- Build repeated bits
   const chaosText = ["Forgot the hotel advance?", "Photographer balance… due when?!", "Bride's side or groom's?", "Receipt lost in WhatsApp 🧾", "Drummers · Rs. 45,000 · paid?", "Who paid the florist?", "Budget_final_v7.xlsx", "Bank slip screenshot… somewhere"];
   const chaosPos = [[60, 560, -6], [380, 690, 5], [110, 830, 4], [420, 960, -5], [50, 1100, -3], [520, 1230, 6], [120, 1370, -4], [380, 1500, 3]];
   chaosText.forEach((t) => { const e = document.createElement("div"); e.className = "chip"; e.textContent = t; $("#chaos").appendChild(e); });
 
-  const cats = [["Venue & food", 0.4, "#2f6b3f", "Rs. 9L of 22.5L"], ["Photography & video", 0.62, "#c9962b", "Rs. 2.5L of 4L"], ["Décor & Poruwa", 0.28, "#8c1c13", "Rs. 1.1L of 4L"]];
-  cats.forEach(([n, , c, a]) => {
-    const e = document.createElement("div"); e.className = "card"; e.style.cssText = "margin-top:22px;padding:24px 28px";
-    e.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:25px"><b>${n}</b><span style="color:var(--muted);font-weight:700">${a}</span></div><div class="bar" style="margin-top:16px"><div style="background:${c}"></div></div>`;
-    $("#cats").appendChild(e);
+  // The template split (lib/budget-templates.ts) on a Rs. 5,200,000 budget.
+  const readyCats = [["Venue & food", 40, "#2f6b3f"], ["Photography & video", 10, "#c9962b"], ["Bride's dressing", 8, "#8c1c13"], ["Décor & Poruwa", 7, "#2f6b3f"], ["Rituals & nekath", 2, "#c9962b"], ["Cake & kavili", 2, "#8c1c13"], ["Safety cushion", 5, "#6e4a0e"]];
+  readyCats.forEach(([n, pct, c]) => {
+    const e = document.createElement("div"); e.className = "card"; e.style.cssText = "margin-top:14px;padding:16px 24px";
+    e.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:24px"><b>${n}</b><span style="font-weight:800">Rs. ${(52000 * pct).toLocaleString("en-US")}</span></div><div class="bar" style="margin-top:10px;height:12px"><div style="background:${c}" data-w="${Math.min(100, pct * 2.2)}"></div></div>`;
+    $("#readyCats").appendChild(e);
   });
 
-  const ICON = {
-    tag: "M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l6.59-6.59a1 1 0 0 0 0-1.41ZM7 7h.01",
-    hand: "M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-2a2 2 0 0 0-4 0",
-    letter: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm18 3-10 6L2 7",
-    camera: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6 3 3 0 1 0 0-6z",
-    ring: "M6 3h12l4 6-10 13L2 9ZM11 3 8 9l4 13 4-13-3-6M2 9h20",
-    lamp: "m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z",
-  };
-  const TILES = [["tag", "Type lakhs: 50k, 12.5L"], ["hand", "Advances & balances, with dates"], ["letter", "Email reminders, mark paid from email"], ["camera", "Private receipts & bank slips"], ["ring", "Bride's side, groom's side"], ["lamp", "Every event, engagement → homecoming"]];
-  const TONES = [["#f5e9d3", "#8c1c13"], ["#f8ebcb", "#6e4a0e"], ["#e4efdf", "#23502f"]];
-  TILES.forEach(([ic, txt], i) => {
-    const e = document.createElement("div"); e.className = "tile"; e.style.left = (90 + (i % 2) * 500) + "px"; e.style.top = (610 + Math.floor(i / 2) * 330) + "px";
-    const [bg, fg] = TONES[i % 3];
-    e.innerHTML = `<div class="ic" style="background:${bg};color:${fg}"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[ic]}"/></svg></div><b>${txt}</b>`;
-    $("#tiles").appendChild(e);
+  const events = [["Engagement", "23 Jan 2027", "31 days"], ["Poruwa day", "14 May 2027", "142 days"], ["Homecoming", "16 May · Kandy", "144 days"]];
+  events.forEach(([n, d, left], i) => {
+    const e = document.createElement("div"); e.className = "ev card"; e.style.left = 90 + i * 310 + "px"; e.style.top = "560px";
+    e.innerHTML = `<div style="font-family:'Cormorant Garamond';font-weight:700;color:var(--red);font-size:42px;line-height:1">${n}</div><div style="margin-top:10px;font-size:22px;color:var(--muted);font-weight:700">${d}</div><div style="display:inline-block;margin-top:16px;padding:8px 16px;border-radius:99px;background:var(--goldsoft);color:var(--goldink);font-weight:800;font-size:22px">${left} to go</div>`;
+    $("#events").appendChild(e);
   });
 
   const ppl = [["N", "Nimali", "Owner", "#f5e9d3", "#8c1c13"], ["K", "Kasun", "Can edit", "#f8ebcb", "#6e4a0e"], ["A", "Amma", "Can view", "#e4efdf", "#23502f"]];
   ppl.forEach(([i, n, r, bg, fg], k) => {
-    const e = document.createElement("div"); e.className = "a"; e.style.cssText = `left:${110 + k * 300}px;top:1250px;width:260px;text-align:center`;
-    e.innerHTML = `<div style="margin:0 auto;width:150px;height:150px;border-radius:50%;background:${bg};color:${fg};border:5px solid #fff;box-shadow:0 18px 30px -18px rgba(110,74,14,.6);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond';font-size:84px;font-weight:700">${i}</div><div style="margin-top:16px;font-size:34px;font-weight:800">${n}</div><div style="font-size:26px;color:var(--muted);font-weight:700">${r}</div>`;
+    const e = document.createElement("div"); e.className = "a"; e.style.cssText = `left:${110 + k * 300}px;top:1370px;width:260px;text-align:center`;
+    e.innerHTML = `<div style="margin:0 auto;width:150px;height:150px;border-radius:50%;background:${bg};color:${fg};border:5px solid #fff;box-shadow:0 18px 30px -18px rgba(110,74,14,.6);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond';font-size:84px;font-weight:700">${i}</div><div style="margin-top:12px;font-size:34px;font-weight:800">${n}</div><div style="font-size:26px;color:var(--muted);font-weight:700">${r}</div>`;
     $("#people").appendChild(e);
+  });
+
+  const ICON = {
+    ban: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM4.9 4.9l14.2 14.2",
+    mailx: "M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9M22 7l-10 6L2 7M17 17l4 4M21 17l-4 4",
+    globe: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20",
+    heart: "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z",
+    lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
+    download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
+  };
+  const TILES = [["ban", "No ads, ever"], ["mailx", "No vendor spam"], ["globe", "Nothing to install"], ["heart", "Free for couples"], ["lock", "Private receipts & data"], ["download", "Export to Excel anytime"]];
+  const TONES = [["#f5e9d3", "#8c1c13"], ["#f8ebcb", "#6e4a0e"], ["#e4efdf", "#23502f"]];
+  TILES.forEach(([ic, txt], i) => {
+    const e = document.createElement("div"); e.className = "tile"; e.style.left = (90 + (i % 2) * 500) + "px"; e.style.top = (610 + Math.floor(i / 2) * 330) + "px";
+    const [bg, fg] = TONES[i % 3];
+    e.innerHTML = `<div class="ic" style="background:${bg};color:${fg}"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[ic]}"/></svg></div><b style="font-size:36px">${txt}</b>`;
+    $("#tiles").appendChild(e);
   });
 
   for (let i = 0; i < 26; i++) { const e = document.createElement("div"); e.className = "a"; const s = 6 + rnd(i) * 14;
     e.style.cssText = `width:${s}px;height:${s}px;border-radius:50%;background:rgba(201,150,43,${0.12 + rnd(i + 9) * 0.22})`; $("#specks").appendChild(e); }
   for (let i = 0; i < 30; i++) { const e = document.createElement("div"); e.className = "petal"; e.style.background = COLS[i % 4]; $("#rain").appendChild(e); }
 
-  const DURATION = 42;
+  // --- Sound cues (page time)
+  chaosText.forEach((_, i) => cue(S.mess + 0.6 + i * 0.16, "pop", 0.45));
+  cue(S.mess + 3.6, "thud"); cue(S.mess + 4.9, "whooshDown");
+  cue(S.setup + 1.2, "click"); cue(S.setup + 1.8, "tick", 0.6); cue(S.setup + 2.0, "tick", 0.6);
+  cue(S.setup + 2.25, "click"); cue(S.setup + 2.55, "sparkle");
+  readyCats.forEach((_, i) => cue(S.setup + 2.95 + i * 0.14, "pop", 0.22));
+  [0, 1, 2, 3, 4].forEach((i) => cue(S.add + 0.8 + i * 0.26, "key"));
+  cue(S.add + 2.65, "click"); cue(S.add + 3.3, "click"); cue(S.add + 3.5, "chime");
+  cue(S.vendor + 0.3, "whoosh", 0.6); [0, 1, 2].forEach((i) => cue(S.vendor + 1.3 + i * 0.3, "pop", 0.35)); cue(S.vendor + 2.6, "ding");
+  cue(S.remind + 0.4, "ding"); cue(S.remind + 1.3, "whoosh", 0.6); cue(S.remind + 2.55, "click"); cue(S.remind + 2.85, "chime");
+  cue(S.proof + 0.3, "whoosh", 0.8); cue(S.proof + 1.15, "shutter"); cue(S.proof + 2.1, "pop", 0.4);
+  cue(S.home + 0.4, "whoosh", 0.5); cue(S.home + 1.6, "pop", 0.35); cue(S.home + 2.0, "pop", 0.3); [0, 1, 2].forEach((i) => cue(S.home + 2.6 + i * 0.15, "pop", 0.3));
+  [0, 1, 2].forEach((i) => cue(S.together + 0.3 + i * 0.2, "pop", 0.35)); [0, 1, 2].forEach((i) => cue(S.together + 2.0 + i * 0.2, "pop", 0.35));
+  TILES.forEach((_, i) => cue(S.promise + 0.5 + i * 0.15, "pop", 0.28));
+  cue(S.cta + 1.7, "cta");
+
+  // --- Draw one frame
   function render(t) {
-    // Specks drift upward slowly all the time.
     [...$("#specks").children].forEach((e, i) => {
       const x = rnd(i + 3) * 1080 + Math.sin(t * 0.6 + i) * 24, y = ((rnd(i + 5) * 1920 - t * (14 + rnd(i) * 22)) % 1920 + 1920) % 1920;
       e.style.transform = `translate(${x}px,${y}px)`;
@@ -341,115 +461,143 @@
     const band = eo(p(t, 0, 0.7));
     $("#bandTop").style.transform = `translateY(${(band - 1) * 46}px)`;
     $("#bandBot").style.transform = `translateY(${(1 - band) * 46}px)`;
+    let L;
 
-    // 0. Hook 0–3.4
-    $("#s0").style.opacity = win(t, 0, 3.4, 0.01, 0.45);
+    // 1. Hook
+    $("#s-hook").style.opacity = win(t, 0, 3.4, 0.01, 0.45);
     rise($("#h1"), t, 0.25, 0.6, 30); rise($("#h2"), t, 0.5); rise($("#h3"), t, 0.8); rise($("#h5"), t, 1.6, 0.6, 30);
 
-    // 2. Problem 3.3–9.3
-    $("#s2").style.opacity = win(t, 3.3, 9.3, 0.35, 0.4);
-    rise($("#s2q"), t, 3.45);
-    const pull = eio(p(t, 8.2, 0.6));
+    // 2. The mess
+    L = t - S.mess;
+    $("#s-mess").style.opacity = win(t, S.mess, S.meet, 0.35, 0.4);
+    rise($("#s2q"), L, 0.15);
+    const pull = eio(p(L, 4.9, 0.6));
     [...$("#chaos").children].forEach((e, i) => {
-      const [x, y, r] = chaosPos[i], k = p(t, 3.9 + i * 0.16, 0.55);
-      const drift = Math.sin(t * 1.4 + i) * 8;
-      const w = e.offsetWidth, h = e.offsetHeight;
+      const [x, y, r] = chaosPos[i], k = p(L, 0.6 + i * 0.16, 0.55);
+      const drift = Math.sin(t * 1.4 + i) * 8, w = e.offsetWidth, h = e.offsetHeight;
       const X = Math.min(x, 1036 - w), tx = X + (540 - w / 2 - X) * pull, ty = y + drift + (1000 - h / 2 - y) * pull;
       e.style.left = "0px"; e.style.top = "0px";
-      // A little shake once they pile up: the mess is getting to you.
-      const shake = t > 6.6 && t < 8.2 ? Math.sin(t * 38 + i * 2) * 2.2 : 0;
+      const shake = L > 3.3 && L < 4.9 ? Math.sin(t * 38 + i * 2) * 2.2 : 0;
       set(e, clamp(k * 2) * (1 - pull), tx + shake, ty + (1 - eo(k)) * 40, (0.8 + 0.2 * back(k)) * (1 - 0.8 * pull), r * (1 - pull) + shake * 0.6);
     });
     $("#s2q").style.opacity = Math.min(+$("#s2q").style.opacity, 1 - pull);
-    { const k = p(t, 6.9, 0.5); set($("#stamp"), clamp(k * 3) * (1 - pull), 0, 0, 1.6 - 0.6 * back(k), -4 * (1 - pull)); }
+    { const k = p(L, 3.6, 0.5); set($("#stamp"), clamp(k * 3) * (1 - pull), 0, 0, 1.6 - 0.6 * back(k), -4 * (1 - pull)); }
 
-    // 3. Meet 9.3–13.0
-    { const m = t - 9.3;
-      $("#s1").style.opacity = win(t, 9.3, 13.0, 0.3, 0.45);
-      pop($("#s1mate"), m, 0.0, 0.8); $("#s1mate").style.transform += ` translateY(${Math.sin(t * 2) * 6}px)`;
-      rise($("#s1meet"), m, 0.25, 0.5, 30);
-      { const k = p(m, 0.45, 0.9); set($("#s1logo"), eo(k), 0, (1 - eo(k)) * 30, 0.86 + 0.14 * back(k)); }
-      { const k = eo(p(m, 1.0, 0.7)); $("#s1lotus").style.opacity = k; $("#s1lotus").style.transform = `scaleX(${0.2 + 0.8 * k})`; }
-      rise($("#s1l1"), m, 1.2); rise($("#s1l2"), m, 1.45);
-      pop($("#s1chip"), m, 2.0); }
+    // 3. Meet
+    L = t - S.meet;
+    $("#s-meet").style.opacity = win(t, S.meet, S.setup, 0.3, 0.45);
+    pop($("#s1mate"), L, 0.0, 0.8); $("#s1mate").style.transform += ` translateY(${Math.sin(t * 2) * 6}px)`;
+    rise($("#s1meet"), L, 0.25, 0.5, 30);
+    { const k = p(L, 0.45, 0.9); set($("#s1logo"), eo(k), 0, (1 - eo(k)) * 30, 0.86 + 0.14 * back(k)); }
+    { const k = eo(p(L, 1.0, 0.7)); $("#s1lotus").style.opacity = k; $("#s1lotus").style.transform = `scaleX(${0.2 + 0.8 * k})`; }
+    rise($("#s1l1"), L, 1.2); rise($("#s1l2"), L, 1.45); pop($("#s1chip"), L, 2.0);
 
-    // From here the older timeline runs 5.3 s later (u), the end card 9.1 s later (v).
-    const T = t;
-    { const t = T - 5.3;
-    // Phone 7.7–23.7
-    { const a = eo(p(t, 7.6, 0.7)), b = eio(p(t, 23.2, 0.5)); const o = t < 7.6 || t > 23.7 ? 0 : Math.min(a, 1 - b);
+    // The phone: setup → home
+    const ph0 = S.setup - 0.1, ph1 = S.together;
+    { const a = eo(p(t, ph0, 0.7)), b = eio(p(t, ph1 - 0.5, 0.5)); const o = t < ph0 || t > ph1 ? 0 : Math.min(a, 1 - b);
       set($("#phone"), o, 0, (1 - a) * 260 + b * 200, 0.94 + 0.06 * a); }
-    const scr = [["#scrA", "#tA", 7.7, 11.9], ["#scrB", "#tB", 11.9, 15.7], ["#scrC", "#tC", 15.7, 20.1], ["#scrD", "#tD", 20.1, 23.7]];
-    scr.forEach(([s, ti, a, b], i) => {
-      $(s).style.opacity = win(t, a, b, i === 0 ? 0.01 : 0.35, i === 3 ? 0.01 : 0.35);
-      const o = win(t, a, b, 0.4, 0.35); $(ti).style.opacity = o; $(ti).style.transform = `translateY(${(1 - eo(p(t, a, 0.6))) * 40}px)`;
+    const phoneScenes = ["setup", "add", "vendor", "remind", "proof", "home"];
+    phoneScenes.forEach((id, i) => {
+      const sc = SCENES.find((s) => s.id === id), last = i === phoneScenes.length - 1;
+      $("#scr-" + id).style.opacity = win(t, sc.from, sc.to, i === 0 ? 0.01 : 0.35, last ? 0.01 : 0.35);
+      const o = win(t, sc.from, sc.to, 0.4, 0.35); $("#t-" + id).style.opacity = o; $("#t-" + id).style.transform = `translateY(${(1 - eo(p(t, sc.from, 0.6))) * 40}px)`;
     });
+    { const ro = win(t, S.setup, S.home, 0.5, 0.4); $("#rail").style.opacity = ro;
+      [...$("#rail").children].forEach((e, i) => { const sc = SCENES.find((s) => s.id === phoneScenes[i]); e.style.setProperty("--w", clamp((t - sc.from) / (sc.to - sc.from)) * 100 + "%"); }); }
 
-    { const ro = win(t, 7.7, 23.7, 0.5, 0.4); $("#rail").style.opacity = ro;
-      [...$("#rail").children].forEach((e, i) => { const [a, b] = [scr[i][2], scr[i][3]]; e.style.setProperty("--w", clamp((t - a) / (b - a)) * 100 + "%"); }); }
+    // Setup: pick a style → build → ready-made budget
+    L = t - S.setup;
+    ["#g0", "#g1"].forEach((g) => ($(g).style.width = "100%"));
+    $("#g2").style.width = 100 * eo(p(L, 0.2, 0.6)) + "%";
+    $("#g3").style.width = 100 * eo(p(L, 1.75, 0.25)) + "%"; $("#g4").style.width = 100 * eo(p(L, 1.95, 0.25)) + "%";
+    $("#stepLbl").textContent = L < 1.95 ? "Step 3 of 5" : "Step 5 of 5";
+    { const on = L > 1.3; const o = $("#optSB"); o.style.background = on ? "#8c1c13" : "#fff"; o.style.color = on ? "#fff" : ""; o.style.borderColor = on ? "#8c1c13" : "";
+      o.style.transform = `scale(${on ? 1 + 0.04 * Math.sin(p(L, 1.3, 0.3) * Math.PI) : 1})`; $("#optTick").style.opacity = on ? 1 : 0; }
+    [...$("#opts").children].forEach((e, i) => rise(e, L, 0.15 + i * 0.1, 0.45, 30));
+    tap($("#tapS1"), L, 1.15, 180, 412); tap($("#tapS2"), L, 2.15, 292, 1100);
+    press($("#buildBtn"), L, 2.25);
+    { const k = eo(p(L, 2.5, 0.45)); set($("#ready"), k, 0, (1 - k) * 60); }
+    burstS(L, 2.55);
+    [...$("#readyCats").children].forEach((e, i) => { rise(e, L, 2.9 + i * 0.14, 0.45, 40); const b = e.querySelector(".bar > div"); b.style.width = b.dataset.w * eo(p(L, 3.1 + i * 0.14, 0.7)) + "%"; });
 
-    // A: typing 12.5L, pick Venue, save
-    ["#k0", "#k1", "#k2", "#k3", "#k4"].forEach((id, i) => { const k = p(t, 8.5 + i * 0.26, 0.12); set($(id), k, 0, (1 - k) * 14); });
+    // Add expense: type 12.5L, pick Venue, save
+    L = t - S.add;
+    ["#k0", "#k1", "#k2", "#k3", "#k4"].forEach((id, i) => { const k = p(L, 0.8 + i * 0.26, 0.12); set($(id), k, 0, (1 - k) * 14); });
     $("#caret").style.opacity = Math.floor(t * 2.4) % 2 ? 0.15 : 1;
-    rise($("#readout"), t, 9.9, 0.5, 20);
-    { const on = t > 10.45; const v = $("#pVenue"); v.style.background = on ? "#8c1c13" : "#fff"; v.style.color = on ? "#fff" : ""; v.style.borderColor = on ? "#8c1c13" : "";
-      v.style.transform = `scale(${on ? 1 + 0.08 * Math.sin(p(t, 10.45, 0.3) * Math.PI) : 1})`; }
-    tap($("#tapA1"), t, 10.3, 142, 542); tap($("#tapA2"), t, 10.95, 292, 1010);
-    press($("#saveBtn"), t, 11.05);
-    pop($("#saved"), t, 11.2, 0.45); burstA(t, 11.2);
+    rise($("#readout"), L, 2.2, 0.5, 20);
+    { const on = L > 2.75; const v = $("#pVenue"); v.style.background = on ? "#8c1c13" : "#fff"; v.style.color = on ? "#fff" : ""; v.style.borderColor = on ? "#8c1c13" : "";
+      v.style.transform = `scale(${on ? 1 + 0.08 * Math.sin(p(L, 2.75, 0.3) * Math.PI) : 1})`; }
+    tap($("#tapA1"), L, 2.6, 142, 542); tap($("#tapA2"), L, 3.25, 292, 1010);
+    press($("#saveBtn"), L, 3.35); pop($("#saved"), L, 3.5, 0.45); burstA(L, 3.5);
 
-    // B: ring draws, cards fill
-    { const k = eio(p(t, 12.4, 1.2)); $("#ring").setAttribute("stroke-dasharray", `${0.36 * 540.4 * k} 999`); }
-    { const k = eo(p(t, 12.9, 0.5)); set($("#ringTxt"), k, 0, 0, 0.8 + 0.2 * k); }
-    [...$("#cats").children].forEach((e, i) => { rise(e, t, 13.1 + i * 0.22, 0.55, 50); e.querySelector(".bar > div").style.width = cats[i][1] * 100 * eo(p(t, 13.5 + i * 0.22, 0.9)) + "%"; });
+    // Vendor: card, schedule rows, reminders on
+    L = t - S.vendor;
+    rise($("#vCard"), L, 0.25, 0.55, 50); $("#vBar").style.width = 25 * eo(p(L, 0.6, 0.9)) + "%";
+    rise($("#vSched"), L, 0.9, 0.55, 50);
+    ["#st0", "#st1", "#st2"].forEach((id, i) => rise($(id), L, 1.3 + i * 0.3, 0.45, 30));
+    { const k = p(L, 2.6, 0.5); $("#vRem").style.transform = `scale(${1 + 0.1 * Math.sin(k * Math.PI)})`; }
+    rise($("#vLeft"), L, 2.9, 0.5, 20);
 
-    // C: lock screen → notification → email → paid
-    { const k = p(t, 16.1, 0.7); set($("#notif"), clamp(k * 2), 0, (1 - eo(k)) * -120, 0.95 + 0.05 * eo(k)); }
-    pop($("#mail"), t, 17.0, 0.6);
-    tap($("#tapC"), t, 18.2, 160, 935); press($("#paidBtn"), t, 18.3);
-    pop($("#itsPaid"), t, 18.55, 0.45); burstC(t, 18.55);
+    // Reminder: lock screen → notification → email → paid
+    L = t - S.remind;
+    { const k = p(L, 0.4, 0.7); set($("#notif"), clamp(k * 2), 0, (1 - eo(k)) * -120, 0.95 + 0.05 * eo(k)); }
+    pop($("#mail"), L, 1.3, 0.6);
+    tap($("#tapC"), L, 2.5, 160, 935); press($("#paidBtn"), L, 2.6);
+    pop($("#itsPaid"), L, 2.85, 0.45); burstC(L, 2.85);
 
-    // D: receipt slides in → shutter → flash → proof
-    { const k = eo(p(t, 20.4, 0.8)); set($("#receipt"), k, 0, (1 - k) * 360, 1, -3 + (1 - k) * 8); }
-    press($("#shutter"), t, 21.25);
-    { const k = p(t, 21.4, 0.55); $("#flash").style.opacity = k > 0 && k < 1 ? (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8) * 0.9 : 0; }
-    rise($("#proofRow"), t, 21.8, 0.5, 40); pop($("#proofChip"), t, 22.2, 0.45); rise($("#lockLine"), t, 22.5, 0.5, 20);
+    // Receipt: slide in → shutter → flash → proof
+    L = t - S.proof;
+    { const k = eo(p(L, 0.3, 0.8)); set($("#receipt"), k, 0, (1 - k) * 360, 1, -3 + (1 - k) * 8); }
+    press($("#shutter"), L, 1.15);
+    { const k = p(L, 1.3, 0.55); $("#flash").style.opacity = k > 0 && k < 1 ? (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8) * 0.9 : 0; }
+    rise($("#proofRow"), L, 1.7, 0.5, 40); pop($("#proofChip"), L, 2.1, 0.45); rise($("#lockLine"), L, 2.4, 0.5, 20);
 
-    // 7. Together 23.7–27.1
-    $("#s7").style.opacity = win(t, 23.7, 27.1, 0.45, 0.45);
-    rise($("#splitCard"), t, 23.9);
-    [[45, "#sp1", 24.3], [35, "#sp2", 24.6], [20, "#sp3", 24.9]].forEach(([w, id, s]) => ($(id).style.width = w * eo(p(t, s, 0.6)) + "%"));
-    [...$("#people").children].forEach((e, i) => pop(e, t, 25.1 + i * 0.2, 0.6));
-    pop($("#inviteChip"), t, 25.9, 0.55);
+    // Home: countdown, ring, calm nudge, milestones
+    L = t - S.home;
+    pop($("#countdown"), L, 0.2, 0.5);
+    { const k = eio(p(L, 0.4, 1.2)); $("#ring").setAttribute("stroke-dasharray", `${0.42 * 540.4 * k} 999`); }
+    { const k = eo(p(L, 0.9, 0.5)); set($("#ringTxt"), k, 0, 0, 0.8 + 0.2 * k); }
+    rise($("#nudge"), L, 1.6, 0.5, 40); rise($("#upNext"), L, 2.0, 0.5, 40);
+    [...$("#miles").children].forEach((e, i) => pop(e, L, 2.6 + i * 0.15, 0.45));
 
-    }
-    // 6. Feature recap 32.4–36.3
-    $("#s9").style.opacity = win(t, 32.4, 36.3, 0.4, 0.45);
-    rise($("#s9t"), t, 32.5);
-    [...$("#tiles").children].forEach((e, i) => pop(e, t, 32.9 + i * 0.15, 0.6));
-    rise($("#s9free"), t, 34.0, 0.5, 30);
+    // 10. Every event, both families
+    L = t - S.together;
+    $("#s-together").style.opacity = win(t, S.together, S.promise, 0.45, 0.45);
+    [...$("#events").children].forEach((e, i) => pop(e, L, 0.3 + i * 0.2, 0.55));
+    rise($("#splitCard"), L, 1.0);
+    [[62, "#sp1", 1.3], [30, "#sp2", 1.55], [8, "#sp3", 1.8]].forEach(([w, id, s]) => ($(id).style.width = w * eo(p(L, s, 0.6)) + "%"));
+    [...$("#people").children].forEach((e, i) => pop(e, L, 2.0 + i * 0.2, 0.6));
+    pop($("#inviteChip"), L, 2.8, 0.55);
 
-    { const t = T - 9.1;
-    // 7. End card (old 27.1–33)
-    $("#s8").style.opacity = win(t, 27.1, 40, 0.5, 0.5);
-    { const k = p(t, 27.2, 0.9); set($("#arch"), eo(k), 0, (1 - eo(k)) * 50, 0.9 + 0.1 * back(k)); }
-    { const k = p(t, 27.8, 0.8); set($("#s8mate"), clamp(k * 2), (1 - eo(k)) * -80, Math.sin(t * 2) * 8, 0.85 + 0.15 * back(k), Math.sin(t * 2.2) * 2); }
-    rise($("#s8logo"), t, 27.9); rise($("#s8line"), t, 28.2); rise($("#s8free"), t, 28.45, 0.5, 30);
-    { const k = p(t, 28.8, 0.7); const pulse = t > 29.6 ? 1 + 0.025 * Math.sin((t - 29.6) * 4) : 1; set($("#cta"), clamp(k * 2.5), 0, (1 - eo(k)) * 50, (0.8 + 0.2 * back(k)) * pulse); }
-    { const c = ((t - 29.4) % 1.8 + 1.8) % 1.8; $("#ctaSheen").style.transform = `translateX(${t < 29.4 ? -300 : -300 + (c / 1.1) * 1300}px)`; }
-    rise($("#s8hint"), t, 29.4, 0.6, 20);
+    // 11. The promise
+    L = t - S.promise;
+    $("#s-promise").style.opacity = win(t, S.promise, S.cta, 0.4, 0.45);
+    rise($("#s9t"), L, 0.1);
+    [...$("#tiles").children].forEach((e, i) => pop(e, L, 0.5 + i * 0.15, 0.6));
+    rise($("#s9free"), L, 1.6, 0.5, 30);
+
+    // 12. End card
+    L = t - S.cta;
+    $("#s-cta").style.opacity = win(t, S.cta, DURATION + 10, 0.5, 0.5);
+    { const k = p(L, 0.1, 0.9); set($("#arch"), eo(k), 0, (1 - eo(k)) * 50, 0.9 + 0.1 * back(k)); }
+    { const k = p(L, 0.7, 0.8); set($("#s8mate"), clamp(k * 2), (1 - eo(k)) * -80, Math.sin(t * 2) * 8, 0.85 + 0.15 * back(k), Math.sin(t * 2.2) * 2); }
+    rise($("#s8logo"), L, 0.8); rise($("#s8line"), L, 1.1); rise($("#s8free"), L, 1.35, 0.5, 30);
+    { const k = p(L, 1.7, 0.7); const pulse = L > 2.5 ? 1 + 0.025 * Math.sin((L - 2.5) * 4) : 1; set($("#cta"), clamp(k * 2.5), 0, (1 - eo(k)) * 50, (0.8 + 0.2 * back(k)) * pulse); }
+    { const c = ((L - 2.3) % 1.8 + 1.8) % 1.8; $("#ctaSheen").style.transform = `translateX(${L < 2.3 ? -300 : -300 + (c / 1.1) * 1300}px)`; }
+    rise($("#s8hint"), L, 2.3, 0.6, 20);
     [...$("#rain").children].forEach((e, i) => {
-      const s = 28.9 + rnd(i) * 3.5, k = (t - s) / (3 + rnd(i + 2) * 2);
+      const s = 1.8 + rnd(i) * 3.5, k = (L - s) / (3 + rnd(i + 2) * 2);
       if (k < 0 || k > 1) { e.style.opacity = 0; return; }
       set(e, k < 0.1 ? k * 10 : k > 0.85 ? (1 - k) / 0.15 : 1, rnd(i + 7) * 1080 + Math.sin(k * 8 + i) * 50, -40 + k * 1960, 1.2, k * 540 + i * 30);
     });
-    }
   }
 
   window.DURATION = DURATION;
+  window.SCENES = SCENES;
+  window.CUES = CUES;
   window.render = render;
   window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((im) => (im.complete ? null : new Promise((r) => (im.onload = im.onerror = r))))]);
-  // Live preview when opened directly (?static=12.5 shows one moment).
+  // Live preview when opened directly (?t=12.5 shows one moment).
   const fixed = new URLSearchParams(location.search).get("t");
   if (!navigator.webdriver) {
     window.ready.then(() => {

@@ -2,17 +2,19 @@
  * Renders promo/promo.html to an MP4 (H.264, 1080x1920, 30 fps) by drawing each frame with render(t)
  * and piping screenshots into ffmpeg.
  *
- *   python promo/audio.py                         → voice-over, music, effects and scene timing (run first)
- *   node promo/render.mjs                         → promo/out/mangalamate-promo-9x16.mp4
- *   node promo/render.mjs --stills 2,10.5,30      → PNG stills in promo/out/stills/ (to check a moment)
+ *   node promo/render.mjs                         → promo/out/mangalamate-promo-9x16.mp4 (voice, music, effects)
+ *   node promo/render.mjs --reuse-audio           → same, keeping the last voice/music (for picture-only changes)
+ *   node promo/render.mjs --silent                → same, at the page's own pace, with a silent track
+ *   node promo/render.mjs --stills 2,10.5,30      → PNG stills in promo/out/stills/ (page time, to check a moment)
  *
- * With promo/out/timing.json, each scene is stretched to fit its voice line and promo/out/audio/mix.wav
- * becomes the soundtrack. Without it, the page plays at its own pace with a silent track.
+ * It saves the page's scenes and sound cues to promo/out/scenes.json, runs promo/audio.py (voice-over from
+ * promo/voiceover.json, music, effects → promo/out/audio/mix.wav and promo/out/timing.json), then stretches
+ * each scene to fit its voice line while it renders.
  *
  * Needs a full ffmpeg (with libx264). Set FFMPEG=path, or: python -m pip install --user imageio-ffmpeg
  */
 import { execFileSync, spawn } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,9 +44,12 @@ const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, de
 await page.goto(`${base}/promo/promo.html`, { waitUntil: "networkidle" });
 await page.evaluate(() => window.ready);
 mkdirSync(OUT, { recursive: true });
+writeFileSync(path.join(OUT, "scenes.json"), JSON.stringify(await page.evaluate(() => ({ scenes: window.SCENES, cues: window.CUES })), null, 1));
+const silent = args.includes("--silent");
+if (!stillsArg && !silent && !(args.includes("--reuse-audio") && existsSync(path.join(OUT, "timing.json")))) execFileSync("python", [path.join(ROOT, "promo", "audio.py")], { stdio: "inherit" });
 const timingFile = path.join(OUT, "timing.json");
 const mixFile = path.join(OUT, "audio", "mix.wav");
-const timing = existsSync(timingFile) ? JSON.parse(readFileSync(timingFile, "utf8")) : null;
+const timing = !stillsArg && !silent && existsSync(timingFile) ? JSON.parse(readFileSync(timingFile, "utf8")) : null;
 const duration = timing ? timing.duration : await page.evaluate(() => window.DURATION);
 // Video time → the page's own time, scene by scene.
 const pageTime = (t) => {
@@ -57,7 +62,7 @@ if (stillsArg) {
   const dir = path.join(OUT, "stills");
   mkdirSync(dir, { recursive: true });
   for (const t of stillsArg.split(",").map(Number)) {
-    await page.evaluate((x) => window.render(x), pageTime(t));
+    await page.evaluate((x) => window.render(x), t);
     await page.screenshot({ path: path.join(dir, `t-${t.toFixed(1)}.png`) });
   }
   console.log(`stills → ${dir}`);

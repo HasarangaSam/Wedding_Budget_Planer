@@ -1,9 +1,9 @@
 """
 Soundtrack for the MangalaMate promo: voice-over, original music and sound effects, mixed.
 
+Run through `node promo/render.mjs`, which first saves the page's scenes and sound cues to promo/out/scenes.json.
     python promo/audio.py      -> promo/out/timing.json   (scene timing stretched to fit the voice)
                                   promo/out/audio/mix.wav (final mix, before loudness)
-Then: node promo/render.mjs (reads timing.json, adds mix.wav).
 
 Voice: Kokoro-82M (open source, Apache-2.0), run on this PC: nothing is sent anywhere.
 Set "engine": "edge" in voiceover.json to use Microsoft neural voices via edge-tts instead. Music and effects are
@@ -20,10 +20,9 @@ FF = imageio_ffmpeg.get_ffmpeg_exe()
 SR = 44100
 rng = np.random.default_rng(7)
 
-# Scenes in the original 42 s timeline (promo.html), one voice line each.
-SCENES = [(0.0, 3.3), (3.3, 9.3), (9.3, 13.0), (13.0, 17.2), (17.2, 21.0), (21.0, 25.4), (25.4, 29.0), (29.0, 32.4), (32.4, 36.2), (36.2, 42.0)]
-LEAD = [0.35, 0.3, 0.35, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6]  # voice starts this long after a scene begins
-TAIL = 0.55  # breathing room after a line before the next scene
+TAIL = 0.45  # breathing room after a line before the next scene
+# Words Kokoro needs help with: [word](/phonemes/).
+SAY = {"MangalaMate": "[MangalaMate](/mˈʌŋɡələ mˈAt/)", "Poruwa": "[Poruwa](/pˈOɹuwɑ/)"}
 
 
 # ---------------------------------------------------------------- voice
@@ -41,7 +40,8 @@ def synth_kokoro(cfg, lines, prefix="vo"):
     paths = []
     for i, text in enumerate(lines):
         # [word](/phonemes/) tells Kokoro how to say a word; "MangalaMate" → MUNG-guh-luh Mate.
-        text = text.replace("MangalaMate", "[MangalaMate](/mˈʌŋɡələ mˈAt/)")
+        for w, ph in SAY.items():
+            text = text.replace(w, ph)
         parts = [a for _, _, a in pipe(text, voice=voice, speed=cfg.get("speed", 1.0), split_pattern=None)]
         audio = np.concatenate([np.asarray(a, dtype=np.float32) for a in parts])
         path = AUD / f"{prefix}-{i:02d}.wav"
@@ -60,11 +60,11 @@ async def synth_edge(cfg, lines):
     return paths
 
 
-def make_voice(cfg):
+def make_voice(cfg, lines):
     if cfg.get("engine", "kokoro") == "edge":
-        paths = asyncio.run(synth_edge(cfg, cfg["lines"]))
+        paths = asyncio.run(synth_edge(cfg, lines))
     else:
-        paths = synth_kokoro(cfg, cfg["lines"])
+        paths = synth_kokoro(cfg, lines)
     clips = []
     for p in paths:
         x = decode(p)
@@ -76,14 +76,15 @@ def make_voice(cfg):
 
 
 # ---------------------------------------------------------------- timing
-def plan_timing(clips):
+def plan_timing(scenes, clips):
     segs, t = [], 0.0
-    for k, ((a, b), clip) in enumerate(zip(SCENES, clips)):
-        need = LEAD[k] + len(clip) / SR + TAIL
-        if k == len(SCENES) - 1:
+    for k, (sc, clip) in enumerate(zip(scenes, clips)):
+        a, b, lead = sc["from"], sc["to"], sc.get("lead", 0.3)
+        need = lead + len(clip) / SR + TAIL
+        if k == len(scenes) - 1:
             need = max(need + 2.2, b - a)  # end card holds after the last line
         length = max(b - a, need)
-        segs.append({"from": a, "to": b, "start": round(t, 4), "end": round(t + length, 4)})
+        segs.append({"id": sc["id"], "from": a, "to": b, "lead": lead, "start": round(t, 4), "end": round(t + length, 4)})
         t += length
     return segs
 
@@ -223,11 +224,13 @@ def room(buf, mix=0.22):
 
 
 # ---------------------------------------------------------------- score
-def compose(total, segs, T):
+def compose(total, segs, T, cues):
     music = np.zeros((2, int(total * SR) + SR))
     fx = np.zeros_like(music)
-    meet = segs[2]["start"]           # "Meet MangalaMate": the reveal
-    groove_end = segs[9]["start"]     # end card
+    seg = {s["id"]: s for s in segs}
+    meet = seg["meet"]["start"]       # "Meet MangalaMate": the reveal
+    drums_in = seg["setup"]["start"]  # the groove gets drums when the app appears
+    groove_end = seg["cta"]["start"]  # end card
     bpm = 92
     beat = 60 / bpm
     bar = 4 * beat
@@ -236,7 +239,7 @@ def compose(total, segs, T):
     add(music, 0.0, pad([note_hz(n) for n in (47, 54, 59, 62)], meet + 0.6, attack=1.2, release=0.8), 0.55)
     k, tick = 0, meet - beat / 2
     while tick > 0.4:
-        busy = tick > segs[1]["start"]
+        busy = tick > seg["mess"]["start"]
         if busy or k % 2 == 0:
             n = 83 if k % 2 else 78
             add(music, tick, pluck(note_hz(n), 0.4, 0.6), 0.16 + (0.1 if busy else 0), pan=0.35 if k % 2 else -0.35)
@@ -253,7 +256,7 @@ def compose(total, segs, T):
     t, b = meet, 0
     while t < groove_end:
         root, chord = prog[b % 4]
-        drums = t >= segs[3]["start"] - 0.01
+        drums = t >= drums_in - 0.01
         add(music, t, pad([note_hz(n) for n in chord], bar + 0.8, attack=0.25, release=0.9), 0.42)
         for i in range(8):  # 8th-note pluck arpeggio
             tt = t + i * beat / 2
@@ -278,45 +281,35 @@ def compose(total, segs, T):
         b += 1
 
     # 3) End card: drums out, warm D major, sparkle, final hit on the button.
-    end = segs[9]
+    end = seg["cta"]
     add(music, end["start"] - 0.2, pad([note_hz(n) for n in (50, 62, 66, 69, 74)], end["end"] - end["start"] + 0.2, attack=0.6, release=2.2), 0.6)
-    cta = T(37.9)
-    for i, n in enumerate((74, 78, 81, 86, 90)):
-        add(fx, cta + i * 0.07, bell(note_hz(n), 3.5), 0.42, pan=-0.4 + i * 0.2)
-    add(fx, cta, dhum(1.0, 150, 42), 0.8)
-    for i in range(10):
-        add(fx, cta + 0.8 + i * 0.32, bell(note_hz(86 + (2, 4, 7, 9, 11)[i % 5]), 1.6), 0.12, pan=rng.uniform(-0.7, 0.7))
     add(music, end["end"] - 2.2, bell(note_hz(62), 2.4), 0.35)
 
-    # 4) Sound effects on the action (original times, mapped).
+    # 4) Sound effects: a whoosh into each scene, then the page's cues (page time, mapped).
     for s in segs[1:]:
         add(fx, s["start"] - 0.25, whoosh(0.55), 0.9, pan=rng.uniform(-0.3, 0.3))
-    for i in range(8):
-        add(fx, T(3.9 + i * 0.16), pop(), 0.45, pan=-0.6 + 0.17 * i)
-    add(fx, T(6.9), thud(), 0.9)
-    add(fx, T(8.2), whoosh(0.6, up=False), 1.0)
-    for i in range(5):
-        add(fx, T(8.5 + 5.3 + i * 0.26), click(2300 + 150 * i, 0.04, 0.35), 0.7, pan=0.1)
-    add(fx, T(10.35 + 5.3), click(1500), 0.8)
-    add(fx, T(11.0 + 5.3), click(1300), 0.8)
-    for i, n in enumerate((81, 86, 90)):
-        add(fx, T(11.2 + 5.3) + i * 0.08, bell(note_hz(n), 1.4), 0.3)
-    add(fx, T(12.4 + 5.3), whoosh(1.2), 0.6)
-    for i in range(3):
-        add(fx, T(13.1 + 5.3 + i * 0.22), pop(), 0.3)
-    add(fx, T(16.1 + 5.3), bell(note_hz(88), 1.6), 0.45)
-    add(fx, T(16.1 + 5.3) + 0.16, bell(note_hz(93), 1.8), 0.45)
-    add(fx, T(17.0 + 5.3), pop(), 0.4)
-    add(fx, T(18.25 + 5.3), click(1400), 0.8)
-    for i, n in enumerate((74, 78, 81, 86)):
-        add(fx, T(18.55 + 5.3) + i * 0.07, bell(note_hz(n), 1.8), 0.32)
-    add(fx, T(20.4 + 5.3), whoosh(0.8), 0.6)
-    add(fx, T(21.25 + 5.3), shutter(), 0.9)
-    add(fx, T(22.2 + 5.3), pop(), 0.4)
-    for i in range(3):
-        add(fx, T(25.1 + 5.3 + i * 0.2), pop(), 0.4, pan=-0.5 + i * 0.5)
-    for i in range(6):
-        add(fx, T(32.9 + i * 0.15), pop(), 0.28, pan=-0.4 + 0.16 * i)
+    keys = 0
+    for t0, kind, g in cues:
+        at, pan = T(t0), rng.uniform(-0.35, 0.35)
+        if kind == "pop": add(fx, at, pop(), g, pan=pan)
+        elif kind == "thud": add(fx, at, thud(), 0.9 * g)
+        elif kind == "whoosh": add(fx, at, whoosh(0.9), g, pan=pan)
+        elif kind == "whooshDown": add(fx, at, whoosh(0.6, up=False), g)
+        elif kind == "key": add(fx, at, click(2300 + 150 * (keys % 5), 0.04, 0.35), 0.7 * g, pan=0.1); keys += 1
+        elif kind == "tick": add(fx, at, click(2800, 0.03, 0.3), g)
+        elif kind == "click": add(fx, at, click(1400), 0.8 * g)
+        elif kind == "chime":
+            for i, n in enumerate((74, 78, 81, 86)): add(fx, at + i * 0.07, bell(note_hz(n), 1.8), 0.32 * g)
+        elif kind == "ding":
+            add(fx, at, bell(note_hz(88), 1.6), 0.45 * g); add(fx, at + 0.16, bell(note_hz(93), 1.8), 0.45 * g)
+        elif kind == "sparkle":
+            for i, n in enumerate((81, 86, 90, 93)): add(fx, at + i * 0.06, bell(note_hz(n), 1.6), 0.28 * g, pan=-0.3 + 0.2 * i)
+        elif kind == "shutter": add(fx, at, shutter(), 0.9 * g)
+        elif kind == "cta":
+            for i, n in enumerate((74, 78, 81, 86, 90)): add(fx, at + i * 0.07, bell(note_hz(n), 3.5), 0.42 * g, pan=-0.4 + i * 0.2)
+            add(fx, at, dhum(1.0, 150, 42), 0.8 * g)
+            for i in range(10): add(fx, at + 0.8 + i * 0.32, bell(note_hz(86 + (2, 4, 7, 9, 11)[i % 5]), 1.6), 0.12 * g, pan=rng.uniform(-0.7, 0.7))
+        else: raise ValueError(f"unknown cue {kind}")
 
     return room(music, 0.3), room(fx, 0.18)
 
@@ -336,17 +329,22 @@ def duck(voice_mono, n):
 def main():
     AUD.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((ROOT / "voiceover.json").read_text(encoding="utf-8"))
-    clips = make_voice(cfg)
-    segs = plan_timing(clips)
+    page = json.loads((OUT / "scenes.json").read_text(encoding="utf-8"))
+    scenes = page["scenes"]
+    missing = [s["id"] for s in scenes if s["id"] not in cfg["lines"]]
+    if missing:
+        raise SystemExit(f"voiceover.json has no line for: {', '.join(missing)}")
+    clips = make_voice(cfg, [cfg["lines"][s["id"]] for s in scenes])
+    segs = plan_timing(scenes, clips)
     total = segs[-1]["end"]
     (OUT / "timing.json").write_text(json.dumps({"duration": total, "segments": segs}, indent=2))
     T = lambda orig: remap(orig, segs)
 
-    music, fx = compose(total, segs, T)
+    music, fx = compose(total, segs, T, page["cues"])
     n = music.shape[1]
     voice = np.zeros(n)
     for k, clip in enumerate(clips):
-        i = int((segs[k]["start"] + LEAD[k]) * SR)
+        i = int((segs[k]["start"] + segs[k]["lead"]) * SR)
         voice[i: i + len(clip)] += clip[: n - i]
 
     d = duck(voice, n)
@@ -365,7 +363,7 @@ def main():
     with wave.open(str(AUD / "mix.wav"), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm)
     for k, s in enumerate(segs):
-        print(f"scene {k}: {s['from']:5.1f}-{s['to']:5.1f}  ->  {s['start']:6.2f}-{s['end']:6.2f}  (x{(s['end']-s['start'])/(s['to']-s['from']):.2f})  voice {len(clips[k])/SR:.2f}s")
+        print(f"{s['id']:>8}: {s['from']:5.1f}-{s['to']:5.1f}  ->  {s['start']:6.2f}-{s['end']:6.2f}  (x{(s['end']-s['start'])/(s['to']-s['from']):.2f})  voice {len(clips[k])/SR:.2f}s")
     print(f"total {total:.2f}s -> {AUD / 'mix.wav'}")
 
 
