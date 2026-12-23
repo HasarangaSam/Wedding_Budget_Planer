@@ -1,0 +1,109 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Local test-only password for throwaway e2e accounts.
+const PASSWORD = "e2e-Only-pass-2027";
+
+/** Open a page and wait until React is running, so typed values aren't lost (WebKit loads slower). */
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+}
+
+function inDays(n: number) {
+  const d = new Date(Date.now() + n * 86_400_000);
+  return d.toISOString().slice(0, 10);
+}
+
+async function register(page: Page, project: string) {
+  const email = `e2e-${project}-${Date.now()}@mangalamate.test`;
+  await open(page, "/register");
+  await page.getByLabel("First name").fill("Nimali");
+  await page.getByLabel("Last name").fill("Perera");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/onboarding/);
+}
+
+async function onboard(page: Page) {
+  const next = page.getByRole("button", { name: "Next" });
+  // 1. Names
+  await expect(page.getByLabel("Your first name")).toHaveValue("Nimali");
+  await next.click();
+  await expect(page.getByText("Please add your partner's name.")).toBeVisible();
+  await page.getByLabel("Your partner's first name").fill("Kasun");
+  await page.getByRole("button", { name: "The bride" }).click();
+  await next.click();
+  // 2. Date
+  await page.getByLabel("Wedding date").fill(inDays(150));
+  await expect(page.getByText(/150 days to go/)).toBeVisible();
+  await next.click();
+  // 3. Style (payers are all on by default)
+  await page.getByRole("radio", { name: /Sinhala Buddhist/ }).click();
+  await next.click();
+  // 4. Events: keep the suggestions
+  await expect(page.getByRole("heading", { name: "Which events are you planning?" })).toBeVisible();
+  await next.click();
+  // 5. Budget
+  await page.getByLabel("Total budget for all events").fill("40L");
+  await expect(page.getByText("= 40 lakhs", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Build our budget" }).click();
+  await expect(page).toHaveURL(/\/w\/[a-f0-9]{24}$/);
+  await expect(page.getByRole("heading", { name: "Ayubowan, Nimali & Kasun!" })).toBeVisible();
+}
+
+async function addExpense(page: Page, o: { amount: string; category: string; status?: "Paid" | "Due later" }) {
+  await page.getByRole("link", { name: "Add expense" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add an expense" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByPlaceholder("0").fill(o.amount);
+  await dialog.getByRole("button", { name: o.category, exact: true }).click();
+  if (o.status) await dialog.getByRole("button", { name: o.status, exact: true }).click();
+  await dialog.getByRole("button", { name: "Save expense" }).click();
+  await expect(dialog.getByText("Saved!")).toBeVisible();
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+// One sign-up per device: the app allows only a few sign-ups a minute from one address.
+test("register, set up the wedding, add expenses, mark one paid", async ({ page }, info) => {
+  await register(page, info.project.name);
+  await onboard(page);
+  const home = page.url();
+
+  const overview = page.getByRole("region", { name: "Budget overview" });
+  await expect(overview.getByText("0%")).toBeVisible();
+  await expect(page.getByText("Nothing to pay right now.")).toBeVisible();
+
+  // A paid deposit for the hall: the ring and "Paid" move.
+  await addExpense(page, { amount: "4L", category: "Venue & food" });
+  await expect(overview.getByText("Rs. 400,000")).toBeVisible();
+  await expect(overview.getByText("10%")).toBeVisible();
+
+  // A balance due later shows in Up next; Mark paid moves it to paid.
+  await addExpense(page, { amount: "150000", category: "Photography & video", status: "Due later" });
+  const upNext = page.getByRole("region", { name: "Up next" });
+  await expect(upNext.getByText("Rs. 150,000")).toBeVisible();
+  await upNext.getByRole("button", { name: "Mark paid" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Lovely!" })).toBeVisible();
+  await expect(overview.getByText("Rs. 550,000")).toBeVisible();
+
+  // The budget page shows the category card.
+  await page.getByRole("link", { name: "Budget", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Venue & food/ })).toContainText("Rs. 400,000");
+
+  // Add expense as a full page (a refresh or shared link), with form checks.
+  await open(page, `${home}/add`);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Save expense" }).click();
+  await expect(page.getByText("Type the amount.")).toBeVisible();
+  await expect(page.getByText("Pick a category.")).toBeVisible();
+  await page.getByPlaceholder("0").fill("25k");
+  await expect(page.getByText("= Rs. 25,000")).toBeVisible();
+  await page.getByRole("button", { name: "Cake & kavili", exact: true }).click();
+  await page.getByRole("button", { name: "Shared", exact: true }).click();
+  await page.getByRole("button", { name: "Save expense" }).click();
+  await expect(page.getByText("Saved!")).toBeVisible();
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(overview.getByText("Rs. 575,000")).toBeVisible();
+});

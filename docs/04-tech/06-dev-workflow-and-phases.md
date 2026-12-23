@@ -37,6 +37,7 @@ Notes from setting it up:
 - **Next.js 16.5** with Turbopack, Tailwind v4 (`@tailwindcss/turbopack`), React 19.3. `AGENTS.md` (written by Next.js) points coding agents to the docs bundled in `node_modules/next/dist/docs/`; read those before using a Next.js API.
 - **Cache Components is off** (`--no-cache-components`): almost every page is per-user and live, so caching gives little and makes `headers()`/session reads harder. Revisit for the landing page later.
 - **MongoDB driver must stay on v7** (`mongodb@^7.9`). Better Auth's MongoDB adapter supports driver 6 or 7; driver 8 sends an option (`timeoutMS`) inside index definitions that the server rejects. Mongoose 9 also uses driver 7, so there is one driver in the project.
+- **Playwright browsers:** once per machine, `pnpm exec playwright install webkit chromium`. Then `pnpm test:e2e` (needs local MongoDB running; it builds the app and uses port 3100, so your `pnpm dev` on 3000 can keep running).
 - Phase 1–4 packages (`cloudinary`, `@react-email/components`, `react-email`, `browser-image-compression`, Testing Library) are added in the phase that needs them.
 
 ### Run it locally
@@ -96,7 +97,7 @@ flowchart LR
 | Logic | Vitest | `lib/money`, `lib/venue`, `lib/budget-templates`, `lib/payers`, `lib/dates`, `lib/reminders/plan` | lakh parsing table; ++ example (Rs. 2,159,872 / 296 guests); template rounds to exact total; shared split; reminder offsets & dedupe |
 | Permissions | Vitest + in-memory Mongo (`mongodb-memory-server`) | Every Server Action as owner / editor / viewer / stranger | Viewer can't write; stranger gets not-found |
 | Components | Vitest + Testing Library | AmountField, Chip, ProofPicker | Lakh read-out; chip `aria-pressed` |
-| End-to-end | Playwright, projects **"phone" (390×844, WebKit)** and **"desktop" (1280×800, Chromium)** | Real flows on the seeded demo wedding | Sign in (magic link via test inbox stub) → onboarding → add expense with photo → mark paid → see on Receipts; venue calculator; invite + accept as editor |
+| End-to-end | Playwright, projects **"phone" (390×844, WebKit)** and **"desktop" (1280×800, Chromium)**. `pnpm test:e2e` builds the app and runs it on port 3100 against a throwaway local `mangalamate_e2e` database (wiped at the start of each run) | Real flows from a fresh account | Register → onboarding → add expense → due later → mark paid → full-page Add (done). Later: proof photo → Receipts; venue calculator; invite + accept as editor. One sign-up per device per run (sign-up is rate limited) |
 | Accessibility | `@axe-core/playwright` | Each main page | No serious violations |
 
 Coverage goal: **100% for `lib/`** (money and reminders must not be wrong), no number goal for UI.
@@ -127,14 +128,20 @@ Each phase ends with a demo to the couple. Tick items off in PRs.
 - [x] AppHeader with tabs and "+ Add"; placeholder pages for every route; 404 and error pages
 - [x] CI workflow written (`.github/workflows/ci.yml`): lint, type check, unit tests, build
 - [ ] **Your accounts (needs you):** GitHub repo + push (then CI runs), Vercel project, MongoDB Atlas cluster, Gmail App Password, Cloudinary
-- [ ] Playwright end-to-end tests: set up in Phase 1 with the first real flows
+- [x] Playwright end-to-end tests: set up in Phase 1 with the first real flows
 
 ### Phase 1: Budget core (≈ 2 weeks)
-- [ ] `lib/money` + tests (`lib/budget-templates` already done in Phase 0)
-- [ ] Onboarding wizard (names, date, style, total budget, who's paying) → creates wedding, categories, events
-- [ ] Home dashboard: days to go, budget ring, payer split, up next, category summary
-- [ ] Budget page: category cards, filters, edit planned amounts
-- [ ] Add expense modal: keypad, category, status, payer, due date
+- [x] `lib/money` + `lib/budget` + tests (`lib/budget-templates` already done in Phase 0)
+- [x] Onboarding wizard (names, date, style, events, total budget, who's paying) → creates wedding, categories, events
+- [x] Home dashboard: days to go, budget ring, over-plan nudge, up next with Mark paid, who's paying, milestones, events
+- [x] Budget page: category cards, family filters, change total; category page with expenses and "edit plan" from the safety cushion; add a category
+- [x] Add expense pop-up (`@modal/(.)add` intercepting route, full page on refresh): amount box, category, status, payer / shared, due date, note
+- [x] Playwright: register → onboarding → add expense → due later → Mark paid → full-page Add, on phone (WebKit) and desktop (Chromium)
+
+Notes from Phase 1:
+- No on-screen keypad (D13): one big amount box with the phone's number keyboard.
+- The "Buffer" category is now called **Safety cushion** everywhere, as in the design.
+- Event filters on the Budget page wait for Phase 3 (events tagging).
 
 ### Phase 2: Vendors, payments & proof (≈ 2 weeks)
 - [ ] Vendors list + vendor page with payment schedule builder and stepper

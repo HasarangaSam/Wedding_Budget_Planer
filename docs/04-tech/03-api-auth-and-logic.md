@@ -146,40 +146,37 @@ Pattern for every action:
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 
-const AddPayment = z.object({
-  weddingId: z.string(),
-  categoryId: z.string(),
-  vendorId: z.string().optional(),
-  label: z.string().min(1).max(80),
-  amount: z.string(),                         // parsed on the client from the amount box ("50000", "12.5L") with parseAmount; the action receives amountCents
-  status: z.enum(["planned", "paid"]),
-  dueDate: z.coerce.date().optional(),
-  paidAt: z.coerce.date().optional(),
-  payerKey: z.string(),
-  attachmentIds: z.array(z.string()).max(5).default([]),
+// lib/validation/payment.ts (shared with the form, unit tested)
+export const addPaymentSchema = z.object({
+  categoryId: z.string().regex(/^[a-f0-9]{24}$/),
+  amountCents: z.number().int().min(100),     // the form parses "50k" / "12.5L" with parseAmount
+  status: z.enum(["paid", "advance", "due"]), // "advance" = paid, labelled "Advance"; "due" = planned
+  date: z.string(),                           // "YYYY-MM-DD": paid date (not in the future) or due date (within 5 years)
+  label: z.string().max(80).optional(),       // empty → "Payment" / "Advance" / "Balance"
+  payerKey: z.string(),                       // a payer key or "shared" (split equally, stored in `split`)
   note: z.string().max(500).optional(),
 });
 
-export async function addPayment(input: unknown): Promise<ActionResult<{ id: string }>> {
-  const data = AddPayment.parse(input);                         // 1. validate
-  const { user } = await requireMember(data.weddingId, "editor"); // 2. authorise
-  const amountCents = parseAmount(data.amount);                 // 3. business rules
-  if (!amountCents) return { ok: false, error: "Enter an amount" };
-  // 4. write (+ link attachments, bump attachmentCount, write activity row)
-  // 5. revalidate
-  revalidatePath(`/w/${data.weddingId}`, "layout");
-  return { ok: true, data: { id } };
+// lib/actions/payments.ts
+export async function addPayment(weddingId: string, input: unknown) {
+  const { user } = await requireMember(weddingId, "editor");    // 1. authorise
+  const parsed = addPaymentSchema.safeParse(input);             // 2. validate
+  if (!parsed.success) return { ok: false, error: "Please check the highlighted parts.", fields: fieldErrors(parsed.error) };
+  // 3. business rules: category belongs to this wedding, payer is one of its payers or "shared"
+  // 4. write (Phase 2: + link attachments, bump attachmentCount, write activity row)
+  revalidatePath(`/w/${weddingId}`, "layout");                  // 5. revalidate
+  return { ok: true, data: { message: "Rs. 150,000 for Photography & video is saved." } };
 }
 ```
 
-Actions return `{ ok: true, data } | { ok: false, error }` with friendly messages ("That amount looks too big. Did you mean Rs. 1,250,000?"). They never throw to the user.
+Actions return `{ ok: true, data } | { ok: false, error, fields? }` (`lib/actions/result.ts`; `fields` = one message per form field) with friendly messages ("That amount looks too big. Did you mean Rs. 1,250,000?"). They never throw to the user.
 
 ### Action list (MVP)
 
 | Area | Actions |
 |---|---|
 | Onboarding | `createWedding` (wedding + member + categories from template + events) |
-| Budget | `updateTotalBudget`, `updateCategoryPlan`, `addCategory`, `hideCategory`, `reorderCategories` |
+| Budget | `updateTotalBudget` (difference goes to the safety cushion, `retotal`), `updateCategoryPlan` (optionally from the cushion, `replan`), `addCategory`, `hideCategory`, `reorderCategories` |
 | Payments | `addPayment`, `updatePayment`, `markPaid`, `markPlanned`, `deletePayment`, `restorePayment`, `snoozePayment` |
 | Vendors | `addVendor` (with optional schedule: advance + instalments + balance → creates planned payments), `updateVendor`, `deleteVendor` |
 | Proof | `linkAttachment`, `unlinkAttachment`, `setAttachmentKind`, `deleteAttachment` |

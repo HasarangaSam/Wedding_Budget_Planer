@@ -30,16 +30,29 @@ export function UpNext({ weddingId, items, canEdit }: { weddingId: string; items
     });
   }
 
+  const status = message && (
+    <div
+      role="status"
+      className={`rounded-2xl px-3.5 py-2.5 text-sm font-bold ${message.tone === "good" ? "bg-green-soft text-green-ink" : "bg-amber-soft text-amber-ink"}`}
+    >
+      {message.text}
+    </div>
+  );
+
+  // Paying the last one empties the list: keep the "Lovely!" message on screen.
   if (items.length === 0) {
     return (
-      <p className="rounded-[20px] bg-ivory p-4 text-[15px] leading-relaxed text-muted-ink">
-        Nothing to pay right now.{" "}
-        {canEdit && (
-          <Link href={`/w/${weddingId}/add`} className="font-bold text-kandyan-red underline">
-            Add an expense
-          </Link>
-        )}
-      </p>
+      <>
+        {status}
+        <p className="rounded-[20px] bg-ivory p-4 text-[15px] leading-relaxed text-muted-ink">
+          {message ? "All caught up. " : "Nothing to pay right now. "}
+          {canEdit && (
+            <Link href={`/w/${weddingId}/add`} className="font-bold text-kandyan-red underline">
+              Add an expense
+            </Link>
+          )}
+        </p>
+      </>
     );
   }
 
@@ -84,14 +97,7 @@ export function UpNext({ weddingId, items, canEdit }: { weddingId: string; items
           );
         })}
       </ul>
-      {message && (
-        <div
-          role="status"
-          className={`rounded-2xl px-3.5 py-2.5 text-sm font-bold ${message.tone === "good" ? "bg-green-soft text-green-ink" : "bg-amber-soft text-amber-ink"}`}
-        >
-          {message.text}
-        </div>
-      )}
+      {status}
     </>
   );
 }
