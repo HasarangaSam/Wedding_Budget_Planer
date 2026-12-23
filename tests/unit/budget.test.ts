@@ -5,6 +5,7 @@ import {
   milestones,
   payerTotals,
   replan,
+  retotal,
   shareFor,
   splitEqually,
   upNext,
@@ -156,5 +157,15 @@ describe("milestones", () => {
     const m = milestones({ weddingDate: day("2027-05-14"), poruwaTime: "10:42", summaries: categorySummaries(cats, payments), now: NOW });
     expect(m.done).toEqual(["Nekath fixed", "Venue booked", "Jewellery & rings fully paid"]);
     expect(m.next).toBe("Next: 100 days to go");
+  });
+});
+
+describe("retotal", () => {
+  it("puts a bigger total into the cushion", () => {
+    expect(retotal(cats, rs(3_000_000), rs(3_100_000))).toEqual({ cushionId: "buffer", cushionCents: rs(350_000), totalBudgetCents: rs(3_100_000) });
+  });
+  it("takes a smaller total out of the cushion, but not below zero", () => {
+    expect(retotal(cats, rs(3_000_000), rs(2_800_000))?.cushionCents).toBe(rs(50_000));
+    expect(retotal(cats, rs(3_000_000), rs(2_700_000))).toBeNull();
   });
 });

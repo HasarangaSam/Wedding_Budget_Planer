@@ -174,3 +174,17 @@ export function milestones(input: {
   const next = [180, 100, 50, 30, 7, 1].find((m) => m < days);
   return { done: done.slice(0, 5), next: days > 0 && next ? `Next: ${next} ${next === 1 ? "day" : "days"} to go` : null };
 }
+
+/**
+ * Change the total budget. The difference goes into (or comes out of) the safety cushion,
+ * so the categories still add up to the total. Returns null when the cushion can't cover a cut.
+ */
+export function retotal(categories: PlainCategory[], totalBudgetCents: number, newTotalCents: number) {
+  if (!Number.isInteger(newTotalCents) || newTotalCents <= 0) throw new Error("Total must be whole cents");
+  const cushion = categories.find((c) => c.key === "buffer");
+  const diff = newTotalCents - totalBudgetCents;
+  if (!cushion) return null;
+  const cushionCents = cushion.plannedCents + diff;
+  if (cushionCents < 0) return null;
+  return { cushionId: cushion.id, cushionCents, totalBudgetCents: newTotalCents };
+}
